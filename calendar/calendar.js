@@ -244,13 +244,10 @@
       control.disabled = !online;
     }
   }
-  function color(event) {
-    return palette[
-      Math.max(
-        0,
-        calendars.findIndex((c) => c.id === event.calendarId),
-      ) % palette.length
-    ];
+  function calendarColor(id, index = calendars.findIndex((c) => c.id === id)) {
+    return id === "sports"
+      ? "var(--calendar-sports)"
+      : palette[Math.max(0, index) % palette.length];
   }
   function eventDays(event) {
     if (eventSpans.has(event)) return eventSpans.get(event);
@@ -281,7 +278,9 @@
   function eventButton(event, compact = false) {
     const b = button("", () => openEditor(event));
     b.className = "calendar-event" + (compact ? " compact" : "");
-    b.style.setProperty("--event-color", color(event));
+    const sports = event.calendarId === "sports";
+    b.classList.toggle("sports-event", sports);
+    b.style.setProperty("--event-color", calendarColor(event.calendarId));
     const title = document.createElement("strong");
     title.textContent = event.title || "Untitled event";
     const meta = document.createElement("span");
@@ -295,7 +294,7 @@
       : timeFormat.format(new Date(event.startsAt)) +
         " – " +
         timeFormat.format(new Date(event.endsAt));
-    const tag = availabilityTag(event.description);
+    const tag = sports ? "private" : availabilityTag(event.description);
     const tagLabel = { private: "Private", public: "Public" }[tag];
     const titleRow = document.createElement("div");
     titleRow.className = "event-title-row";
@@ -307,6 +306,12 @@
       titleRow.append(badge);
     }
     b.append(titleRow, meta);
+    if (sports && !compact && event.location) {
+      const location = document.createElement("span");
+      location.className = "calendar-event-location";
+      location.textContent = event.location;
+      b.append(location);
+    }
     b.title = [
       event.title,
       meta.textContent,
@@ -328,7 +333,7 @@
       const input = document.createElement("input");
       input.type = "checkbox";
       input.checked = visibleCalendars.has(c.id);
-      input.style.setProperty("--calendar-color", palette[i % palette.length]);
+      input.style.setProperty("--calendar-color", calendarColor(c.id, i));
       input.addEventListener("change", () => {
         input.checked
           ? visibleCalendars.add(c.id)
@@ -753,7 +758,32 @@
     selected = event;
     requestId = crypto.randomUUID();
     busy = false;
+    dirty = false;
+    const sports = event?.calendarId === "sports";
+    editor.classList.toggle("sports-view", sports);
+    $("editor-source").textContent = sports ? "Sports · Read-only" : "Calendar event";
+    $("event-fields").hidden = sports;
+    $("sports-event-details").hidden = !sports;
     $("editor-error").textContent = "";
+    if (sports) {
+      $("event-fields").disabled = true;
+      $("editor-title").textContent = event.title || "Sports";
+      const when = new Intl.DateTimeFormat(undefined, {
+        timeZone, month: "short", day: "numeric", weekday: "short",
+        ...(event.allDay ? {} : { hour: "numeric", minute: "2-digit" }),
+      });
+      const end = new Date(Date.parse(event.endsAt) - (event.allDay ? 1 : 0));
+      $("sports-event-when").textContent = when.formatRange(new Date(event.startsAt), end) +
+        (event.allDay ? " · All day" : "");
+      $("sports-event-location").textContent = event.location || "";
+      $("sports-event-notes").textContent = event.description || "";
+      $("sports-location-row").hidden = !event.location;
+      $("sports-notes-row").hidden = !event.description;
+      editor.showModal();
+      editor.querySelector(".editor-body").scrollTop = 0;
+      $("close-editor").focus();
+      return;
+    }
     $("editor-title").textContent = event
       ? event.writable
         ? "Edit event"
@@ -910,7 +940,7 @@
   $("repeat-frequency").addEventListener("change", repeatChanged);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (busy || !online) return;
+    if (busy || !online || (selected && !selected.writable)) return;
     let event;
     try {
       event = values();

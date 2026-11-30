@@ -463,9 +463,37 @@ dialog p {
   font-size: 10px;
   margin-top: 3px;
 }
+.calendar-page {
+  --calendar-sports: #4e9bd4;
+}
+@media (prefers-color-scheme: dark) {
+  .calendar-page {
+    --calendar-sports: #89c6ff;
+  }
+}
+
 .calendar-event:hover:enabled {
   background: color-mix(in srgb, var(--event-color) 24%, var(--bg));
   border-color: var(--event-color);
+}
+.calendar-event.sports-event {
+  background: color-mix(in srgb, var(--event-color) 23%, var(--bg));
+}
+.calendar-event.sports-event:hover:enabled {
+  background: color-mix(in srgb, var(--event-color) 34%, var(--bg));
+}
+.sports-event:not(.compact) .event-title-row strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.calendar-event .calendar-event-location {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
 }
 .calendar-event.compact {
   position: relative;
@@ -680,6 +708,55 @@ dialog p {
 
 .editor-footer {
   border-top: 1px solid var(--line);
+}
+#event-editor.sports-view .editor-footer {
+  display: none;
+}
+.sports-view .calendar-dialog-heading {
+  flex-wrap: nowrap;
+  align-items: start;
+}
+.sports-view .calendar-dialog-heading > div {
+  min-width: 0;
+}
+.sports-view #close-editor {
+  flex-shrink: 0;
+}
+.sports-view #editor-title {
+  overflow-wrap: anywhere;
+}
+.sports-view .editor-kicker {
+  color: var(--ink);
+  border-inline-start: 3px solid var(--calendar-sports);
+  padding-inline-start: 8px;
+}
+#sports-event-details {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#sports-event-when {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+#sports-event-details dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+#sports-event-details dl > div {
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#sports-event-details dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+#sports-event-details dd {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
 }
 
 .editor-footer .calendar-dialog-actions {
