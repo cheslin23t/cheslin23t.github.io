@@ -17,7 +17,7 @@
       href="/static/assets/favicon.png?v=2"
     />
     <script src="/static/appearance.js"></script>
-    <link rel="stylesheet" href="/static/index.css?v=public-features" />
+    <link rel="stylesheet" href="/static/index.css?v=weekly-schedule" />
     <link
       rel="preload"
       as="image"
@@ -34,7 +34,7 @@
     />
     <script src="/static/index.js" defer></script>
     <script src="/static/services.js?v=disabled-red" defer></script>
-    <script src="/static/availability.js" defer></script>
+    <script src="/static/availability.js?v=weekly-schedule" defer></script>
     <link rel="stylesheet" href="/static/account.css?v=public-features" />
     <script src="/static/account.js?v=booking-tools" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css?v=public-features" />
@@ -840,6 +840,27 @@ Aliases: v, val, item, it, itm</pre>
             <p id="availability-detail">Email me to arrange a time.</p>
             <p id="availability-checked" class="availability-checked"></p>
           </div>
+          <section class="availability-week" aria-labelledby="availability-week-heading">
+            <header class="availability-week-header">
+              <h3 id="availability-week-heading">Weekly schedule</h3>
+              <p id="availability-week-zone" hidden></p>
+              <ul class="availability-week-key" hidden aria-label="Schedule key">
+                <li><span class="availability-swatch" data-kind="free"></span>Free</li>
+                <li><span class="availability-swatch" data-kind="busy"></span>Busy</li>
+                <li><span class="availability-swatch" data-kind="now"></span><span id="availability-week-now">Now</span></li>
+              </ul>
+            </header>
+            <p id="availability-week-status" role="status">The schedule requires JavaScript.</p>
+            <div id="availability-week-grid" hidden>
+              <div class="availability-week-plot">
+                <div class="availability-week-axis" aria-hidden="true">
+                  <span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>12 AM</span>
+                </div>
+                <div id="availability-week-days"></div>
+              </div>
+              <div id="availability-week-details" hidden></div>
+            </div>
+          </section>
         </aside>
         <span class="micro">Contact</span
         ><a class="email" href="mailto:colin@ches.dev"

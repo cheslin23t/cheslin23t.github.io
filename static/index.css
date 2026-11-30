@@ -277,9 +277,222 @@ main,
   margin-top: 10px;
   font-size: 11px;
 }
+.availability-week {
+  --schedule-header-height: 48px;
+  --schedule-track-height: clamp(365px, 48vw, 470px);
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.availability-week-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 18px;
+  margin-bottom: 12px;
+}
+.availability-week-header h3 {
+  font-size: 20px;
+}
+.availability-week-header p,
+.availability-week-key,
+#availability-week-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.availability-week-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  margin-inline-start: auto;
+  padding: 0;
+  list-style: none;
+}
+.availability-week [hidden] {
+  display: none;
+}
+.availability-week-key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.availability-swatch {
+  width: 13px;
+  height: 9px;
+  border-radius: 2px;
+}
+.availability-swatch[data-kind="free"],
+.availability-track {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.availability-swatch[data-kind="busy"],
+.availability-busy {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--status-warning) 0 2px,
+    color-mix(in srgb, var(--status-warning) 75%, var(--bg)) 2px 4px
+  );
+}
+.availability-swatch[data-kind="now"] {
+  height: 2px;
+  background: var(--accent);
+}
+.availability-week-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 8px;
+}
+.availability-week-axis {
+  position: relative;
+  height: var(--schedule-track-height);
+  margin-top: var(--schedule-header-height);
+  min-width: 35px;
+  color: var(--muted);
+  font: 11px var(--mono);
+  text-align: right;
+}
+.availability-week-axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.availability-week-axis span:nth-child(2) { top: 25%; }
+.availability-week-axis span:nth-child(3) { top: 50%; }
+.availability-week-axis span:nth-child(4) { top: 75%; }
+.availability-week-axis span:last-child { top: 100%; }
+#availability-week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.availability-day {
+  min-width: 0;
+}
+.availability-day + .availability-day {
+  border-inline-start: 1px solid var(--line);
+}
+button.availability-day-date {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  height: var(--schedule-header-height);
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font: 11px/1 var(--mono);
+}
+button.availability-day-date time {
+  color: var(--ink);
+  font: 700 17px/1.05 var(--sans);
+}
+button.availability-day-date[aria-current="date"],
+button.availability-day-date[aria-current="date"] time {
+  color: var(--accent);
+}
+button.availability-day-date:hover,
+button.availability-day-date[aria-expanded="true"] {
+  background: var(--active);
+}
+button.availability-day-date:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline-offset: -3px;
+}
+.availability-track {
+  position: relative;
+  height: var(--schedule-track-height);
+  border-top: 1px solid var(--line);
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(to bottom, transparent calc(100% - 1px), var(--line) 0),
+    linear-gradient(to bottom, transparent calc(100% - 1px), color-mix(in srgb, var(--line) 52%, transparent) 0);
+  background-size: 100% 25%, 100% calc(100% / 24);
+}
+.availability-day[data-today] .availability-track {
+  background-color: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.availability-track[data-clock-change] {
+  background-image: none;
+}
+.availability-busy {
+  position: absolute;
+  inset-inline: clamp(2px, 0.65vw, 10px);
+  min-height: 1px;
+  border-radius: 3px;
+}
+.availability-now {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  transform: translateY(-50%);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.availability-now::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-start: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--accent);
+}
+#availability-week-details {
+  margin-top: 8px;
+  padding: 12px 0 0 45px;
+  border-top: 1px solid var(--line);
+}
+#availability-week-details h4 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+.availability-day-detail {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  list-style: none;
+}
+.availability-day-detail li {
+  overflow-wrap: anywhere;
+}
+.availability-day-detail strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+@media (forced-colors: active) {
+  .availability-busy,
+  .availability-swatch[data-kind="busy"] { border: 2px solid CanvasText; }
+  .availability-now,
+  .availability-swatch[data-kind="now"] { border: 1px solid Highlight; }
+}
 @media (max-width: 600px) {
   .availability {
     grid-template-columns: 1fr;
+  }
+  .availability-week-plot {
+    gap: 6px;
+  }
+  .availability-week-key {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+  .availability-week-axis {
+    font-size: 10px;
   }
 }
 .work-index {
