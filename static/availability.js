@@ -10,6 +10,8 @@
   const weekGrid = panel.querySelector("#availability-week-grid");
   const weekDays = panel.querySelector("#availability-week-days");
   const weekDetails = panel.querySelector("#availability-week-details");
+  const weekPublic = panel.querySelector("#availability-week-public");
+  const weekPublicDays = panel.querySelector("#availability-week-public-days");
   const weekZone = panel.querySelector("#availability-week-zone");
   const weekKey = panel.querySelector(".availability-week-key");
   const weekNow = panel.querySelector("#availability-week-now");
@@ -70,6 +72,7 @@
           start,
           end,
           busy: day.busy.map(interval),
+          privateBusy: Array.isArray(day.privateBusy) ? day.privateBusy.map(interval) : null,
           publicEvents: day.publicEvents.map((event) => {
             if (typeof event.title !== "string" || typeof event.allDay !== "boolean")
               throw new Error("Invalid public event");
@@ -138,6 +141,49 @@
       detail.hidden = detail.dataset.start !== start;
     }
   }
+  function unlabelledBusy(day) {
+    const publicEvents = day.publicEvents.slice().sort((a, b) => a.from - b.from);
+    return day.busy.flatMap(({ from, to }) => {
+      const intervals = [];
+      let cursor = from;
+      for (const event of publicEvents) {
+        if (event.from >= to || cursor >= to) break;
+        if (event.to <= cursor) continue;
+        if (event.from > cursor) intervals.push({ from: cursor, to: event.from });
+        cursor = Math.max(cursor, event.to);
+      }
+      if (cursor < to) intervals.push({ from: cursor, to });
+      return intervals;
+    });
+  }
+  function eventLanes(events) {
+    const placed = [];
+    let group = [];
+    let groupEnd = -Infinity;
+    let laneEnds = [];
+    const finishGroup = () => {
+      for (const event of group) placed.push({ ...event, lanes: laneEnds.length });
+    };
+    for (const event of events.slice().sort((a, b) => a.from - b.from || b.to - a.to)) {
+      if (event.from >= groupEnd) {
+        finishGroup();
+        group = [];
+        laneEnds = [];
+      }
+      const available = laneEnds.findIndex((end) => end <= event.from);
+      const lane = available === -1 ? laneEnds.length : available;
+      laneEnds[lane] = event.to;
+      group.push({ ...event, lane });
+      groupEnd = Math.max(groupEnd, event.to);
+    }
+    finishGroup();
+    return placed;
+  }
+  function positionBlock(block, interval, day) {
+    const duration = day.end - day.start;
+    block.style.top = `${100 * (interval.from - day.start) / duration}%`;
+    block.style.height = `${100 * (interval.to - interval.from) / duration}%`;
+  }
   function drawWeek(week) {
     const weekday = new Intl.DateTimeFormat("en", { timeZone: week.timeZone, weekday: "short" });
     const dateLabel = new Intl.DateTimeFormat("en", {
@@ -148,18 +194,24 @@
     const time = new Intl.DateTimeFormat("en", {
       timeZone: week.timeZone, hour: "numeric", minute: "2-digit", timeZoneName: "short",
     });
+    const agendaTime = new Intl.DateTimeFormat("en", {
+      timeZone: week.timeZone, hour: "numeric", minute: "2-digit",
+    });
     const focusedDate = weekDays.contains(document.activeElement)
       ? document.activeElement.closest(".availability-day").dataset.start : undefined;
-    const range = (interval, day) => interval.from === day.start && interval.to === day.end
-      ? "All day"
-      : `${time.format(interval.from)} – ${interval.to === day.end ? "midnight" : time.format(interval.to)}`;
+    const range = (interval, day) =>
+      `${time.format(interval.from)} – ${interval.to === day.end ? "midnight" : time.format(interval.to)}`;
     const zoneName = new Intl.DateTimeFormat("en", {
       timeZone: week.timeZone, timeZoneName: "longGeneric",
     }).formatToParts(week.days[1].start).find((part) => part.type === "timeZoneName");
     const firstDay = rangeLabel.format(week.days[0].start);
     const lastDay = rangeLabel.format(week.days[6].start);
     setText(weekZone, `${firstDay} – ${lastDay} · ${zoneName?.value ?? week.timeZone}`);
+    const allDayCount = Math.max(...week.days.map((day) => day.publicEvents.filter((event) => event.allDay).length));
+    weekGrid.style.setProperty("--schedule-all-day-rows", allDayCount);
+    weekGrid.toggleAttribute("data-all-day", allDayCount > 0);
     weekDetails.replaceChildren();
+    weekPublicDays.replaceChildren();
     weekDays.replaceChildren(...week.days.map((day, index) => {
       const today = index === 1;
       const clockChange = day.end - day.start !== 86400000;
@@ -181,15 +233,41 @@
       const dateElement = element("time", "", dayNumber.format(day.start));
       dateElement.dateTime = new Date(day.start).toISOString();
       label.append(dateElement);
+      const publicEvents = day.publicEvents;
+      const allDay = publicEvents.filter((event) => event.allDay);
+      column.toggleAttribute("data-public", publicEvents.length > 0);
+      if (publicEvents.length) label.setAttribute("aria-label", `${dateLabel.format(day.start)}, public events`);
       const track = element("div", "availability-track");
       track.setAttribute("aria-hidden", "true");
       if (clockChange) track.setAttribute("data-clock-change", "");
-      for (const interval of day.busy) {
-        const block = element("span", "availability-busy");
-        const length = day.end - day.start;
-        block.style.top = `${100 * (interval.from - day.start) / length}%`;
-        block.style.height = `${100 * (interval.to - interval.from) / length}%`;
+      if (allDay.length) track.setAttribute("data-public-all-day", "");
+      const busy = day.privateBusy ?? unlabelledBusy(day);
+      const timedEvents = [...busy, ...publicEvents.filter((item) => !item.allDay)];
+      for (const event of eventLanes(timedEvents)) {
+        const isPublic = event.title !== undefined;
+        const block = element("div", isPublic ? "availability-public-event" : "availability-busy");
+        positionBlock(block, event, day);
+        block.style.setProperty("--event-lane", event.lane);
+        block.style.setProperty("--event-lanes", event.lanes);
+        if (isPublic) {
+          block.toggleAttribute("data-short", event.to - event.from < 45 * 60000);
+          block.append(element("span", "availability-event-title", event.title));
+        } else {
+          block.toggleAttribute("data-labelled", event.to - event.from >= 60 * 60000);
+        }
         track.append(block);
+      }
+      if (publicEvents.length) {
+        const publicDay = element("section", "availability-public-day");
+        const publicList = element("ul");
+        for (const event of publicEvents) {
+          const entry = element("li");
+          const hours = event.allDay ? "All day" : agendaTime.formatRange(event.from, event.to);
+          entry.append(element("strong", "", event.title), element("span", "", hours));
+          publicList.append(entry);
+        }
+        publicDay.append(element("h5", "", `${weekday.format(day.start)}, ${rangeLabel.format(day.start)}`), publicList);
+        weekPublicDays.append(publicDay);
       }
       const items = element("ul", "availability-day-detail");
       if (today) {
@@ -202,19 +280,27 @@
         items.append(element("li", "", `Clock change · The track shows ${(day.end - day.start) / 3600000} elapsed hours.`));
       }
       if (!day.busy.length) items.append(element("li", "", "Free all day"));
-      for (const interval of day.busy) {
-        items.append(element("li", "", `Busy · ${range(interval, day)}`));
-      }
-      for (const event of day.publicEvents) {
+      for (const event of [...busy, ...publicEvents].sort((a, b) => a.from - b.from)) {
         const item = element("li");
-        item.append(element("strong", "", event.title), ` · ${event.allDay ? "All day" : range(event, day)}`);
+        const hours = event.allDay ? "All day" : range(event, day);
+        item.append(element("strong", "", event.title ?? "Busy"), ` · ${hours}`);
         items.append(item);
       }
       detail.append(element("h4", "", dateLabel.format(day.start)), items);
       weekDetails.append(detail);
-      column.append(label, track);
+      column.append(label);
+      if (allDayCount) {
+        const allDayStrip = element("div", "availability-all-day");
+        allDayStrip.setAttribute("aria-hidden", "true");
+        for (const event of allDay) {
+          allDayStrip.append(element("span", "availability-all-day-event", event.title));
+        }
+        column.append(allDayStrip);
+      }
+      column.append(track);
       return column;
     }));
+    weekPublic.hidden = !weekPublicDays.childElementCount;
     const columns = Array.from(weekDays.children);
     selectWeekDay(columns.some((day) => day.dataset.start === selectedDay) ? selectedDay : undefined);
     if (focusedDate) {
@@ -238,6 +324,7 @@
     if (!ready) {
       weekDays.replaceChildren();
       weekDetails.replaceChildren();
+      weekPublicDays.replaceChildren();
       renderedWeek = "";
       setText(weekStatus, failed || snapshot ? "Weekly schedule unavailable." : "Checking weekly schedule…");
       return;
