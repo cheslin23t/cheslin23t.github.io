@@ -76,7 +76,7 @@
       ['View live services', '#services', 'L', 'focus', 'Public resources'],
       ['Check calendar availability', '#availability', null, 'focus', 'Public resources'],
       ['Selected work', '#work', null, 'focus', 'Portfolio pages'],
-      ['Other projects', '#other-projects', null, 'focus', 'Portfolio pages'],
+      ['Project archive', '#other-projects', null, 'focus', 'Portfolio pages'],
       ['About Colin', '#about', null, 'focus', 'Portfolio pages'],
       ['BadAvo', '#project-badavo', null, 'focus', 'Projects'],
       ['Printed', '#project-printed', null, 'focus', 'Projects'],
@@ -138,7 +138,7 @@
     bookingGuest: ['#guest-name', '#guest-next', '#guest-retry'],
   };
   const actionKeywords = {
-    '#work': 'featured projects portfolio', '#services': 'status uptime health',
+    '#other-projects': 'other projects earlier work', '#work': 'featured projects portfolio', '#services': 'status uptime health',
     '#availability': 'schedule free busy',
     '#project-badavo': 'project app', '#project-printed': 'project printing',
     '#project-jbx': 'project terminal', '#project-cpu': 'project processor',

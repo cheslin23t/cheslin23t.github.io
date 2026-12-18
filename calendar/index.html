@@ -16,12 +16,16 @@
     <script src="/calendar/calendar.js?v=sports-details" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css" />
     <script src="/static/keyboard.js" defer></script>
+    <meta name="theme-color" content="#f2f5f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="/static/portfolio.css" />
+    <link rel="stylesheet" href="/static/workspaces.css" />
   </head>
-  <body data-ches-keyboard="calendar" class="calendar-page">
+  <body data-ches-keyboard="calendar" class="calendar-page portfolio-theme workspace">
     <a class="skip-link" href="#main">Skip to calendar</a>
-    <header class="site-header" data-account-enabled>
+    <header class="site-header" data-account-enabled data-portfolio-masthead>
       <a class="wordmark" href="/" aria-label="ches.dev, home"
-        >ches<span>.</span>dev</a
+        >ches<span>.dev</span></a
       >
       <nav aria-label="Main navigation">
         <a class="portfolio-link" href="/">Portfolio</a>

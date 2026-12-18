@@ -471,3 +471,12 @@ body.portfolio-theme .ches-keys-dialog {
 @media (prefers-contrast: more) {
   body.portfolio-theme { --line: var(--muted); --muted: var(--ink); }
 }
+@media (max-width: 540px) {
+  .portfolio-theme .availability-day-date { font-size: 10px; }
+  .portfolio-theme .availability-day-date time { width: 23px; height: 23px; font-size: 14px; }
+  .portfolio-theme .availability-day[data-public] .availability-day-date::after {
+    left: calc(50% - 2px);
+    top: auto;
+    bottom: 3px;
+  }
+}

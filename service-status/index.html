@@ -16,11 +16,15 @@
     <script src="/service-status/service-status.js" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css" />
     <script src="/static/keyboard.js" defer></script>
+    <meta name="theme-color" content="#f2f5f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="/static/portfolio.css" />
+    <link rel="stylesheet" href="/static/workspaces.css" />
   </head>
-  <body data-ches-keyboard="status">
+  <body data-ches-keyboard="status" class="portfolio-theme workspace">
     <a class="skip-link" href="#main">Skip to service status</a>
-    <header class="site-header" data-account-enabled>
-      <a class="wordmark" href="/" aria-label="ches.dev, home">ches<span>.</span>dev</a>
+    <header class="site-header" data-account-enabled data-portfolio-masthead>
+      <a class="wordmark" href="/" aria-label="ches.dev, home">ches<span>.dev</span></a>
       <nav aria-label="Main navigation">
         <a href="/">Portfolio</a>
         <div class="site-account" aria-label="Account">
@@ -32,8 +36,9 @@
       </nav>
     </header>
     <main id="main" class="service-controls">
+      <p class="workspace-label">Public monitoring</p>
       <h1>Service status</h1>
-      <p>Mark a service Disabled on the <a href="/#services">public status list</a>. Monitoring continues and the service keeps running if it’s already on.</p>
+      <p>Choose what appears on the <a href="/#services">public status list ↗</a>. Marking a service disabled keeps it running and monitoring continues.</p>
       <noscript><p>Enable JavaScript to manage service status.</p></noscript>
       <div class="service-feedback">
         <p id="service-feedback" role="status"></p>
