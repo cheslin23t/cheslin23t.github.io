@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f5f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
       content="Colin Heslin — backend systems, developer tools, iOS apps, and computer architecture. Explore the projects and the engineering behind them."
@@ -32,17 +34,18 @@
       href="/static/assets/badavo-settings.png"
       fetchpriority="low"
     />
-    <script src="/static/index.js" defer></script>
+    <script src="/static/index.js?v=portfolio-preview" defer></script>
     <script src="/static/services.js?v=disabled-red" defer></script>
     <script src="/static/availability.js?v=calendar-events" defer></script>
     <link rel="stylesheet" href="/static/account.css?v=public-features" />
     <script src="/static/account.js?v=booking-tools" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css?v=public-features" />
-    <script src="/static/keyboard.js?v=public-features" defer></script>
+    <script src="/static/keyboard.js?v=portfolio-preview" defer></script>
+    <link rel="stylesheet" href="/static/portfolio.css" />
   </head>
   <body data-ches-keyboard="portfolio">
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header" data-account-enabled>
+    <header class="site-header" data-account-enabled data-portfolio-masthead>
       <a class="wordmark" href="/" aria-label="ches.dev, home"
         >ches<span>.</span>dev</a
       >
@@ -62,7 +65,7 @@
             >
               <path d="M5 19 19 5M5 5h14v14" /></svg></span
         ></a>
-      <div class="site-account" aria-label="Account">
+        <div class="site-account" aria-label="Account">
           <a data-account-login href="https://api.ches.dev/site-auth/login">Sign in</a>
           <a data-account-dashboard href="https://api.ches.dev/auth/if/admin/" hidden>Dashboard</a>
           <button data-account-logout type="button" disabled hidden>Sign out</button>
@@ -71,173 +74,60 @@
       </nav>
     </header>
     <main id="main">
-      <section class="intro">
-        <div class="intro-meta">
-          <span>Software & systems</span
-          ><span>High school developer · New York</span>
-        </div>
-        <div class="intro-grid">
-          <h1>Colin Heslin<span class="accent">.</span></h1>
-          <div class="intro-copy">
-            <p>I build backend systems,<br />developer tools, and iOS apps.</p>
-            <a class="availability-link" href="#availability"
-              ><span class="availability-dot" aria-hidden="true"></span
-              ><span data-availability-label>Calendar availability</span
-              ><svg
-                class="icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <path d="M5 5 19 19M5 19h14V5" /></svg
-            ></a>
-            <a class="text-link" href="mailto:colin@ches.dev"
-              >Get in touch
-              <span aria-hidden="true"
-                ><svg
-                  class="icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  aria-hidden="true"
-                >
-                  <path d="M5 19 19 5M5 5h14v14" /></svg></span
-            ></a>
+      <div class="portfolio-opening">
+        <section class="portfolio-intro" aria-labelledby="portfolio-name">
+          <h1 id="portfolio-name">Colin <span>Heslin</span></h1>
+          <p>I build backend systems, developer tools, and iOS apps.</p>
+          <div class="portfolio-intro-links">
+            <a class="portfolio-contact" href="#contact">Get in touch</a>
+            <a class="availability-link" href="#availability">
+              <span class="availability-dot" aria-hidden="true"></span>
+              <span data-availability-label>Calendar availability</span>
+            </a>
           </div>
-        </div>
-        <div class="work-index" aria-label="Featured project index">
-          <a href="#project-badavo"
-            ><span class="index-no">01</span>BadAvo<span aria-hidden="true"
-              ><svg
-                class="icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <path d="M5 5 19 19M5 19h14V5" /></svg></span></a
-          ><a href="#project-printed"
-            ><span class="index-no">02</span>Printed<span aria-hidden="true"
-              ><svg
-                class="icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <path d="M5 5 19 19M5 19h14V5" /></svg></span></a
-          ><a href="#project-jbx"
-            ><span class="index-no">03</span>JB-X<span aria-hidden="true"
-              ><svg
-                class="icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <path d="M5 5 19 19M5 19h14V5" /></svg></span></a
-          ><a href="#project-cpu"
-            ><span class="index-no">04</span>CPU V2<span aria-hidden="true"
-              ><svg
-                class="icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <path d="M5 5 19 19M5 19h14V5" /></svg></span
-          ></a>
+        </section>
+        <article class="badavo-feature" id="project-badavo" aria-labelledby="badavo-title">
+          <div class="badavo-device">
+            <img
+              id="app-screen"
+              src="/static/assets/badavo-home.png"
+              alt="BadAvo Home screen"
+              width="942"
+              height="2048"
+              fetchpriority="high"
+            />
+          </div>
+          <div class="badavo-info">
+            <h2 id="badavo-title">BadAvo</h2>
+            <p class="badavo-description">Avocado ripeness, assessed on-device.</p>
+            <p class="badavo-stack">Swift · Core ML · Vision</p>
+            <div class="badavo-inspector">
+              <div class="badavo-controls" role="group" aria-label="BadAvo screenshots">
+                <button type="button" data-screen="home" aria-pressed="true" aria-controls="app-screen screen-status" disabled>Home</button>
+                <button type="button" data-screen="about" aria-pressed="false" aria-controls="app-screen screen-status" disabled>About</button>
+                <button type="button" data-screen="settings" aria-pressed="false" aria-controls="app-screen screen-status" disabled>Settings</button>
+              </div>
+              <p id="screen-status" role="status">Home is where you start checking an avocado’s ripeness.</p>
+            </div>
+            <a class="badavo-store" href="https://apps.apple.com/us/app/badavo/id6746645776">
+              View on the App Store
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M5 19 19 5M5 5h14v14" />
+              </svg>
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <section class="portfolio-work" id="work" aria-labelledby="work-title">
+        <h2 id="work-title">Selected work</h2>
+        <div class="portfolio-work-links">
+          <a href="#project-badavo"><strong>BadAvo</strong><span>On-device machine learning</span></a>
+          <a href="#project-printed"><strong>Printed</strong><span>3D-printing storefront</span></a>
+          <a href="#project-jbx"><strong>JB-X</strong><span>Command-line tools</span></a>
+          <a href="#project-cpu"><strong>CPU V2</strong><span>Computer architecture</span></a>
         </div>
       </section>
-      <div class="section-line" id="work">
-        <h2>Selected work</h2>
-        <span>Four projects / four different problems</span>
-      </div>
-      <article class="project project-badavo" id="project-badavo">
-        <div class="project-heading">
-          <span class="project-no">01 / 04</span>
-          <h3>BadAvo</h3>
-          <span class="micro">iOS / Machine learning</span>
-        </div>
-        <div class="project-layout">
-          <div class="project-copy">
-            <h4>Avocado ripeness, assessed on-device.</h4>
-            <p>
-              An iOS app that uses a custom image-recognition model to assess
-              avocado ripeness.
-            </p>
-            <p class="tech">Swift · Core ML · Vision</p>
-            <div class="engineering-note">
-              <span class="micro">The engineering</span>
-              <p>
-                The recognition model runs on the device. The product brings
-                that capability into a small, task-focused iOS interface.
-              </p>
-            </div>
-            <span class="micro">Engineering notes · Coming soon</span>
-          </div>
-          <div class="artifact badavo-art">
-            <div class="artifact-heading">
-              <span>BadAvo / current app screens</span><span>iOS</span>
-            </div>
-            <div class="app-screens">
-              <img
-                id="app-screen"
-                src="/static/assets/badavo-home.png"
-                alt="BadAvo Home screen, supplied by Colin Heslin"
-                width="942"
-                height="2048"
-                fetchpriority="high"
-              />
-              <div class="screen-note">
-                <span class="micro">On the device</span>
-                <h4>Inside BadAvo</h4>
-                <p>
-                  Explore the Home, About, and Settings screens from the latest
-                  app screenshots.
-                </p>
-                <div
-                  class="screen-controls"
-                  role="group"
-                  aria-label="BadAvo screenshots"
-                >
-                  <button data-screen="1" aria-pressed="true" disabled>
-                    Home</button
-                  ><button data-screen="2" aria-pressed="false" disabled>
-                    About</button
-                  ><button data-screen="3" aria-pressed="false" disabled>
-                    Settings
-                  </button>
-                </div>
-                <p id="screen-status" class="micro" role="status">
-                  Screen 1 of 3
-                </p>
-                <a
-                  class="text-link"
-                  href="https://apps.apple.com/us/app/badavo/id6746645776"
-                  >View on the App Store
-                  <svg
-                    class="icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 19 19 5M5 5h14v14" /></svg
-                ></a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
       <article class="project project-printed" id="project-printed">
         <div class="project-heading">
           <span class="project-no">02 / 04</span>

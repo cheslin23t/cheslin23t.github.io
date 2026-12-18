@@ -331,6 +331,24 @@
     navigation.before(menu);
     menu.append(summary, navigation);
     toolbarMenu = menu;
+    if (toolbar.hasAttribute('data-portfolio-masthead')) {
+      const wide = matchMedia('(min-width: 58rem)');
+      function placeNavigation() {
+        const focused = document.activeElement;
+        const focusInNavigation = navigation.contains(focused);
+        menu.open = !wide.matches && focusInNavigation;
+        if (wide.matches) toolbar.firstElementChild.after(navigation);
+        else {
+          menu.append(navigation);
+          toolbar.append(menu);
+        }
+        menu.hidden = wide.matches;
+        if (focusInNavigation) focused.focus({preventScroll: true});
+        else if (wide.matches && focused === summary) navigation.querySelector('a')?.focus();
+      }
+      wide.addEventListener('change', placeNavigation);
+      placeNavigation();
+    }
     document.addEventListener('click', event => {
       if (!menu.contains(event.target) || event.target.closest('a[href]')) menu.open = false;
     });

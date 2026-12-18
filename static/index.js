@@ -3,19 +3,34 @@
 const $ = (selector) => document.querySelector(selector);
 const screen = $("#app-screen");
 if (screen) {
-  const screenNames = ["Home", "About", "Settings"];
+  const captures = {
+    home: {
+      name: "Home",
+      description: "Home is where you start checking an avocado’s ripeness.",
+    },
+    about: {
+      name: "About",
+      description: "About explains how the app assesses ripeness using image recognition.",
+    },
+    settings: {
+      name: "Settings",
+      description: "Settings puts the app’s preferences in one place.",
+    },
+  };
   const controls = [...document.querySelectorAll("[data-screen]")];
+  const status = $("#screen-status");
   controls.forEach((button) => {
     button.disabled = false;
     button.addEventListener("click", () => {
-      const n = Number(button.dataset.screen);
-      const name = screenNames[n - 1];
-      screen.src = `/static/assets/badavo-${name.toLowerCase()}.png`;
-      screen.alt = `BadAvo ${name} screen, supplied by Colin Heslin`;
+      if (button.getAttribute("aria-pressed") === "true") return;
+      const key = button.dataset.screen;
+      const { name, description } = captures[key];
+      screen.src = `/static/assets/badavo-${key}.png`;
+      screen.alt = `BadAvo ${name} screen`;
+      status.textContent = description;
       controls.forEach((control) =>
         control.setAttribute("aria-pressed", String(control === button)),
       );
-      $("#screen-status").textContent = `Screen ${n} of 3`;
     });
   });
 }

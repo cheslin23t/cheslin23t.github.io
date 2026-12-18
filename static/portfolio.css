@@ -1,0 +1,443 @@
+/* Portfolio opening and shared navigation treatment. The project chapters keep their own layouts. */
+body[data-ches-keyboard="portfolio"] {
+  --bg: #f2f5f5;
+  --surface: #fbfcfc;
+  --ink: #13232a;
+  --muted: #475d62;
+  --line: #c1cdce;
+  --accent: #006a60;
+  --on-accent: #fff;
+  --active: #dbefea;
+  --section-bg: #e8eeee;
+  --portfolio-rim: #fff;
+  --portfolio-wash: #deebe9;
+  --portfolio-stage: #e8f0ef;
+  --portfolio-shadow: #183a4019;
+  --portfolio-rail: #f2f7f5;
+  --portfolio-width: 83rem;
+  --corner-panel: 18px;
+  --corner-control: 10px;
+  --corner-group: 14px;
+  --ches-chrome-focus: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  body[data-ches-keyboard="portfolio"] {
+    --bg: #10161d;
+    --surface: #182229;
+    --ink: #eff6f6;
+    --muted: #aebfbf;
+    --line: #425356;
+    --accent: #8de1d1;
+    --on-accent: #142a28;
+    --active: #284740;
+    --section-bg: #151e25;
+    --portfolio-rim: #e3fff530;
+    --portfolio-wash: #1b3437;
+    --portfolio-stage: #131d23;
+    --portfolio-shadow: #0005;
+    --portfolio-rail: #17262b;
+  }
+}
+
+body[data-ches-keyboard="portfolio"] #main {
+  max-width: calc(var(--portfolio-width) + 2 * var(--gutter));
+}
+
+body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead] {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  min-height: 64px;
+  height: auto;
+  max-width: var(--portfolio-width);
+  gap: clamp(8px, 1.3vw, 20px);
+  top: 10px;
+  padding: 7px clamp(10px, 1.7vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--corner-panel);
+  background: var(--surface);
+  box-shadow: inset 0 1px var(--portfolio-rim), 0 6px 22px var(--portfolio-shadow);
+}
+
+body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead] .wordmark {
+  margin-inline-end: auto;
+  font-size: clamp(22px, 2vw, 28px);
+}
+
+.site-header[data-portfolio-masthead] > nav {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: clamp(12px, 1.8vw, 28px);
+  font-weight: 600;
+}
+
+.site-header[data-portfolio-masthead] > nav > a {
+  white-space: nowrap;
+}
+
+.site-header[data-portfolio-masthead] > nav > a:last-of-type > span {
+  display: none;
+}
+
+body [data-portfolio-masthead] > .ches-keys-trigger,
+body [data-portfolio-masthead] > .ches-direct-login,
+body [data-portfolio-masthead] .ches-nav-menu > summary {
+  color: var(--ink);
+  background: var(--portfolio-rail);
+  border: 1px solid var(--line);
+  border-radius: var(--corner-control);
+  box-shadow: inset 0 1px var(--portfolio-rim);
+}
+
+body [data-portfolio-masthead] > .ches-direct-login {
+  padding-inline: 12px;
+}
+
+body [data-portfolio-masthead] > .ches-keys-trigger:hover,
+body [data-portfolio-masthead] > .ches-direct-login:hover {
+  background: var(--active);
+}
+
+body [data-portfolio-masthead] .ches-nav-menu {
+  flex: none;
+}
+
+body[data-ches-keyboard="portfolio"] .ches-keys-dialog {
+  border-color: var(--line);
+  border-radius: var(--corner-panel);
+  box-shadow: inset 0 1px var(--portfolio-rim), 0 24px 70px #070b1260;
+}
+
+.portfolio-opening {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.48fr);
+  align-items: center;
+  gap: clamp(28px, 5.1vw, 80px);
+  padding-block: clamp(46px, 6vw, 92px) clamp(48px, 4.65vw, 74px);
+}
+
+.portfolio-intro h1 {
+  font-size: clamp(58px, 8.2vw, 126px);
+  font-weight: 700;
+  line-height: .94;
+  letter-spacing: -.085em;
+}
+
+.portfolio-intro h1 span {
+  display: block;
+}
+
+.portfolio-intro > p {
+  max-width: 23rem;
+  margin: clamp(20px, 2.6vw, 36px) 0 22px;
+  color: var(--muted);
+  font-size: clamp(19px, 2.1vw, 29px);
+  font-weight: 500;
+  line-height: 1.33;
+  letter-spacing: -.035em;
+  text-wrap: pretty;
+}
+
+.portfolio-intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.portfolio-intro-links :is(.availability-link, .portfolio-contact),
+.badavo-store {
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.portfolio-contact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--corner-control);
+  background: var(--active);
+}
+
+.badavo-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.27fr);
+  align-items: center;
+  min-width: 0;
+  gap: clamp(16px, 2.1vw, 38px);
+  padding: clamp(18px, 2.5vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--corner-panel);
+  background:
+    radial-gradient(ellipse at 18% 32%, var(--portfolio-wash), transparent 66%),
+    var(--portfolio-stage);
+  box-shadow: inset 0 1px var(--portfolio-rim), 0 14px 32px var(--portfolio-shadow);
+}
+
+.badavo-device {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.badavo-device img {
+  width: min(100%, 13.8rem);
+  border: 1px solid #92aea96e;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 16px 30px #06191835;
+}
+
+.badavo-info {
+  min-width: 0;
+}
+
+.badavo-info h2 {
+  font-size: clamp(32px, 3.35vw, 50px);
+  font-weight: 700;
+  letter-spacing: -.065em;
+}
+
+.badavo-description {
+  max-width: 17rem;
+  margin: 10px 0;
+  font-size: clamp(16px, 1.6vw, 23px);
+  line-height: 1.32;
+  letter-spacing: -.032em;
+  text-wrap: pretty;
+}
+
+.badavo-stack {
+  margin-bottom: 24px;
+  color: var(--muted);
+  font: .72rem/1.4 var(--mono);
+}
+
+.badavo-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--corner-group);
+  background: var(--portfolio-rail);
+  box-shadow: inset 0 1px var(--portfolio-rim);
+}
+
+.badavo-controls button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px 0;
+  border-color: transparent;
+  border-radius: var(--corner-control);
+  font-size: clamp(.72rem, 1vw, .85rem);
+}
+
+.badavo-inspector > p {
+  min-height: 3.9em;
+  margin: 12px 0 5px;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.badavo-store {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  color: var(--accent);
+}
+
+.badavo-store:hover {
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+
+.portfolio-work {
+  margin-bottom: 3.25rem;
+}
+
+.portfolio-work h2 {
+  margin-bottom: 14px;
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-weight: 700;
+}
+
+.portfolio-work-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+
+.portfolio-work-links > a {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 14px clamp(12px, 2vw, 22px);
+  border-inline-start: 1px solid var(--line);
+  line-height: 1.35;
+}
+
+.portfolio-work-links > a:first-child {
+  border-inline-start: 0;
+}
+
+.portfolio-work-links > a:hover {
+  background: var(--active);
+}
+
+.portfolio-work-links strong {
+  font-size: .95rem;
+}
+
+.portfolio-work-links span {
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+@supports (corner-shape: squircle) {
+  :is([data-portfolio-masthead], body [data-portfolio-masthead] > button,
+      body [data-portfolio-masthead] > a.ches-direct-login, .portfolio-contact,
+      .badavo-feature, .badavo-controls, .badavo-controls button, .badavo-device img,
+      body[data-ches-keyboard="portfolio"] .ches-keys-dialog) {
+    corner-shape: squircle;
+  }
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-effects="glass"] body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead] {
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    backdrop-filter: blur(14px) saturate(1.15);
+  }
+}
+
+@media (max-width: 57.999rem) {
+  body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead]:not(.ches-command-bar) {
+    flex-wrap: wrap;
+  }
+
+  .site-header[data-portfolio-masthead]:not(.ches-command-bar) > nav {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .portfolio-opening {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+
+  .portfolio-intro h1 span {
+    display: inline;
+  }
+
+  .portfolio-intro > p {
+    margin-bottom: 14px;
+  }
+
+  .badavo-device img {
+    width: min(100%, 12rem);
+  }
+}
+
+@media (max-width: 33rem) {
+  body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead] {
+    width: calc(100% - 24px);
+    gap: 5px;
+  }
+
+  body [data-portfolio-masthead] > .ches-keys-trigger {
+    min-width: 44px;
+  }
+
+  [data-portfolio-masthead] .ches-keys-trigger :is(.ches-keys-trigger-label, kbd) {
+    display: none;
+  }
+
+  body [data-portfolio-masthead] > .ches-direct-login {
+    padding-inline: 8px;
+    font-size: .76rem;
+  }
+
+  .portfolio-intro h1 {
+    font-size: clamp(37px, 11vw, 58px);
+    letter-spacing: -.065em;
+  }
+
+  .portfolio-intro h1 span {
+    margin-inline-start: .06em;
+  }
+
+  .badavo-feature {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .badavo-info {
+    display: contents;
+  }
+
+  .badavo-info h2 {
+    grid-row: 1;
+  }
+
+  .badavo-description {
+    grid-row: 2;
+    margin: -10px 0 0;
+  }
+
+  .badavo-stack {
+    grid-row: 3;
+    margin: -6px 0 0;
+  }
+
+  .badavo-inspector {
+    grid-row: 4;
+  }
+
+  .badavo-inspector > p {
+    min-height: 2.9em;
+    margin-bottom: 0;
+  }
+
+  .badavo-device {
+    grid-row: 5;
+  }
+
+  .portfolio-work-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .portfolio-work-links > a:nth-child(3) {
+    border-inline-start: 0;
+  }
+
+  .portfolio-work-links > a:nth-child(n + 3) {
+    border-block-start: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .badavo-feature {
+    background: var(--surface);
+  }
+
+  .badavo-feature,
+  .badavo-device img,
+  .badavo-controls {
+    box-shadow: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .badavo-controls button[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+}
