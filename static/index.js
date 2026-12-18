@@ -19,6 +19,18 @@ if (screen) {
   };
   const controls = [...document.querySelectorAll("[data-screen]")];
   const status = $("#screen-status");
+  // Warm the alternate screenshots only when the visitor reaches the switcher.
+  function warmCaptures() {
+    if (navigator.connection?.saveData) return;
+    for (const key of ["about", "settings"]) {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = "/static/assets/badavo-" + key + ".png";
+    }
+  }
+  const switcher = $(".badavo-controls");
+  switcher.addEventListener("pointerenter", warmCaptures, { once: true });
+  switcher.addEventListener("focusin", warmCaptures, { once: true });
   controls.forEach((button) => {
     button.disabled = false;
     button.addEventListener("click", () => {

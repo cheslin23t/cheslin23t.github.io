@@ -326,6 +326,7 @@
       snapshot.checkedAt !== null && now >= today.start && remaining > 0);
     weekGrid.hidden = weekZone.hidden = weekKey.hidden = !ready;
     weekStatus.hidden = ready;
+    weekStatus.setAttribute("aria-busy", String(!snapshot && !failed));
     if (!ready) {
       weekDays.replaceChildren();
       weekDetails.replaceChildren();

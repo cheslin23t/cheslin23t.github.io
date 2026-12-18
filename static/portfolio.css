@@ -439,7 +439,7 @@ body.portfolio-theme .ches-keys-dialog {
 #archive-list details[open], #archive-list summary:hover, #toggle-archive:hover,
 .schedule-email:hover, #copy-email:hover { background: var(--active); }
 #archive-list .minor-detail { margin-inline: clamp(14px, 2vw, 30px); }
-.portfolio-theme .services-list { gap: 16px; min-height: 0; }
+.portfolio-theme .services-list { gap: 16px; }
 .portfolio-theme .service-group { padding: clamp(16px, 2vw, 30px); }
 .portfolio-theme .service-group h3 { color: var(--accent); font: 650 19px var(--sans); }
 .portfolio-theme .service-row:last-child { padding-bottom: 0; }
@@ -480,3 +480,7 @@ body.portfolio-theme .ches-keys-dialog {
     bottom: 3px;
   }
 }
+#archive-list summary, #archive-list a { scroll-margin-top: 1rem; }
+/* Fragment navigation must settle before asynchronous feeds change page height. */
+:root:has(.portfolio-theme :target) { scroll-behavior: auto; }
+#availability-week-status[aria-busy="true"] { min-height: var(--schedule-track-height); }
