@@ -1,3 +1,5 @@
+import { createSignalCache, signalColor } from "./signal-cache.mjs";
+import { qualityController, pixelRatio, tiers } from "./render-quality.mjs";
 import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
 ("use strict");
 // Physical geometry comes exclusively from the parsed Sponge schematic.
@@ -6,7 +8,11 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
   const canvas = document.querySelector("#build-canvas");
 
   const status = document.querySelector("#build-status");
-  const gl = canvas.getContext("webgl", { antialias: true, alpha: true });
+  const limited = navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+  const auto = qualityController(limited);
+  const selector = document.querySelector("#render-quality");
+  const level = () => selector.value === "auto" ? auto.level : Number(selector.value);
+  const gl = canvas.getContext("webgl", { antialias: !limited, alpha: true });
   const fallback = document.querySelector("#build-fallback");
   function showFallback(message) {
     status.textContent = message;
@@ -43,14 +49,89 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
     program,
     shader(
       gl.VERTEX_SHADER,
-      `attribute vec3 position; attribute vec3 color; attribute vec3 blockCoord; attribute float region; attribute float naturalMaterial; uniform vec4 probes[16]; uniform mat4 matrix; uniform float selected; varying vec3 vColor; varying vec3 vPosition; varying float vChosen; varying vec3 vBlock; varying float vNatural; void main(){ float chosen=1.0-step(0.1,abs(region-selected)); float showAll=1.0-step(0.1,selected); vChosen=chosen; vPosition=position; vBlock=blockCoord; vNatural=naturalMaterial; vColor=mix(color*.85,mix(color,vec3(.13,.46,.65),.65),chosen); vColor=mix(vColor,color,showAll); for(int i=0;i<16;i++){if(probes[i].w>=0.0 && all(lessThan(abs(blockCoord-probes[i].xyz),vec3(.1)))){ vChosen=1.0; vColor=probes[i].w>.5 ? vec3(.90,.24,.12) : vec3(.35,.40,.45); }} if(naturalMaterial>.5) vColor=color; gl_Position=matrix*vec4(position,1.0); }`,
+      `
+      attribute vec3 position, color, blockCoord;
+      attribute float region, naturalMaterial;
+      uniform vec4 probes[16];
+      uniform int probeCount;
+      uniform mat4 matrix;
+      uniform float selected;
+      varying vec3 vColor, vPosition, vBlock;
+      varying float vNatural, vChosen;
+      void main() {
+        vBlock = blockCoord;
+        vNatural = naturalMaterial;
+        vPosition = position;
+        vChosen = 1.0 - step(.1, abs(region - selected));
+        float luma = dot(color, vec3(.25,.65,.10));
+        vec3 material = mix(vec3(luma), color, .82);
+        vColor = selected < .5 ? material :
+          mix(material * .69, material * vec3(.84,1.04,1.09) + vec3(.01,.055,.069), vChosen);
+        if (naturalMaterial > .5) vColor = material;
+        for (int i = 0; i < 16; i++) {
+          if (i >= probeCount) break;
+          if (all(lessThan(abs(blockCoord - probes[i].xyz), vec3(.1)))) {
+            vChosen = 1.0;
+            if (naturalMaterial < .5)
+              vColor = probes[i].w > .5 ? vec3(1.,.34,.08) : vec3(.35,.40,.45);
+          }
+        }
+        gl_Position = matrix * vec4(position, 1.);
+      }`,
     ),
   );
   gl.attachShader(
     program,
     shader(
       gl.FRAGMENT_SHADER,
-      `precision highp float; uniform sampler2D signalMap; uniform sampler2D romMap; uniform float romProgram; uniform float physicalEnabled; varying float vNatural; varying vec3 vColor; varying vec3 vPosition; varying float vChosen; varying vec3 vBlock; uniform float highlightPass; uniform float cropped; uniform float ghostPass; uniform vec3 cropMin; uniform vec3 cropMax; void main(){ bool romCell=vBlock.x>=0.0 && vBlock.x<=30.0 && mod(vBlock.x,2.0)<.1 && vBlock.y>=2.0 && vBlock.y<=14.0 && mod(vBlock.y-2.0,4.0)<.1 && vBlock.z>=34.0 && vBlock.z<=64.0 && mod(vBlock.z,2.0)<.1; if(romCell){float address=(30.0-vBlock.x)/2.0+16.0*(14.0-vBlock.y)/4.0;float bit=(vBlock.z-34.0)/2.0;if(texture2D(romMap,vec2((bit+.5)/16.0,(address+64.0*romProgram+.5)/128.0)).r<.5) discard;} float index=vBlock.x+91.0*(vBlock.z+65.0*vBlock.y); vec4 measured=texture2D(signalMap,vec2((mod(index,512.0)+.5)/512.0,(floor(index/512.0)+.5)/520.0)); vec3 actual=vColor; if(physicalEnabled>.5 && measured.r>0.0 && vNatural<.5){ float power=max(0.0,measured.r*255.0-1.0)/15.0; actual=mix(vec3(.28,.12,.10),vec3(1.0,.25,.06),power); } bool outside=any(lessThan(vBlock,cropMin)) || any(greaterThan(vBlock,cropMax)); if(ghostPass>0.5){ if(!outside) discard; gl_FragColor=vec4(actual,.075); return; } if(cropped>0.5 && (any(lessThan(vBlock,cropMin)) || any(greaterThan(vBlock,cropMax)))) discard; if(highlightPass>0.5 && vChosen<0.5) discard; gl_FragColor=vec4(actual,1.0); }`,
+      `
+      precision highp float;
+      uniform sampler2D signalMap, romMap;
+      uniform float romProgram, physicalEnabled, highlightPass, cropped, ghostPass;
+      uniform float detail, depthScale, encodeAddress;
+      ${signalColor}
+      uniform vec3 cropMin, cropMax;
+      varying vec3 vColor, vPosition, vBlock;
+      varying float vChosen, vNatural;
+      void main() {
+        if (highlightPass > .5 && vChosen < .5) discard;
+        bool outside = any(lessThan(vBlock,cropMin)) || any(greaterThan(vBlock,cropMax));
+        if (ghostPass > .5 ? !outside : (cropped > .5 && outside)) discard;
+        if (vBlock.x >= 0. && vBlock.x <= 30. && mod(vBlock.x,2.) < .1 &&
+            vBlock.y >= 2. && vBlock.y <= 14. && mod(vBlock.y-2.,4.) < .1 &&
+            vBlock.z >= 34. && vBlock.z <= 64. && mod(vBlock.z,2.) < .1) {
+          float address = (30.-vBlock.x)/2. + 16.*(14.-vBlock.y)/4.;
+          float bit = (vBlock.z-34.)/2.;
+          if (texture2D(romMap,vec2((bit+.5)/16.,(address+64.*romProgram+.5)/128.)).r < .5) discard;
+        }
+        if (ghostPass > .5) {
+          gl_FragColor = vec4(mix(vColor,vec3(.35,.63,.70),.55),.105);
+          return;
+        }
+        vec3 albedo = vColor;
+        if (detail > .01) {
+          // Stable world-space mineral grain, faded out before it aliases.
+          vec3 voxel = floor((vPosition + .002) * 12.);
+          vec3 seed = fract(voxel * vec3(.1031,.11369,.13787));
+          seed += dot(seed,seed.yzx + 19.19);
+          float grain = fract((seed.x + seed.y)*seed.z) - .5;
+          albedo *= 1. + grain * .15 * detail;
+        }
+        float distance = clamp((gl_FragCoord.z - .30)*depthScale + .5, 0., 1.);
+        vec3 actual = mix(albedo * vec3(1.05,1.025,.99),vec3(.105,.17,.23),.31*distance*distance);
+        if (physicalEnabled > .5 && vNatural < .5 && vBlock.x >= 0.) {
+          float index = vBlock.x + 91.*(vBlock.z + 65.*vBlock.y);
+          float signal = texture2D(signalMap,vec2((mod(index,512.)+.5)/512.,(floor(index/512.)+.5)/520.)).r;
+          if (signal > 0.) {
+            if (encodeAddress > .5) {
+              gl_FragColor = vec4(vBlock / 255., .5);
+              return;
+            }
+            actual = signalColor(signal);
+          }
+        }
+        gl_FragColor = vec4(actual,1.);
+      }`,
     ),
   );
   gl.linkProgram(program);
@@ -58,6 +139,7 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
     throw Error("Could not initialize CPU renderer");
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
   const uniform = gl.getUniformLocation(program, "matrix"),
     selected = gl.getUniformLocation(program, "selected"),
     highlightPass = gl.getUniformLocation(program, "highlightPass");
@@ -66,7 +148,15 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
     cropped = gl.getUniformLocation(program, "cropped");
   const ghostPass = gl.getUniformLocation(program, "ghostPass");
   const probeUniform = gl.getUniformLocation(program, "probes[0]");
+  const detail = gl.getUniformLocation(program, "detail");
+  const depthScale = gl.getUniformLocation(program, "depthScale");
+  const probeCount = gl.getUniformLocation(program, "probeCount");
   const physicalEnabled = gl.getUniformLocation(program, "physicalEnabled");
+  const encodeAddress = gl.getUniformLocation(program, "encodeAddress");
+  const cache = createSignalCache(gl, shader, program);
+  const geometry = gl.createBuffer();
+  const stride = 20;
+  let measured = false;
   const signalTexture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, signalTexture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -103,9 +193,11 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
       physicalTick = -1;
     }
     if (!physicalData) return;
+    let changed = !measured;
     if (tick !== physicalTick) {
       // Initial values plus deltas support deterministic forward and backward seeking.
       if (tick < physicalTick || physicalTick < 0) {
+        changed = true;
         signalPixels.fill(0);
         physicalData.positions.forEach(([x, y, z], i) => {
           signalPixels[x + 91 * (z + 65 * y)] = physicalData.initial[i] + 1;
@@ -114,12 +206,15 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
       }
       for (let t = physicalTick + 1; t <= tick; t++) {
         const changes = physicalData.changes[t];
+        if (changes.length) changed = true;
         for (let j = 0; j < changes.length; j += 2) {
           const [x, y, z] = physicalData.positions[changes[j]];
           signalPixels[x + 91 * (z + 65 * y)] = changes[j + 1] + 1;
         }
       }
       physicalTick = tick;
+    }
+    if (changed) {
       gl.bindTexture(gl.TEXTURE_2D, signalTexture);
       gl.texSubImage2D(
         gl.TEXTURE_2D,
@@ -133,17 +228,18 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
         signalPixels,
       );
     }
+    measured = true;
     gl.uniform1f(physicalEnabled, 1);
     canvas.dataset.physicalTick = String(tick);
-    requestDraw();
+    if (changed) requestDraw();
   };
-  let probeValues = new Float32Array(64);
+  const probeValues = new Float32Array(64);
   for (let i = 0; i < 16; i++) probeValues[4 * i + 3] = -1;
   window.setCpuProbes = (probes = []) => {
+    measured = false;
     gl.uniform1f(physicalEnabled, 0);
     delete canvas.dataset.physicalTick;
-    probeValues = new Float32Array(64);
-    for (let i = 0; i < 16; i++) probeValues[4 * i + 3] = -1;
+    gl.uniform1i(probeCount, Math.min(16, probes.length));
     probes
       .slice(0, 16)
       .forEach((p, i) => probeValues.set([...p.position, p.on ? 1 : 0], i * 4));
@@ -187,7 +283,7 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
       [0, 0, 1],
     ],
   ];
-  const faces = [1, 0.69, 0.83, 0.62, 0.76, 0.45];
+  const faces = [1.08, 0.91, 0.76, 0.61, 0.58, 0.42];
   const paletteColors = {
     air: "#000000",
     black: "#272c36",
@@ -422,8 +518,29 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
       { p: [54.5, 38.07, 21.5], text: "Overflow-labelled path" },
     ],
   };
-  const baseYaw = 2.25,
-    basePitch = 0.5;
+  const baseYaw = 2.48,
+    basePitch = 0.32;
+  // For the overview, project each occupied column's top and bottom. The
+  // schematic bounds include large empty corners that otherwise shrink it.
+  let silhouette = [];
+  function fitBuild(yaw, pitch, aspect) {
+    const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
+    const up = [-Math.sin(yaw)*Math.sin(pitch), Math.cos(pitch), -Math.cos(yaw)*Math.sin(pitch)];
+    const center = [45.5,22.5,32.5];
+    let size = 0;
+    for (const axis of [right, up]) {
+      let lo = Infinity, hi = -Infinity;
+      for (const point of silhouette) {
+        const coordinate = dot(point, axis);
+        lo = Math.min(lo, coordinate);
+        hi = Math.max(hi, coordinate);
+      }
+      const shift = (hi + lo) / 2 - dot(center, axis);
+      axis.forEach((v, i) => center[i] += shift * v);
+      size = Math.max(size, ((hi - lo)/2 + 1) / (axis === right ? aspect : 1));
+    }
+    return { center, size: size * 1.065 };
+  }
   let context = false;
   let ghost = false;
   let zoom = 1;
@@ -442,6 +559,8 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
         pitch,
         canvas.clientWidth / Math.max(1, canvas.clientHeight),
       ),
+      ...((id === "whole" || context) && silhouette.length
+        ? fitBuild(yaw, pitch, canvas.clientWidth / Math.max(1, canvas.clientHeight)) : {}),
     };
   }
   function fitHalf(bounds, yaw, pitch, aspect) {
@@ -511,7 +630,7 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
         eh = el.offsetHeight;
       const left = Math.max(
         10,
-        Math.min(width - ew - 10, px < width / 2 ? px + 24 : px - ew - 24),
+        Math.min(width - ew - 10, px >= width / 2 ? px + 36 : px - ew - 36),
       );
       let top = Math.max(42, Math.min(height - eh - 10, py - eh - 28));
       for (const prev of occupied)
@@ -533,6 +652,35 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
       dot.setAttribute("cy", py);
     });
   }
+  const chunks = [];
+  function submit(matrix, cutaway) {
+    const [lo, hi] = views[currentChapter].bounds;
+    // Reject 8³ cells against two orthographic axes, then merge adjacent runs.
+    const rx = 1 + 4.5 * (Math.abs(matrix[0]) + Math.abs(matrix[4]) + Math.abs(matrix[8]));
+    const ry = 1 + 4.5 * (Math.abs(matrix[1]) + Math.abs(matrix[5]) + Math.abs(matrix[9]));
+    let start = -1, end = 0;
+    for (const chunk of chunks) {
+      const [x,y,z] = chunk.center;
+      if (cutaway && (x+3 < lo[0] || x-4 > hi[0] || y+3 < lo[1] ||
+          y-4 > hi[1] || z+3 < lo[2] || z-4 > hi[2])) continue;
+      if (Math.abs(matrix[0]*x + matrix[4]*y + matrix[8]*z + matrix[12]) > rx ||
+          Math.abs(matrix[1]*x + matrix[5]*y + matrix[9]*z + matrix[13]) > ry) continue;
+      if (start < 0 || end !== chunk.start) {
+        if (start >= 0) gl.drawArrays(gl.TRIANGLES, start, end - start);
+        start = chunk.start;
+      }
+      end = chunk.end;
+    }
+    if (start >= 0) gl.drawArrays(gl.TRIANGLES, start, end - start);
+  }
+  selector.addEventListener("change", requestDraw);
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let flight = null;
+  let visible = true;
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) requestDraw();
+  }).observe(canvas);
   let view = preset("whole"),
     goal = preset("whole"),
     vertices = 0,
@@ -541,11 +689,17 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
     frame = null;
   let currentChapter = "whole",
     lastFrame = performance.now();
-  function draw() {
+  function draw(timestamp) {
     frame = null;
-    if (!ready) return;
+    if (!ready || !visible) return;
+    const quality = level();
+    if (canvas.dataset.quality !== tiers[quality].name) {
+      canvas.dataset.quality = tiers[quality].name;
+      selector.options[0].textContent = "Auto · " + tiers[auto.level].name;
+    }
+
     const rect = canvas.getBoundingClientRect(),
-      dpr = Math.min(devicePixelRatio || 1, 2);
+      dpr = pixelRatio(quality, rect.width, rect.height, devicePixelRatio || 1);
     const w = Math.max(1, Math.round(rect.width * dpr)),
       h = Math.max(1, Math.round(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -555,21 +709,38 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const now = performance.now();
-    const factor = reduced
-      ? 1
-      : Math.min(1, 1 - Math.exp(-(now - lastFrame) / 170));
-    lastFrame = now;
-    let distance = 0;
-    for (const key of ["yaw", "pitch", "size"]) {
-      distance += Math.abs(goal[key] - view[key]);
-      view[key] += (goal[key] - view[key]) * factor;
+    const reduced = reducedMotion.matches;
+    let moving = false;
+    if (flight) {
+      const t = reduced ? 1 : Math.min(1, (now - flight.start) / flight.duration);
+      const ease = t * t * (3 - 2 * t);
+      const from = flight.from;
+      for (const key of ["yaw", "pitch", "size"])
+        view[key] = from[key] + (goal[key] - from[key]) * ease;
+      view.center = from.center.map((v, i) => v + (goal.center[i] - v) * ease);
+      // Pull back in transit to keep distant circuits in frame.
+      view.size += flight.lift * 4 * ease * (1 - ease);
+      moving = t < 1 && !reduced;
+      if (!moving) flight = null;
+    } else {
+      const factor = reduced ? 1 : 1 - Math.exp(-(now - lastFrame) / 58);
+      for (const key of ["yaw", "pitch", "size"]) {
+        view[key] += (goal[key] - view[key]) * factor;
+        if (Math.abs(goal[key] - view[key]) > .0005) moving = true;
+      }
+      view.center = view.center.map((x, i) => {
+        if (Math.abs(goal.center[i] - x) > .001) moving = true;
+        return x + (goal.center[i] - x) * factor;
+      });
     }
-    view.center = view.center.map((x, i) => {
-      distance += Math.abs(goal.center[i] - x);
-      return x + (goal.center[i] - x) * factor;
-    });
+    if (!moving || reduced) {
+      moving = false;
+      view = { ...goal };
+    }
+    lastFrame = now;
+    gl.uniform1f(detail, quality === 0 ? 0 : Math.min(1, Math.max(0, (h / (2*view.size) - 15)/25)));
+    gl.uniform1f(depthScale, 240 / view.size);
     const eye = [
       Math.sin(view.yaw) * Math.cos(view.pitch) * 180 + view.center[0],
       Math.sin(view.pitch) * 180 + view.center[1],
@@ -617,6 +788,24 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
       1,
     ]);
     const matrix = multiply(ortho, look);
+    // Physical capture positions are fixed for the duration of each program.
+    // Never interpolate encoded addresses with multisample antialiasing.
+    const key = cache && measured && !moving && quality < 2 &&
+      (quality === 0 || limited) ?
+      [currentChapter, physicalSource, context, ghost, quality, w, h, ...matrix].join("/") : null;
+    if (key && cache.key === key) {
+      cache.present(geometry, stride);
+      return;
+    }
+    // Sample real geometry draws only. Cheap cached frames would otherwise
+    // promote slow hardware to a tier it cannot maintain during camera moves.
+    if (selector.value === "auto") requestAnimationFrame(next => {
+      if (!document.hidden && visible) auto.sample(next - timestamp);
+    });
+    if (cache) cache.key = null;
+    const caching = key && cache.begin(w, h);
+    if (caching) gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(encodeAddress, caching ? 1 : 0);
     gl.uniformMatrix4fv(uniform, false, matrix);
     gl.uniform1f(cropped, !context && currentChapter !== "whole" ? 1 : 0);
     gl.uniform3fv(cropMin, views[currentChapter].bounds[0]);
@@ -629,22 +818,22 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
       // A depth-tested silhouette avoids opacity accumulating across every layer.
       gl.uniform1f(ghostPass, 1);
       gl.colorMask(false, false, false, false);
-      gl.drawArrays(gl.TRIANGLES, 0, vertices);
+      submit(matrix, false);
       gl.colorMask(true, true, true, true);
       gl.depthFunc(gl.EQUAL);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.drawArrays(gl.TRIANGLES, 0, vertices);
+      submit(matrix, false);
       gl.disable(gl.BLEND);
       gl.depthFunc(gl.LESS);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(ghostPass, 0);
     }
-    gl.drawArrays(gl.TRIANGLES, 0, vertices);
+    submit(matrix, !context);
     if (goal.region !== 0) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(highlightPass, 1);
-      gl.drawArrays(gl.TRIANGLES, 0, vertices);
+      submit(matrix, !context);
       gl.uniform1f(highlightPass, 0);
     }
     if (
@@ -665,7 +854,11 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
       gl.drawArrays(gl.LINES, vertices, lineVertices);
       gl.uniform1f(highlightPass, 0);
     }
-    if (distance > 0.03) frame = requestAnimationFrame(draw);
+    if (caching) {
+      cache.key = key;
+      cache.present(geometry, stride);
+    }
+    if (moving && !reduced) frame = requestAnimationFrame(draw);
   }
   function requestDraw() {
     if (frame === null) frame = requestAnimationFrame(draw);
@@ -711,6 +904,14 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
     setPins();
     status.textContent = goal.label;
     lastFrame = performance.now();
+    const travel = Math.hypot(...goal.center.map((v, i) => v - view.center[i]));
+    const stationary = travel < .001 && Math.abs(goal.yaw-view.yaw) < .001 &&
+      Math.abs(goal.pitch-view.pitch) < .001 && Math.abs(goal.size-view.size) < .001;
+    flight = stationary ? null : {
+      from: { ...view }, start: lastFrame,
+      duration: Math.min(530, 240 + travel * 5),
+      lift: Math.max(0, travel * .52 - Math.min(view.size, goal.size)),
+    };
     requestDraw();
   }
   window.focusCpuBuild = (id, preserveMode = false) => {
@@ -736,7 +937,7 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
     focus("controller");
   };
   window.enableCpuXray = () => {
-    ghost = true;
+    ghost = level() > 0;
     context = false;
     focus(currentChapter);
   };
@@ -793,6 +994,14 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
     focus(currentChapter);
   });
   function refit() {
+    flight = null;
+    if (silhouette.length && (currentChapter === "whole" || context)) {
+      const fit = fitBuild(goal.yaw, goal.pitch, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+      goal.center = fit.center;
+      goal.size = fit.size / zoom;
+      requestDraw();
+      return;
+    }
     const bounds = (context ? views.whole : views[currentChapter]).bounds;
     goal.size =
       fitHalf(
@@ -980,11 +1189,36 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
           ]);
       canvas.dataset.sourceBlocks = String(sourceCount);
 
-      const positions = [],
-        colors = [],
-        blockCoords = [],
-        regions = [],
-        naturalMaterials = [];
+      // One interleaved allocation. XYZ retain full precision, while colors
+      // and the schematic's integer block attributes fit in eight bytes.
+      // This schematic averages 73 vertices per block after face removal.
+      let bytes = new Uint8Array(data.blocks.length * 76 * stride);
+      let floats = new Float32Array(bytes.buffer);
+      let count = 0;
+      function vertex(point, color, shade, region, owner, natural) {
+        const start = count++ * stride;
+        if (start === bytes.length) {
+          const larger = new Uint8Array(bytes.length * 2);
+          larger.set(bytes);
+          bytes = larger;
+          floats = new Float32Array(bytes.buffer);
+        }
+        for (let axis = 0; axis < 3; axis++) {
+          floats[start / 4 + axis] = point[axis];
+          bytes[start + 12 + axis] = Math.min(255, Math.round(color[axis] * shade * 255));
+          bytes[start + 16 + axis] = owner[axis];
+        }
+        bytes[start + 15] = region;
+        bytes[start + 19] = natural;
+      }
+      const columns = new Map();
+      for (const [x,y,z] of data.blocks) {
+        const key = x + z * 91;
+        const span = columns.get(key) || [y,y];
+        columns.set(key, [Math.min(y, span[0]), Math.max(y, span[1])]);
+      }
+      silhouette = Array.from(columns, ([key, span]) =>
+        span.map(y => [key % 91 + .5, y + .5, Math.floor(key / 91) + .5])).flat();
       const names = data.palette;
       const solid = (name) =>
         !/wire|repeater|comparator|torch|sign|lever|button/.test(name);
@@ -1073,21 +1307,40 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
             )
           )
             continue;
-          for (const i of [0, 1, 2, 0, 2, 3]) {
-            const v = faceCorners[f][i];
-            const point = [x + v[0] * sx, y + v[1] * sy, z + v[2] * sz];
-            positions.push(...(transform ? transform(point) : point));
-            colors.push(...color.map((c) => c * faces[f]));
-            regions.push(region);
-            naturalMaterials.push(naturalMaterial);
-            blockCoords.push(
-              ...(owner || [Math.floor(x), Math.floor(y), Math.floor(z)]),
+          const block = owner || [Math.floor(x), Math.floor(y), Math.floor(z)];
+          // Bake corner occlusion once. Only solid neighbors attenuate skylight.
+          const corners = faceCorners[f];
+          const shades = full ? corners.map(corner => {
+            const edge = n.map((v, axis) => v || 2 * corner[axis] - 1);
+            const occupied = offset => occupancy.has(
+              `${block[0]+offset[0]},${block[1]+offset[1]},${block[2]+offset[2]}`,
             );
+            let blockers = Number(occupied(edge));
+            for (let axis = 0; axis < 3; axis++) {
+              if (n[axis]) continue;
+              const side = [...edge];
+              side[axis] = 0;
+              if (occupied(side)) blockers++;
+            }
+            return faces[f] * (1 - blockers * .115);
+          }) : null;
+          for (const i of [0, 1, 2, 0, 2, 3]) {
+            const v = corners[i];
+            const point = [x + v[0] * sx, y + v[1] * sy, z + v[2] * sz];
+            vertex(transform ? transform(point) : point, color, shades?.[i] ?? faces[f],
+              region, block, naturalMaterial);
           }
         }
       }
+      // Each contiguous chunk can be rejected before submitting any triangles.
+      const chunkKey = ([x,y,z]) => (x >> 3) + 16 * ((z >> 3) + 16 * (y >> 3));
+      data.blocks.sort((a, b) => chunkKey(a) - chunkKey(b));
       const counts = {};
       for (const [x, y, z, p] of data.blocks) {
+        const key = chunkKey([x,y,z]);
+        if (chunks.at(-1)?.key !== key) {
+          chunks.push({ key, start: count, center: [x,y,z].map(v => (v & ~7) + 4) });
+        }
         const name = names[p],
           color = typeColor(name),
           region = regionFor(x, y, z, name);
@@ -1202,7 +1455,10 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
               false,
             );
       }
-      vertices = regions.length;
+      vertices = count;
+      chunks.forEach((chunk, i) => {
+        chunk.end = chunks[i + 1]?.start ?? vertices;
+      });
       const bounds = [
         { region: 1, min: [39, 0, 9], max: [53, 19, 17] },
         { region: 2, min: [0, 0, 32], max: [33, 16, 64] },
@@ -1238,32 +1494,25 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
           [3, 7],
         ])
           for (const i of [a, z]) {
-            positions.push(...c[i]);
-            colors.push(0.3, 0.65, 0.7);
-            regions.push(b.region);
-            naturalMaterials.push(0);
-            blockCoords.push(-999, -999, -999);
+            vertex(c[i], [.3,.65,.7], 1, b.region, [-1,-1,-1], 0);
           }
       }
-      lineVertices = regions.length - vertices;
-      for (const [name, values, size] of [
-        ["position", positions, 3],
-        ["color", colors, 3],
-        ["blockCoord", blockCoords, 3],
-        ["region", regions, 1],
-        ["naturalMaterial", naturalMaterials, 1],
+      lineVertices = count - vertices;
+      gl.bindBuffer(gl.ARRAY_BUFFER, geometry);
+      gl.bufferData(gl.ARRAY_BUFFER, bytes.subarray(0, count * stride), gl.STATIC_DRAW);
+      canvas.dataset.geometryBytes = String(count * stride);
+      for (const [name, size, type, offset] of [
+        ["position", 3, gl.FLOAT, 0],
+        ["color", 3, gl.UNSIGNED_BYTE, 12],
+        ["region", 1, gl.UNSIGNED_BYTE, 15],
+        ["blockCoord", 3, gl.BYTE, 16],
+        ["naturalMaterial", 1, gl.UNSIGNED_BYTE, 19],
       ]) {
-        const buffer = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        gl.bufferData(
-          gl.ARRAY_BUFFER,
-          new Float32Array(values),
-          gl.STATIC_DRAW,
-        );
         const location = gl.getAttribLocation(program, name);
         gl.enableVertexAttribArray(location);
-        gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribPointer(location, size, type, name === "color", stride, offset);
       }
+      view = preset(currentChapter);
       ready = true;
       document
         .querySelectorAll(".view-modes button, .view-controls input")

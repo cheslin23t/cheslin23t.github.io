@@ -1,3 +1,4 @@
+import { additionTrace } from "./addition-trace.mjs";
 import {
   replayStage,
   roleRegisters,
@@ -119,10 +120,18 @@ function showCell() {
   window.setCpuProbes?.([probe([x, y, z], raw & 1)]);
   window.setCpuPinLabels?.([`R${r} bit ${bit} · ${logical}`]);
 }
+const addition = additionTrace($(".add-trace"), frame => {
+  state(frame);
+  window.setCpuPhysicalTick?.(frame.tick);
+  $("#signal-caption").textContent = "Recorded addition · orange = powered · dark red = off";
+});
 function applyScene(index, force = false) {
   if (active === index && !force) return;
   // A late model-ready event refreshes the existing scene during playback.
-  if (active !== index) stop();
+  if (active !== index) {
+    stop();
+    addition.hide();
+  }
   active = index;
   const scene = scenes[index],
     step = steps[index];
@@ -132,7 +141,7 @@ function applyScene(index, force = false) {
   nextScene.setAttribute("aria-disabled", String(index === scenes.length - 1));
   $("#scene-location").textContent = step.querySelector(".location").textContent;
   $("#scene-count").textContent = `${index + 1} / ${scenes.length}`;
-  const group = index === 0 ? "whole" : index <= 3 ? "rom" :
+  const group = step.id === "alu-inputs" ? step.id : index === 0 ? "whole" : index <= 3 ? "rom" :
     index <= 8 ? "registers" : index <= 14 ? "alu" : index === 15 ? "" : "run";
   chapterNav.querySelectorAll("a").forEach((link) => {
     if (group && link.hash === `#${group}`) link.setAttribute("aria-current", "location");
@@ -146,6 +155,11 @@ function applyScene(index, force = false) {
   $("#state-register-result").textContent = scene.replay ? "R4" : "R3";
   window.focusCpuBuild?.(scene.view);
   if (!recording) return;
+  if (step.id === "whole" || step.id === "alu-inputs") {
+    window.setCpuProbes?.([]);
+    addition.open(recording.frames);
+    return;
+  }
   if (scene.gate !== undefined) {
     const capture = recording.inverterCaptures[scene.gate],
       p = capture.probes;
@@ -253,7 +267,6 @@ function showTick(value) {
     else window.focusCpuBuild?.(stage.view, true);
     replayFocus = key;
   }
-  window.setCpuProbes?.([]);
   window.setCpuPhysicalTick?.(tick, "line");
   $("#trace-phase").textContent = stage.label;
   $("#trace-explanation").textContent = stage.caption;

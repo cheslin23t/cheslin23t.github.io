@@ -10,15 +10,37 @@ The route retains `noindex, nofollow`; it is linked, not access-controlled.
 ## What the page shows
 
 The player moves from the complete build into a specific R1 input inverter, a
-locked storage cell, the operation signs, and the measured ALU output. Seventeen sections follow normal document scrolling. The physical model stays
-in view and follows the current section; no scene buttons are required. A separate recording scrubber
-replays 870 actual game-tick samples; it is not a browser redstone simulator.
+locked storage cell, the operation signs, and the measured ALU output. The chapter controls and scene selector cover 17 steps. With JavaScript disabled,
+all steps are readable in document order.
+
+Play ADD shows ticks 422–650 from the 870-sample addition capture in both
+the overview and the ALU cutaway. The cursor selects the same recorded tick
+for the physical model, bus diagram and numeric readouts. Each crossing marks
+a sampled change. A transient value does not establish which path caused it.
+The separate line program uses 4,470 samples.
 
 `data/recording.json` contains two controlled inverter captures, the compact ROM,
-the per-tick trace, a 240-cell register snapshot, and three native-clock test results. Only measured probes use
-orange (electrical 1) or gray (electrical 0); blue indicates a location highlight.
-Probe overlays remain visible through intervening geometry. Other power states
-are not animated or inferred. Repeater storage is electrically inverted.
+the per-tick trace, a 240-cell register snapshot, and three native-clock test results.
+Storage repeaters use inverted electrical levels. The simulation ran in Minecraft.
+The browser plays back measurements and does not simulate new instructions.
+
+## Rendering budget
+
+Auto starts in Economy with at most four reported hardware threads or 4 GB of
+reported device memory, otherwise Balanced. Five sustained slow geometry frames
+lower the tier. Ninety fast frames raise it. Cached redraws and idle intervals
+do not count toward promotion. Economy, Balanced and High cap the drawing buffer
+at 300,000, 850,000 and 2,200,000 pixels respectively. Hardware limits and
+device pixel ratio may lower these figures. The camera menu also allows a
+manual override.
+
+The mesh packs position, color, region, owner and material into 20 bytes per
+vertex and rejects offscreen chunks before drawing. On Economy and constrained
+Balanced devices, a stationary camera can reuse the visible block addresses.
+The second pass samples the current signal texture for each address. Moving
+the camera or changing the program invalidates this view. Lighting and
+grain are illustrative. Power comes from the original recording at every tier.
+Run `node cpu/tools/verify-viewer.mjs` to check the budget and timing examples.
 
 ## Physical source
 
@@ -102,13 +124,12 @@ There is no verified hardware HALT; the trace ending is only the end of playback
 
 ## Controls and fallbacks
 
-Document scrolling drives the walkthrough. Drag or use orbit/zoom sliders;
+Use the chapter links, scene selector or Previous and Next. Drag or use orbit/zoom sliders.
 with the model focused, arrows rotate, +/- zoom, Home restores framing, and
-Escape releases focus. Wheel input over the model zooms; scroll beside it to move the page.
+Escape releases focus. Wheel input zooms only after the canvas receives focus.
 Whole CPU preserves spatial context around the
 selected circuit. Reduced motion removes camera easing; playback is user-started.
-Changing sections or hiding the page pauses recording. Mobile keeps a compact
-model above the text, capped at 46svh. Themes follow the device light/dark setting.
+Changing sections or hiding the page pauses recording. Mobile keeps the model above the text. Themes follow the device light/dark setting.
 The optional register inspector covers every bit in both physical banks.
 
 The schematic-derived PNG and static article remain available without WebGL.
@@ -128,8 +149,7 @@ faint depth-tested silhouette, without hiding internal details behind it.
 Replay camera following is optional and visits PC, ROM, decode, each written
 register, and the ALU at recorded milestones. These are viewing intervals, backed by the matching per-tick physical signal capture.
 
-Replay defaults to 1× and X-ray. One short title and caption live inside the
-model frame; the side column remains static apart from playback controls.
+Replay defaults to 1× and X-ray, or Detail in Economy. The side column follows the active instruction.
 The model's numeric strip shows recorded values. Its compact flow indicator
 illustrates the current transfer stage, not an inferred physical wire route.
 Flow motion pauses with playback and respects reduced motion.

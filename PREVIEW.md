@@ -7,7 +7,7 @@ Use the included server for review. Opening the HTML directly breaks absolute pa
 ## Walkthrough
 
 - Use Quick Search to open the archive, availability or one of the featured projects. Try switching BadAvo screens, submitting a sample Printed request, comparing “help value” with “help val” and stepping through the CPU addition.
-- In [CPU V2](http://127.0.0.1:3002/cpu/), explore the model and switch to Recorded replay. Scrub to the last tick to see the nine measured pixels. WebGL is optional for reading and replay controls.
+- In [CPU V2](http://127.0.0.1:3002/cpu/), press Play ADD. Compare Transient, Sum and Write in the timing diagram. Select ADD timing to see the same samples in the ALU cutaway. Camera controls offers Auto, Economy, Balanced and High. For the second program, switch to Recorded replay. Scrub to the last tick to see the nine measured pixels. WebGL is optional for reading and replay controls.
 - In [Calendar](http://127.0.0.1:3002/calendar/), create an event today. Choose Private and reload [availability](http://127.0.0.1:3002/#availability). Edit the event to Public, reload the schedule and select the date. Only explicitly public sample titles appear. Notes and locations stay private.
 - In [Service status](http://127.0.0.1:3002/service-status/), mark a service disabled and reload [the public list](http://127.0.0.1:3002/#services). Use live checks restores its sample status.
 - Stop with Ctrl+C. Restarting resets sample events and service changes. The sample session starts signed in. Sign out and use Sign in to try the local session flow. Search preferences use browser storage.
@@ -37,4 +37,4 @@ Chromium and Playwright covered the seven routes at 320, 390, 930 and 1440 CSS p
 
 Axe-core 4.10.3 ran WCAG A and AA rule sets on the loaded page states. The final 28 route and viewport scans returned no violations. An earlier scan at a partial scroll position flagged a row clipped by the sticky header. The archive was checked separately and keyboard focus brought the row into view. Automated results do not certify WCAG conformance. Safari, Firefox, physical devices, assistive technology, real account integration and field Core Web Vitals remain unverified.
 
-The five font files total about 155 KiB in WOFF2, down from 497 KiB in TrueType. Only the first BadAvo screen is requested on initial load. The CPU data checks can be repeated with `node cpu/tools/verify.mjs` and `node cpu/tools/verify-line.mjs`. These verify the physical trace, register states, measured timing and line output.
+The five font files total about 155 KiB in WOFF2, down from 497 KiB in TrueType. Only the first BadAvo screen is requested on initial load. The CPU data checks can be repeated with `node cpu/tools/verify.mjs` and `node cpu/tools/verify-line.mjs`. Use `node cpu/tools/verify-viewer.mjs` for rendering budgets and the tutorial timeline. These verify the physical trace, register states, measured timing and line output.

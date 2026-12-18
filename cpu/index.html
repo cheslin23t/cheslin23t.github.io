@@ -23,8 +23,8 @@
     <link rel="stylesheet" href="/static/theme.css" />
     <link rel="stylesheet" href="/static/portfolio-theme.css" />
     <script src="/static/appearance.js"></script>
-    <script type="module" src="./cpu.js?v=workbench"></script>
-    <script type="module" src="./build-viewer.js?v=workbench"></script>
+    <script type="module" src="./cpu.js?v=timing"></script>
+    <script type="module" src="./build-viewer.js?v=adaptive"></script>
     <noscript
       ><style>
         .model-fallback[hidden] {
@@ -45,7 +45,7 @@
     <script src="/static/account.js?v=booking-tools" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css" />
     <script src="/static/keyboard.js?v=project-demos" defer></script>
-    <link rel="stylesheet" href="./workbench.css" />
+    <link rel="stylesheet" href="./workbench.css?v=timing" />
   </head>
   <body class="portfolio-theme" data-ches-keyboard="cpu">
     <a class="skip" href="#whole">Skip to walkthrough</a>
@@ -67,7 +67,7 @@
         <div>
           <a class="cpu-back" href="/#project-cpu">← CPU V2 project</a>
           <h1>8-bit redstone CPU</h1>
-          <p>A programmable computer built in Minecraft, with a recorded view of what happens on every game tick.</p>
+          <p>Follow one addition from the ROM to a locked register, one Minecraft game tick at a time.</p>
         </div>
         <dl class="cpu-specs">
           <div><dt>Data</dt><dd>8 bit</dd></div>
@@ -79,6 +79,7 @@
         <a href="#whole">Overview</a>
         <a href="#rom">ROM</a>
         <a href="#registers">Registers</a>
+        <a href="#alu-inputs">ADD timing</a>
         <a href="#alu">ALU</a>
         <a href="#run">Recorded replay</a>
         <a href="#instructions">Instruction set</a>
@@ -160,9 +161,43 @@
               <strong id="line-output-value">Waiting for coordinates</strong>
             </div>
           </div>
+          <section class="add-trace" aria-label="Recorded addition" hidden>
+            <div class="trace-head">
+              <button id="add-play" type="button">Play ADD</button>
+              <label for="add-seek">Game tick <b id="add-time">423</b></label>
+            </div>
+            <div class="trace-scope">
+              <div class="trace-names" aria-hidden="true">
+                <span>Word <b id="bus-word"></b></span>
+                <span>ALU <b id="bus-alu"></b></span>
+                <span>R3 <b id="bus-r3"></b></span>
+              </div>
+              <div class="trace-track">
+                <svg id="add-waves" viewBox="0 0 228 66" preserveAspectRatio="none" aria-hidden="true"></svg>
+                <input id="add-seek" type="range" min="422" max="650" value="423" />
+              </div>
+            </div>
+            <div class="trace-stops" role="group" aria-label="Jump to recorded change">
+              <button type="button" data-at="423">PC</button>
+              <button type="button" data-at="443">Fetch</button>
+              <button type="button" data-at="465">Transient</button>
+              <button type="button" data-at="497">Sum</button>
+              <button type="button" data-at="509">Write</button>
+              <button type="button" data-at="631">Hold</button>
+            </div>
+            <p id="add-observation"></p>
+          </section>
           <details class="camera-panel">
             <summary>Camera controls</summary>
             <div class="camera-controls">
+              <label class="quality-setting">Rendering
+                <select id="render-quality">
+                  <option value="auto">Auto</option>
+                  <option value="0">Economy</option>
+                  <option value="1">Balanced</option>
+                  <option value="2">High</option>
+                </select>
+              </label>
               <div class="view-modes">
                 <button
                   type="button"
@@ -245,18 +280,22 @@
             <p class="location">The CPU</p>
             <h2 id="title-whole">8-bit data. 16-bit instructions.</h2>
             <p>
-              This is my programmable redstone CPU in Minecraft. It has a
-              six-bit program counter, 64 instruction words, and two mirrored
-              register banks feeding an eight-bit ALU.
+              I built this CPU out of redstone. A correct sum on the output wires
+              still leaves a question. When does the destination register
+              actually hold that sum?
             </p>
             <p>
-              The program below loads two values, adds them, and stores the
-              result in R3. Choose a circuit to follow those instructions through the build.
+              The first two instructions load 165 and 60. The third reads both
+              bytes, adds them and writes the sum to R3.
             </p>
             <pre><code>LDI R1, 165
 LDI R2, 60
 ADD R3, R2, R1</code></pre>
             <p class="result">R3 = 225 <span>165 + 60</span></p>
+            <p>Compare <strong>Sum</strong> and <strong>Write</strong> in the recording.
+              At tick 497 the arithmetic logic unit (ALU) reads 225. R3 still
+              reads zero. The two match 12 ticks later.</p>
+            <p><a href="#alu-inputs">Inspect the timing in detail →</a></p>
           </section>
           <section class="step" id="rom" aria-labelledby="title-rom">
             <p class="location">Program memory</p>
@@ -279,7 +318,7 @@ ADD R3, R2, R1</code></pre>
           </section>
           <section class="step" id="rom-word" aria-labelledby="title-rom-word">
             <p class="location">ROM · address 1</p>
-            <h2 id="title-rom-word">A58B is a physical pattern.</h2>
+            <h2 id="title-rom-word">Read one instruction from the torches.</h2>
             <p>
               The first load is <code>LDI R1, 165</code>. Its word is
               <code>A58B</code>, or <code>1010010110001011</code>. The close-up
@@ -296,8 +335,10 @@ ADD R3, R2, R1</code></pre>
               ><span class="bit-1">1</span><span class="bit-1">1</span>
             </div>
             <p>
-              Physical bit 0 is the least significant bit—the rightmost digit
-              above. Consecutive bits sit two blocks apart along the word.
+              Start at Z = 34 and read toward Z = 64 in steps of two.
+              The first four positions are on, on, off, on. They carry
+              weights 1, 2, 4 and 8. That gives 11, or hexadecimal B,
+              the opcode at the right end of the word.
             </p>
             <small
               >Address 1 · local X 28, Y 14 · bits at Z 34 through 64</small
@@ -338,8 +379,9 @@ ADD R3, R2, R1</code></pre>
               matching register values to the operand paths.
             </p>
             <p>
-              R1 holds 165; R2 holds 60. The CPU reads these values later when
-              the ADD instruction selects its operands.
+              ADD needs two bytes at once. One bank supplies R2 to input A
+              while the other supplies R1 to input B. The cost of that second
+              read path is another 120 cells, and every write must update both copies.
             </p>
             <p class="binary-line">
               <span>R1</span> 10100101 <b>165</b><br /><span>R2</span> 00111100
@@ -416,10 +458,11 @@ ADD R3, R2, R1</code></pre>
           </section>
           <section class="step" id="cells" aria-labelledby="title-cells">
             <p class="location">Inspect the registers</p>
-            <h2 id="title-cells">Inspect any register bit.</h2>
+            <h2 id="title-cells">Check the result in both banks.</h2>
             <p>
-              Choose any register, bit, and bank to inspect its storage repeater
-              in the build. These readings are from the end of the same program.
+              Try R3, bit 5. Its weight is 32, one of the bits set in 225.
+              Both banks should report a logical 1 with the storage repeater
+              off. Bit 4 should give the opposite reading.
             </p>
             <div class="cell-controls">
               <label
@@ -479,9 +522,10 @@ ADD R3, R2, R1</code></pre>
               <div><strong>1</strong><span>ADD</span></div>
             </div>
             <p>
-              The instruction contains register addresses, not the values 60 and
-              165. Those values come from the register banks. A different
-              register selection uses the same ALU.
+              Reverse the bits within each register field. The destination
+              C is <code>1100</code>, which reads back as <code>0011</code>
+              for R3. The low nibble stays 1 because it selects the operation.
+              Changing the values in R1 and R2 would leave this ROM word unchanged.
             </p>
           </section>
           <section
@@ -490,16 +534,16 @@ ADD R3, R2, R1</code></pre>
             aria-labelledby="title-alu-controls"
           >
             <p class="location">ALU · control inputs</p>
-            <h2>Carry and inversion change the operation.</h2>
+            <h2 id="title-alu-controls">Carry and inversion change the operation.</h2>
             <p>
-              The mapped controls include carry-in, operand inversion, and OR.
-              These change the signals entering the ALU rather than requiring a
-              separate arithmetic unit for each instruction.
+              Subtraction can reuse the adder. In eight bits, A − B is
+              A + (255 − B) + 1, keeping only the low byte.
+              Complementing B supplies 255 − B. Carry-in supplies the extra 1.
             </p>
             <p>
-              Carry-in adds one at the low end of the result. Inverting an
-              eight-bit operand complements every bit:
-              <code>00000001</code> becomes <code>11111110</code>.
+              For the same two operands, 60 − 165 becomes 60 + 90 + 1.
+              The mixed-operation test recorded 151 in R4, the eight-bit
+              representation of −105.
             </p>
             <div class="formula">
               CIN with zero operands → 1<br />Invert A when A = 1 → 254
@@ -520,20 +564,28 @@ ADD R3, R2, R1</code></pre>
               The instruction changes before the result settles.
             </h2>
             <p>
-              The ADD word reaches the instruction bus at tick 443. Signals then
-              propagate through the operand paths and ALU.
-            </p>
-            <p>
-              At tick 463, the ALU output has not reached 225 yet. The readout
-              shows the actual intermediate values from this run.
+              At tick 423 the program counter selects address 3. The bus
+              still carries the previous load. At tick 441 it briefly reads
+              <code>3C49</code> before settling on <code>48C1</code> at 443.
+              Sampling those wires too early would give the wrong instruction.
             </p>
             <div class="formula">
-              <strong>A = R2 = 60</strong><br /><strong>B = R1 = 165</strong>
+              <strong>443 → 497</strong> · 54 ticks to the sum<br />
+              <strong>497 → 509</strong> · 12 more to R3
             </div>
             <p>
-              The native clock allows the data and write controls to propagate
-              before moving to the next address.
+              Select <strong>Transient</strong>. R3 briefly reads 72 while
+              the ALU reads zero. By tick 483 R3 is back at zero.
+              A single sample here would make a working addition look broken.
             </p>
+            <p>
+              At tick 569 the program counter advances again. That leaves
+              60 ticks between R3 reaching 225 and the next address.
+              Other inputs can take different paths, so this one trace
+              cannot establish a safe maximum clock rate.
+            </p>
+            <small>Each row shows a bus over time. A crossing marks a value change.
+              Use the arrow keys on the slider to step one tick.</small>
           </section>
           <section class="step" id="alu" aria-labelledby="title-alu">
             <p class="location">ALU · result bus</p>
@@ -548,8 +600,10 @@ ADD R3, R2, R1</code></pre>
  ──────────
    11100001   225</code></pre>
             <p>
-              The result is eight bits wide. Arithmetic wraps modulo 256; the
-              destination receives the low eight result bits.
+              At bit 2, both inputs are 1. That column writes 0 and carries
+              1 into bit 3. The carry continues through bits 3 and 4.
+              Bit 5 receives two ones plus the carry, so it writes 1 and
+              passes another 1 to bit 6.
             </p>
             <small>Output bit i · local (52, 22 + 2i, 18)</small>
           </section>
@@ -631,10 +685,19 @@ ADD R3, R2, R1</code></pre>
               values.
             </p>
             <p>
-              This program calculates a line from (0, 0) to (8, 3). Each step
-              increments X, adds 6/16 to the height, and masks off the
-              fractional bits to select a pixel row. The plot shows coordinates
-              read from the CPU's registers.
+              A line from (0, 0) to (8, 3) rises 3/8 of a pixel per step.
+              The CPU works in whole bytes, so I count sixteenths instead.
+              Each step adds 6. Starting at 8 adds half a pixel for rounding.
+            </p>
+            <pre><code>x = 2   8 + 2 × 6 = 20
+        00010100
+    AND 11110000
+      = 00010000</code></pre>
+            <p>
+              The mask clears the fractional bits. The plot reads the upper
+              four bits of R4 as row 1. Keeping the unmasked height for
+              the next addition preserves the fraction. The plot is drawn
+              here from the captured registers.
             </p>
             <p class="aside">
               28 ROM words · LDI, INC, ADD, AND · eight unrolled steps.
@@ -744,6 +807,24 @@ ADD R3, R2, R1</code></pre>
               </tr>
             </tbody>
           </table>
+        </div>
+      </section>
+      <section class="evidence" aria-labelledby="test-title">
+        <h2 id="test-title">How I checked the CPU</h2>
+        <div>
+          <p>I compared both register banks against the expected bytes.
+            The same addition produced 225 at the normal 20 game ticks per
+            second and at 200 during accelerated capture. The faster run
+            changes wall time. The redstone clock still takes 146 game ticks
+            per address.</p>
+          <p>The mixed program also wrote 151 for SUB, 36 for AND and 153 for XOR.
+            Those results cover one pair of operands. A useful next test is
+            255 + 1, which forces a carry through every bit and should leave
+            zero in the destination.</p>
+          <p>One limit shows why I check reads separately from writes.
+            R15 can hold a byte but both operand paths read zero from it.
+            I keep the compiler’s general-purpose allocation to R1–R14.</p>
+          <a href="./data/recording.json">Inspect the three test captures ↗</a>
         </div>
       </section>
       <details class="source-notes">
