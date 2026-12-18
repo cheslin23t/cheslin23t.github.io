@@ -293,3 +293,21 @@ if ($("#copy-email")) {
     }
   });
 }
+
+(() => {
+  const toggle = document.querySelector("#toggle-archive");
+  if (!toggle) return;
+  const entries = [...document.querySelectorAll("#archive-list details")];
+  const allOpen = () => entries.every(entry => entry.open);
+  function sync() {
+    toggle.textContent = allOpen() ? "Collapse all" : "Expand all";
+  }
+  entries.forEach(entry => entry.addEventListener("toggle", sync));
+  toggle.addEventListener("click", () => {
+    const open = !allOpen();
+    entries.forEach(entry => entry.open = open);
+    sync();
+  });
+  sync();
+  toggle.hidden = false;
+})();

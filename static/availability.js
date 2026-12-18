@@ -287,6 +287,11 @@
         items.append(item);
       }
       detail.append(element("h4", "", dateLabel.format(day.start)), items);
+      if (day.end > Date.now()) {
+        const compose = element("a", "schedule-email", "Ask about " + rangeLabel.format(day.start) + " ↗");
+        compose.href = "mailto:colin@ches.dev?subject=" + encodeURIComponent("Availability on " + dateLabel.format(day.start));
+        detail.append(compose);
+      }
       weekDetails.append(detail);
       column.append(label);
       if (allDayCount) {

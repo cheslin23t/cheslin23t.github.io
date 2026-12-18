@@ -402,3 +402,72 @@ body.portfolio-theme .ches-keys-dialog {
     border-color: Highlight;
   }
 }
+
+/* Archive and public workspace */
+.portfolio-theme :is(.other-projects, .live-services, .about, .contact) {
+  padding-block: clamp(38px, 6vw, 90px);
+  border-top: 1px solid var(--line);
+}
+.portfolio-theme :is(.other-projects, .live-services, .about) h2 {
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+  font-weight: 650;
+}
+#toggle-archive, #copy-email, .schedule-email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  background: var(--portfolio-rail);
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--corner-control);
+  font: 600 14px var(--sans);
+}
+#toggle-archive[hidden] { display: none; }
+#archive-list, .portfolio-theme .service-group, .portfolio-theme .availability {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--corner-panel);
+  box-shadow: inset 0 1px var(--portfolio-rim), 0 12px 36px var(--portfolio-shadow);
+}
+#archive-list { overflow: clip; }
+#archive-list details:last-child { border: 0; }
+#archive-list summary { padding-inline: clamp(14px, 2vw, 30px); }
+#archive-list summary:focus-visible { outline-offset: -4px; }
+#archive-list .minor-year { font: 13px var(--mono); }
+#archive-list summary strong { font-weight: 650; }
+#archive-list details[open], #archive-list summary:hover, #toggle-archive:hover,
+.schedule-email:hover, #copy-email:hover { background: var(--active); }
+#archive-list .minor-detail { margin-inline: clamp(14px, 2vw, 30px); }
+.portfolio-theme .services-list { gap: 16px; min-height: 0; }
+.portfolio-theme .service-group { padding: clamp(16px, 2vw, 30px); }
+.portfolio-theme .service-group h3 { color: var(--accent); font: 650 19px var(--sans); }
+.portfolio-theme .service-row:last-child { padding-bottom: 0; }
+.portfolio-theme .services-status { min-height: 1.6em; font-size: 16px; }
+.portfolio-theme .about-lead { font-weight: 600; text-wrap: balance; }
+.portfolio-theme .capabilities { font: 500 15px var(--sans); }
+.capabilities li::before { content: ""; display: inline-block; width: 10px; height: 2px; background: var(--accent); vertical-align: middle; margin-right: 10px; }
+.portfolio-theme .availability {
+  padding: clamp(14px, 2.6vw, 36px);
+  background: linear-gradient(165deg, var(--portfolio-wash), var(--surface) 32%);
+  margin-bottom: clamp(40px, 6vw, 80px);
+}
+.portfolio-theme .availability-state { font-size: 20px; font-weight: 650; }
+.portfolio-theme .availability-week-header h3 { font-size: 24px; font-weight: 650; }
+.schedule-hint { font-size: 14px; color: var(--muted); }
+.schedule-email { margin-top: 14px; }
+.portfolio-theme .email { width: fit-content; font-weight: 650; }
+@media (max-width: 620px) {
+  #archive-list .minor-detail { padding: 0 0 12px; }
+  .portfolio-theme .capabilities { grid-template-columns: 1fr; gap: 6px; }
+  .portfolio-theme .availability { margin-inline: -10px; }
+}
+@supports (corner-shape: squircle) {
+  #archive-list, .portfolio-theme :is(.service-group, .availability, .calendar-layout, .service-control-group, dialog) {
+    corner-shape: squircle;
+    border-radius: 28px;
+  }
+}
+@media (prefers-contrast: more) {
+  body.portfolio-theme { --line: var(--muted); --muted: var(--ink); }
+}
