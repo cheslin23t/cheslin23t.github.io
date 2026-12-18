@@ -121,7 +121,8 @@ function showCell() {
 }
 function applyScene(index, force = false) {
   if (active === index && !force) return;
-  stop();
+  // A late model-ready event refreshes the existing scene during playback.
+  if (active !== index) stop();
   active = index;
   const scene = scenes[index],
     step = steps[index];
