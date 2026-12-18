@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f5f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
       content="Engineering notes for JB-X are coming soon."
@@ -22,11 +24,13 @@
     <link rel="stylesheet" href="/static/account.css" />
     <script src="/static/account.js?v=central-session-20261106" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css" />
-    <script src="/static/keyboard.js" defer></script>
+    <script src="/static/keyboard.js?v=project-demos" defer></script>
+    <link rel="stylesheet" href="/static/portfolio.css" />
+    <link rel="stylesheet" href="/static/project-demos.css" />
   </head>
-  <body data-ches-keyboard="notes">
+  <body class="portfolio-theme" data-ches-keyboard="notes">
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header" data-account-enabled>
+    <header class="site-header" data-account-enabled data-portfolio-masthead>
       <a class="wordmark" href="/" aria-label="ches.dev, home"
         >ches<span>.</span>dev</a
       >
@@ -56,7 +60,7 @@
       </nav>
     </header>
     <main id="main">
-      <article class="case-study">
+      <article class="case-study project-notes">
         <a class="text-link" href="/#project-jbx"
           ><svg
             class="icon"
@@ -71,7 +75,11 @@
           Back to selected work</a
         >
         <h1>JB-X<span class="accent">.</span></h1>
-        <p class="case-deck">Engineering notes coming soon.</p>
+        <p class="case-deck">A Python CLI that resolves command aliases and queries Roblox Jailbreak item data.</p>
+        <section class="notes-panel" aria-labelledby="engineering-notes">
+          <h2 id="engineering-notes">Engineering notes</h2>
+          <p>Engineering notes coming soon.</p>
+        </section>
       </article>
     </main>
     <footer class="site-footer">

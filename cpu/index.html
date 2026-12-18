@@ -10,6 +10,8 @@
     />
     <meta name="robots" content="noindex,nofollow" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f5f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg" />
     <link
       rel="icon"
@@ -19,8 +21,10 @@
     />
     <link rel="stylesheet" href="./cpu.css?v=20261030-review1" />
     <link rel="stylesheet" href="/static/theme.css" />
-    <script type="module" src="./cpu.js?v=20261030-review1" defer></script>
-    <script type="module" src="./build-viewer.js?v=20261030-review1"></script>
+    <link rel="stylesheet" href="/static/portfolio-theme.css" />
+    <script src="/static/appearance.js"></script>
+    <script type="module" src="./cpu.js?v=workbench"></script>
+    <script type="module" src="./build-viewer.js?v=workbench"></script>
     <noscript
       ><style>
         .model-fallback[hidden] {
@@ -40,16 +44,17 @@
     <link rel="stylesheet" href="/static/account.css?v=tools" />
     <script src="/static/account.js?v=booking-tools" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css" />
-    <script src="/static/keyboard.js" defer></script>
+    <script src="/static/keyboard.js?v=project-demos" defer></script>
+    <link rel="stylesheet" href="./workbench.css" />
   </head>
-  <body data-ches-keyboard="cpu">
+  <body class="portfolio-theme" data-ches-keyboard="cpu">
     <a class="skip" href="#whole">Skip to walkthrough</a>
-    <header data-account-enabled>
+    <header class="cpu-masthead" data-account-enabled data-portfolio-masthead>
       <a class="brand" href="/">ches.dev <span>/ CPU V2</span></a>
-      <nav aria-label="CPU sections">
-        <a href="#rom">ROM</a><a href="#registers">Registers</a
-        ><a href="#alu">ALU</a><a href="#instructions">Instructions</a>
-      <div class="site-account" aria-label="Account">
+      <nav aria-label="Site">
+        <a href="/#work">Selected work</a>
+        <a href="/#contact">Contact</a>
+        <div class="site-account" aria-label="Account">
           <a data-account-login href="https://api.ches.dev/site-auth/login">Sign in</a>
           <a data-account-dashboard href="https://api.ches.dev/auth/if/admin/" hidden>Dashboard</a>
           <button data-account-logout type="button" disabled hidden>Sign out</button>
@@ -59,14 +64,25 @@
     </header>
     <main>
       <div class="intro">
-        <h1>8-bit redstone CPU</h1>
-        <p>
-          Minecraft Java · programmable hardware ·
-          <a href="https://github.com/cheslin23t/CPUV2-Compiler"
-            >Python compiler ↗</a
-          >
-        </p>
+        <div>
+          <a class="cpu-back" href="/#project-cpu">← CPU V2 project</a>
+          <h1>8-bit redstone CPU</h1>
+          <p>A programmable computer built in Minecraft, with a recorded view of what happens on every game tick.</p>
+        </div>
+        <dl class="cpu-specs">
+          <div><dt>Data</dt><dd>8 bit</dd></div>
+          <div><dt>Instructions</dt><dd>16 bit</dd></div>
+          <div><dt>ROM</dt><dd>64 words</dd></div>
+        </dl>
       </div>
+      <nav class="chapter-nav" aria-label="CPU walkthrough chapters">
+        <a href="#whole">Overview</a>
+        <a href="#rom">ROM</a>
+        <a href="#registers">Registers</a>
+        <a href="#alu">ALU</a>
+        <a href="#run">Recorded replay</a>
+        <a href="#instructions">Instruction set</a>
+      </nav>
       <div class="walkthrough">
         <aside class="physical-stage" aria-label="CPU model">
           <div class="stage-title">
@@ -84,10 +100,34 @@
             /><canvas
               id="build-canvas"
               tabindex="0"
-              aria-label="CPU model. Scroll to zoom. Arrow keys rotate; plus and minus zoom; Escape releases scrolling."
+              aria-label="CPU model. Drag or use arrow keys to orbit. Plus and minus zoom. Escape releases focus."
             ></canvas>
             <div id="landmark-labels" aria-hidden="true"></div>
             <span id="view-badge">Complete build</span>
+            <p class="viewer-loading">Loading schematic…</p>
+          </div>
+          <div class="replay-transport" hidden>
+            <div class="transport-controls">
+              <div class="run-controls">
+                <button id="run-play" type="button" aria-pressed="false" disabled>Play recording</button>
+                <button id="tick-back" type="button" aria-label="Previous game tick" disabled>−1</button>
+                <button id="tick-next" type="button" aria-label="Next game tick" disabled>+1</button>
+                <label>Speed
+                  <select id="run-speed">
+                    <option value="1" selected>1×</option>
+                    <option value="4">4×</option>
+                    <option value="0.25">¼×</option>
+                  </select>
+                </label>
+              </div>
+              <label class="trace-label" for="trace-seek">
+                Game tick <output id="trace-tick">0 / 4469</output>
+              </label>
+              <input id="trace-seek" type="range" min="0" max="4469" value="0" disabled />
+              <label class="follow-control">
+                <input type="checkbox" id="follow-replay" checked /> Follow execution camera
+              </label>
+            </div>
             <div class="line-output">
               <span>Recorded CPU coordinates</span>
               <svg
@@ -119,65 +159,55 @@
               </svg>
               <strong id="line-output-value">Waiting for coordinates</strong>
             </div>
-            <p class="viewer-loading">Loading schematic…</p>
           </div>
-          <div class="replay-caption">
-            <strong id="trace-phase">Reading the program</strong>
-            <p id="trace-explanation"></p>
-            <div class="signal-flow" aria-label="Execution flow">
-              <span data-flow="clock">PC</span><i>→</i
-              ><span data-flow="rom">ROM</span><i>→</i
-              ><span data-flow="encoding">Control</span><i>→</i
-              ><span data-flow="registers">Register</span><i>→</i
-              ><span data-flow="operation">ALU</span><i>→</i
-              ><span data-flow="result">R4</span>
+          <details class="camera-panel">
+            <summary>Camera controls</summary>
+            <div class="camera-controls">
+              <div class="view-modes">
+                <button
+                  type="button"
+                  disabled
+                  id="region-view"
+                  aria-pressed="true"
+                >
+                  Detail</button
+                ><button
+                  type="button"
+                  disabled
+                  id="context-view"
+                  aria-pressed="false"
+                >
+                  Whole CPU</button
+                ><button
+                  type="button"
+                  disabled
+                  id="ghost-view"
+                  aria-pressed="false"
+                >
+                  X-ray</button
+                ><button type="button" disabled id="restore-view">
+                  Reset camera
+                </button>
+              </div>
+              <div class="view-controls">
+                <label
+                  >Orbit<input
+                    id="orbit-angle"
+                    type="range"
+                    min="-180"
+                    max="180"
+                    value="0" /></label
+                ><label
+                  >Zoom<input
+                    id="view-zoom"
+                    type="range"
+                    min="65"
+                    max="600"
+                    value="100"
+                /></label>
+              </div>
             </div>
-          </div>
-          <div class="camera-controls">
-            <div class="view-modes">
-              <button
-                type="button"
-                disabled
-                id="region-view"
-                aria-pressed="true"
-              >
-                Detail</button
-              ><button
-                type="button"
-                disabled
-                id="context-view"
-                aria-pressed="false"
-              >
-                Whole CPU</button
-              ><button
-                type="button"
-                disabled
-                id="ghost-view"
-                aria-pressed="false"
-              >
-                X-ray</button
-              ><button type="button" disabled id="restore-view">
-                Reset camera
-              </button>
-            </div>
-            <div class="view-controls">
-              <label
-                >Orbit<input
-                  id="orbit-angle"
-                  type="range"
-                  min="-180"
-                  max="180"
-                  value="0" /></label
-              ><label
-                >Zoom<input
-                  id="view-zoom"
-                  type="range"
-                  min="65"
-                  max="600"
-                  value="100"
-              /></label>
-            </div>
-          </div>
+          </details>
           <div class="state-strip" aria-label="Recorded CPU state">
             <span>PC <b id="state-pc">00</b></span
             ><span>Word <b id="state-word">0000</b></span
@@ -195,8 +225,7 @@
           </div>
           <p id="build-status">Loading physical model</p>
           <p id="signal-caption">
-            Scroll over the model to zoom; scroll beside it to follow the
-            program. Drag to orbit.
+            Drag to orbit. Focus the model to zoom with the wheel or keyboard.
           </p>
           <p id="build-fallback" hidden>
             Interactive graphics unavailable. The schematic overview and
@@ -204,6 +233,14 @@
           </p>
         </aside>
         <div class="story">
+          <div class="scene-controls" hidden>
+            <label for="scene-select">Circuit or recording</label>
+            <select id="scene-select"></select>
+            <div class="scene-buttons" role="group" aria-label="Walkthrough steps">
+              <button id="previous-scene" type="button">← Previous</button>
+              <button id="next-scene" type="button">Next →</button>
+            </div>
+          </div>
           <section class="step" id="whole" aria-labelledby="title-whole">
             <p class="location">The CPU</p>
             <h2 id="title-whole">8-bit data. 16-bit instructions.</h2>
@@ -214,7 +251,7 @@
             </p>
             <p>
               The program below loads two values, adds them, and stores the
-              result in R3. Scroll to follow it through the physical build.
+              result in R3. Choose a circuit to follow those instructions through the build.
             </p>
             <pre><code>LDI R1, 165
 LDI R2, 60
@@ -577,6 +614,22 @@ ADD R3, R2, R1</code></pre>
           <section class="step" id="run" aria-labelledby="title-run">
             <p class="location">Recorded execution</p>
             <h2 id="title-run">Draw a line with the CPU.</h2>
+            <div class="replay-caption">
+              <strong id="trace-phase">Reading the program</strong>
+              <p id="trace-explanation"></p>
+              <div class="signal-flow" aria-label="Execution flow">
+                <span data-flow="clock">PC</span><i>→</i
+                ><span data-flow="rom">ROM</span><i>→</i
+                ><span data-flow="encoding">Control</span><i>→</i
+                ><span data-flow="registers">Register</span><i>→</i
+                ><span data-flow="operation">ALU</span><i>→</i
+                ><span data-flow="result">R4</span>
+              </div>
+            </div>
+            <p id="trace-status" class="aside">
+              Recorded game ticks · the model shows the current instruction and
+              values.
+            </p>
             <p>
               This program calculates a line from (0, 0) to (8, 3). Each step
               increments X, adds 6/16 to the height, and masks off the
@@ -587,35 +640,6 @@ ADD R3, R2, R1</code></pre>
               28 ROM words · LDI, INC, ADD, AND · eight unrolled steps.
               Alternate scratch registers keep the read operands stable during
               each write.
-            </p>
-            <div class="run-controls">
-              <button id="run-play" type="button" disabled>
-                Play recording</button
-              ><label
-                >Speed<select id="run-speed">
-                  <option value="1" selected>1×</option>
-                  <option value="4">4×</option>
-                  <option value="0.25">¼×</option>
-                </select></label
-              >
-            </div>
-            <label class="trace-label" for="trace-seek"
-              >Game tick <output id="trace-tick">0 / 4469</output></label
-            ><input
-              id="trace-seek"
-              type="range"
-              min="0"
-              max="4469"
-              value="0"
-              disabled
-            />
-            <label class="follow-control"
-              ><input type="checkbox" id="follow-replay" checked /> Follow
-              execution camera</label
-            >
-            <p id="trace-status" class="aside">
-              Recorded game ticks · the model shows the current instruction and
-              values.
             </p>
             <small
               >Game time · 4,470 samples ·

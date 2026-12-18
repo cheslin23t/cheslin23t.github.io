@@ -26,14 +26,24 @@ const scenes = [
   { view: "clock", tick: 0, replay: true },
 ];
 const steps = [...document.querySelectorAll(".step")];
+const stepIds = steps.map((step) => step.id);
+const workspace = $(".walkthrough");
+const physicalStage = $(".physical-stage");
+const chapterNav = $(".chapter-nav");
+const sceneSelect = $("#scene-select");
+const previousScene = $("#previous-scene");
+const nextScene = $("#next-scene");
+const transport = $(".replay-transport");
+const seek = $("#trace-seek");
+const tickBack = $("#tick-back");
+const tickNext = $("#tick-next");
 let recording = null,
   active = -1,
   playing = false,
   playFrame = 0;
 let tick = 0,
   position = 0,
-  lastTime = 0,
-  scrollFrame = 0;
+  lastTime = 0;
 window.cpuRecording = Promise.all(
   [
     "recording.json",
@@ -115,19 +125,20 @@ function applyScene(index, force = false) {
   active = index;
   const scene = scenes[index],
     step = steps[index];
-  document
-    .querySelectorAll(".step")
-    .forEach((s, i) => s.classList.toggle("is-active", i === index));
-  $("#scene-location").textContent =
-    step.querySelector(".location").textContent;
+  steps.forEach((section, i) => (section.hidden = i !== index));
+  sceneSelect.value = step.id;
+  previousScene.setAttribute("aria-disabled", String(index === 0));
+  nextScene.setAttribute("aria-disabled", String(index === scenes.length - 1));
+  $("#scene-location").textContent = step.querySelector(".location").textContent;
   $("#scene-count").textContent = `${index + 1} / ${scenes.length}`;
-  document.querySelectorAll("header nav a").forEach((a) => {
-    a.removeAttribute("aria-current");
-    const group =
-      index <= 3 ? "rom" : index <= 8 ? "registers" : index <= 14 ? "alu" : "";
-    if (a.hash === `#${group}`) a.setAttribute("aria-current", "location");
+  const group = index === 0 ? "whole" : index <= 3 ? "rom" :
+    index <= 8 ? "registers" : index <= 14 ? "alu" : index === 15 ? "" : "run";
+  chapterNav.querySelectorAll("a").forEach((link) => {
+    if (group && link.hash === `#${group}`) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
   });
-  $(".physical-stage").classList.toggle("is-replaying", Boolean(scene.replay));
+  physicalStage.classList.toggle("is-replaying", Boolean(scene.replay));
+  transport.hidden = !scene.replay;
   window.setCpuProgram?.(Boolean(scene.replay));
   $("#state-register-one").textContent = "R1";
   $("#state-register-two").textContent = "R2";
@@ -170,31 +181,52 @@ function applyScene(index, force = false) {
     if (scene.replay) {
       window.enableCpuXray?.();
       replayFocus = "";
-      showTick(0);
+      showTick(tick);
     }
   }
 }
-function updateScroll() {
-  scrollFrame = 0;
-  const mobile = matchMedia("(max-width: 800px)").matches;
-  const stage = $(".physical-stage").getBoundingClientRect();
-  const threshold = mobile
-    ? Math.min(
-        innerHeight - 90,
-        Math.max(stage.bottom + 80, innerHeight * 0.62),
-      )
-    : innerHeight * 0.5;
-  let selected = 0;
-  for (let i = 0; i < steps.length; i++) {
-    if (steps[i].getBoundingClientRect().top <= threshold) selected = i;
+function navigateScene(index) {
+  if (index < 0 || index >= scenes.length) return;
+  const hash = `#${steps[index].id}`;
+  if (location.hash !== hash) history.pushState(null, "", hash);
+  applyScene(index);
+}
+
+function syncLocation() {
+  const index = stepIds.indexOf(location.hash.slice(1));
+  if (index < 0 && location.hash) return;
+  applyScene(Math.max(0, index));
+  if (index >= 0 && workspace.getBoundingClientRect().bottom <= 0) {
+    chapterNav.scrollIntoView({ block: "start", behavior: "instant" });
   }
-  applyScene(selected);
 }
-function queueScroll() {
-  if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
+
+for (const step of steps) {
+  const label = step.querySelector(".location").textContent.trim();
+  sceneSelect.add(new Option(label, step.id));
 }
-addEventListener("scroll", queueScroll, { passive: true });
-addEventListener("resize", queueScroll);
+$(".scene-controls").hidden = false;
+workspace.classList.add("is-interactive");
+sceneSelect.addEventListener("change", () => navigateScene(stepIds.indexOf(sceneSelect.value)));
+previousScene.addEventListener("click", () => navigateScene(active - 1));
+nextScene.addEventListener("click", () => navigateScene(active + 1));
+document.addEventListener("click", (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const index = stepIds.indexOf(link.hash.slice(1));
+  if (index < 0) return;
+  event.preventDefault();
+  navigateScene(index);
+  if (!chapterNav.contains(link)) {
+    const heading = steps[index].querySelector("h2");
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+});
+addEventListener("hashchange", syncLocation);
+addEventListener("popstate", syncLocation);
+
 let replayFocus = "";
 let plottedCount = -1;
 function showTick(value) {
@@ -258,7 +290,9 @@ function showTick(value) {
         : "No completed CPU coordinates yet",
     );
   }
-  $("#trace-seek").value = tick;
+  seek.value = tick;
+  tickBack.disabled = tick === 0;
+  tickNext.disabled = tick === run.frames.length - 1;
   $("#trace-tick").textContent = `${tick} / ${run.frames.length - 1}`;
   $("#signal-caption").textContent =
     `Game tick ${tick} · orange = on · dark red = off`;
@@ -269,7 +303,7 @@ $("#follow-replay").addEventListener("change", () => {
 });
 function stop() {
   playing = false;
-  $(".physical-stage").classList.remove("is-playing");
+  workspace.classList.remove("is-playing");
   cancelAnimationFrame(playFrame);
   $("#run-play").textContent = "Play recording";
   $("#run-play").setAttribute("aria-pressed", "false");
@@ -296,17 +330,20 @@ $("#run-play").addEventListener("click", () => {
   }
   if (tick === recording.line.frames.length - 1) showTick(0);
   playing = true;
-  $(".physical-stage").classList.add("is-playing");
+  workspace.classList.add("is-playing");
   position = tick;
   lastTime = performance.now();
   $("#run-play").textContent = "Pause recording";
   $("#run-play").setAttribute("aria-pressed", "true");
   playFrame = requestAnimationFrame(advance);
 });
-$("#trace-seek").addEventListener("input", (e) => {
+function seekTo(value) {
   stop();
-  showTick(Number(e.target.value));
-});
+  showTick(value);
+}
+seek.addEventListener("input", () => seekTo(Number(seek.value)));
+tickBack.addEventListener("click", () => seekTo(tick - 1));
+tickNext.addEventListener("click", () => seekTo(tick + 1));
 for (const id of ["cell-register", "cell-bit", "cell-bank"])
   $(`#${id}`).addEventListener("change", showCell);
 document.addEventListener("visibilitychange", () => {
@@ -318,9 +355,9 @@ window.addEventListener("cpu-model-ready", () =>
 window.cpuRecording
   .then((data) => {
     recording = data;
-    $("#trace-seek").max = data.line.frames.length - 1;
+    seek.max = data.line.frames.length - 1;
     $("#run-play").disabled = false;
-    $("#trace-seek").disabled = false;
+    seek.disabled = false;
     applyScene(Math.max(0, active), true);
   })
   .catch(() => {
@@ -329,4 +366,5 @@ window.cpuRecording
     $("#signal-caption").textContent =
       "Recording unavailable · no signal overlays";
   });
-updateScroll();
+applyScene(0);
+syncLocation();

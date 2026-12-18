@@ -34,16 +34,17 @@
       href="/static/assets/badavo-settings.png"
       fetchpriority="low"
     />
-    <script src="/static/index.js?v=portfolio-preview" defer></script>
+    <script src="/static/index.js?v=project-demos" defer></script>
     <script src="/static/services.js?v=disabled-red" defer></script>
     <script src="/static/availability.js?v=calendar-events" defer></script>
     <link rel="stylesheet" href="/static/account.css?v=public-features" />
     <script src="/static/account.js?v=booking-tools" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css?v=public-features" />
-    <script src="/static/keyboard.js?v=portfolio-preview" defer></script>
+    <script src="/static/keyboard.js?v=project-demos" defer></script>
     <link rel="stylesheet" href="/static/portfolio.css" />
+    <link rel="stylesheet" href="/static/project-demos.css" />
   </head>
-  <body data-ches-keyboard="portfolio">
+  <body class="portfolio-theme" data-ches-keyboard="portfolio">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header" data-account-enabled data-portfolio-masthead>
       <a class="wordmark" href="/" aria-label="ches.dev, home"
@@ -128,383 +129,175 @@
           <a href="#project-cpu"><strong>CPU V2</strong><span>Computer architecture</span></a>
         </div>
       </section>
-      <article class="project project-printed" id="project-printed">
-        <div class="project-heading">
-          <span class="project-no">02 / 04</span>
-          <h3>Printed</h3>
-          <span class="micro">Business software / Full stack</span>
+      <article class="project-demo printed-demo" id="project-printed" aria-labelledby="printed-title">
+        <div class="project-intro">
+          <h3 id="printed-title">Printed</h3>
+          <p>A 3D-printing storefront with an order workflow I built for a business with friends.</p>
+          <p class="demo-stack">JavaScript · Flask · MySQL</p>
+          <a class="demo-link" href="/work/printed/">Engineering notes</a>
         </div>
-        <div class="project-layout">
-          <div class="project-copy">
-            <h4>A storefront, backed by an order workflow.</h4>
-            <p>
-              The public website and order-management application I built for a
-              3D-printing business with friends.
-            </p>
-            <p class="tech">
-              HTML · Bootstrap · JavaScript · Python · Flask · MySQL
-            </p>
-            <div class="engineering-note">
-              <span class="micro">The workflow</span>
-              <p>
-                HTML and JavaScript collect the customer’s requirements. A
-                Python/Flask route validates the form and stores structured
-                order data in MySQL.
-              </p>
+        <div class="demo-surface">
+          <div class="demo-toolbar">
+            <h4>Order preview</h4>
+            <div class="demo-segments" role="group" aria-label="Printed preview">
+              <button type="button" data-printed-view="workflow" aria-controls="printed-workflow" aria-pressed="true" disabled>Sample request</button>
+              <button type="button" data-printed-view="website" aria-controls="printed-website" aria-pressed="false" disabled>Storefront</button>
             </div>
-            <span class="micro">Engineering notes · Coming soon</span>
           </div>
-          <div class="artifact print-art">
-            <div class="artifact-heading">
-              <span>Printed / project preview</span
-              ><span id="printed-context">Interactive storefront</span>
-            </div>
-            <div
-              class="printed-view-controls"
-              role="group"
-              aria-label="Printed preview"
-            >
-              <button
-                type="button"
-                data-printed-view="website"
-                aria-pressed="true"
-                aria-controls="printed-website"
-                disabled
-              >
-                Storefront
-              </button>
-              <button
-                type="button"
-                data-printed-view="workflow"
-                aria-pressed="false"
-                aria-controls="printed-workflow"
-                disabled
-              >
-                Order workflow
-              </button>
-            </div>
-            <div class="printed-views">
-              <section
-                class="printed-panel printed-website"
-                id="printed-website"
-                aria-label="Printed storefront"
-              >
-                <div class="printed-touch-controls" hidden>
-                  <p id="printed-touch-hint">
-                    Swipe to keep exploring the portfolio.
-                  </p>
-                  <button
-                    type="button"
-                    id="printed-touch-toggle"
-                    disabled
-                    aria-pressed="false"
-                    aria-describedby="printed-touch-hint"
-                  >
-                    Use Printed
-                  </button>
+          <section id="printed-workflow" aria-label="Printed sample order workflow">
+            <div class="printed-lab">
+              <form id="printed-request" hidden>
+                <label>Model source
+                  <select name="modelSource">
+                    <option value="existing" selected>Existing model</option>
+                    <option value="custom">Custom design</option>
+                  </select>
+                </label>
+                <label id="printed-existing">Model link
+                  <input name="thingiverseUrl" type="url" value="https://www.thingiverse.com/thing:104923/" required />
+                </label>
+                <fieldset id="printed-custom" hidden disabled>
+                  <legend>Custom model requirements</legend>
+                  <label>Dimensions
+                    <input name="modelSize" type="text" maxlength="100" value="70 × 30 × 20 mm" required />
+                  </label>
+                  <label>Description
+                    <textarea name="modelDetails" rows="2" required>A cable guide with two screw holes.</textarea>
+                  </label>
+                </fieldset>
+                <div class="printed-fields">
+                  <label>Budget in whole dollars
+                    <input name="budget" inputmode="numeric" pattern="[0-9]+" maxlength="8" value="25" required />
+                  </label>
+                  <label>Payment preference
+                    <select name="payment">
+                      <option>Cash</option>
+                      <option>Venmo</option>
+                      <option>Credit / Debit Card</option>
+                    </select>
+                  </label>
                 </div>
-                <iframe
-                  class="printed-site"
-                  src="https://ches.dev/3D-Printing-Order-Management/index.html?embed=1"
-                  title="Printed interactive storefront and customer order form"
-                  loading="lazy"
-                  sandbox="allow-scripts allow-forms allow-popups"
-                  referrerpolicy="no-referrer"
-                ></iframe>
-                <div class="artifact-bottom">
-                  <p>The original published site, running here.</p>
-                  <a
-                    href="https://ches.dev/3D-Printing-Order-Management/index.html"
-                    >Visit Printed
-                    <svg
-                      class="icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      aria-hidden="true"
-                    >
-                      <path d="M5 19 19 5M5 5h14v14" /></svg
-                  ></a>
-                </div>
-              </section>
-              <section
-                class="printed-panel workflow-explainer"
-                id="printed-workflow"
-                aria-label="Printed order workflow and technologies"
-                hidden
-              >
-                <h4>From form fields to a database record.</h4>
-                <p>
-                  The customer-facing flow I built, using HTML, Bootstrap,
-                  JavaScript, Python, Flask, and MySQL.
-                </p>
-                <ol class="technology-flow">
-                  <li>
-                    <span class="micro">HTML + Bootstrap</span
-                    ><strong>Collect the request</strong>
-                    <p>
-                      Contact details, a model link or custom-model description,
-                      dimensions, budget, and payment preference.
-                    </p>
-                  </li>
-                  <li>
-                    <span class="micro">JavaScript</span
-                    ><strong>Adapt the form</strong>
-                    <p>
-                      Show the relevant fields for an existing Thingiverse model
-                      or a custom-made model, and update the required inputs.
-                    </p>
-                  </li>
-                  <li>
-                    <span class="micro">Python + Flask</span
-                    ><strong>Validate the submission</strong>
-                    <p>
-                      The <code>POST /order/submit</code> route checks the
-                      expected field types, whole-number budget, and supported
-                      payment methods.
-                    </p>
-                  </li>
-                  <li>
-                    <span class="micro">MySQL</span
-                    ><strong>Store structured data</strong>
-                    <p>
-                      A parameterized <code>INSERT</code> writes the customer's
-                      details and model requirements to the
-                      <code>Submissions</code> table.
-                    </p>
-                  </li>
+                <button class="primary" type="submit">Validate request</button>
+              </form>
+              <div class="printed-result">
+                <ol class="demo-flow" aria-label="Order pipeline">
+                  <li aria-current="step">Request</li>
+                  <li>Validate</li>
+                  <li>Record</li>
                 </ol>
-                <a
-                  class="text-link"
-                  href="https://github.com/cheslin23t/3D-Printing-Order-Management/blob/main/modules/orders/index.py"
-                  >Read the order route ↗</a
-                >
-              </section>
+                <p id="printed-result-status" role="status">The sample runs in your browser. It sends no order or payment.</p>
+                <dl id="printed-record" hidden></dl>
+              </div>
             </div>
+          </section>
+          <section id="printed-website" aria-label="Printed storefront" hidden>
+            <div class="printed-touch-controls" hidden>
+              <p id="printed-touch-hint">Swipe to keep exploring the portfolio.</p>
+              <button type="button" id="printed-touch-toggle" aria-pressed="false" aria-describedby="printed-touch-hint" disabled>Use Printed</button>
+            </div>
+            <iframe
+              class="printed-site"
+              src="https://ches.dev/3D-Printing-Order-Management/index.html?embed=1"
+              title="Printed interactive storefront and customer order form"
+              loading="lazy"
+              sandbox="allow-scripts allow-forms allow-popups"
+              referrerpolicy="no-referrer"
+            ></iframe>
+          </section>
+          <div class="demo-footer">
+            <a class="demo-link" href="https://ches.dev/3D-Printing-Order-Management/index.html">Open storefront <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
+            <a class="demo-link" href="https://github.com/cheslin23t/3D-Printing-Order-Management/blob/main/modules/orders/index.py">Read the Flask route <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
           </div>
         </div>
       </article>
-      <article class="project project-jbx" id="project-jbx">
-        <div class="project-heading">
-          <span class="project-no">03 / 04</span>
-          <h3>JB-X</h3>
-          <span class="micro">Developer tools / APIs</span>
+
+      <article class="project-demo jbx-demo" id="project-jbx" aria-labelledby="jbx-title">
+        <div class="project-intro">
+          <h3 id="jbx-title">JB-X</h3>
+          <p>A command-line tool for Roblox Jailbreak item data. A single registry maps each command and its aliases to the same handler.</p>
+          <p class="demo-stack">Python · CLI · APIs</p>
+          <a class="demo-link" href="/work/jb-x/">Engineering notes</a>
         </div>
-        <div class="project-layout">
-          <div class="project-copy">
-            <h4>Item queries from the command line.</h4>
-            <p>
-              A Python command-line tool for Roblox Jailbreak item data, with a
-              modular command registry, aliases, and contextual help.
-            </p>
-            <p class="tech">Python · CLI · APIs</p>
-            <div class="engineering-note">
-              <span class="micro">The abstraction</span>
-              <p>
-                Commands register their implementation, help text, and aliases
-                together. New commands extend the registry rather than a growing
-                dispatch chain.
-              </p>
-            </div>
-            <span class="micro">Engineering notes · Coming soon</span>
+        <div class="demo-surface jbx-surface">
+          <div class="demo-toolbar">
+            <h4>Command registry</h4>
           </div>
-          <div class="artifact terminal-art">
-            <div class="artifact-heading">
-              <span>JB-X / command registry</span
-              ><span>Local browser demonstration</span>
+          <div class="jbx-console">
+            <div class="jbx-examples">
+              <h5>Try a command</h5>
+              <div class="command-presets" aria-label="Example commands">
+                <button type="button" data-command="help" disabled><code>help</code><span>List commands</span></button>
+                <button type="button" data-command="help value" disabled><code>help value</code><span>Look up the command</span></button>
+                <button type="button" data-command="help val" disabled><code>help val</code><span>Resolve an alias</span></button>
+                <button type="button" data-command="value carbonara" disabled><code>value carbonara</code><span>Inspect the API boundary</span></button>
+              </div>
             </div>
-            <div class="terminal-content">
-              <span class="micro">Try the command system</span>
-              <form id="command-form" novalidate>
+            <div class="jbx-result">
+              <form id="command-form">
                 <label for="command">Command</label>
                 <div class="command-input">
-                  <span aria-hidden="true">&gt;</span
-                  ><input
-                    id="command"
-                    name="command"
-                    value="help value"
-                    spellcheck="false"
-                    autocomplete="off"
-                    aria-describedby="command-help"
-                  /><button type="submit" disabled>
-                    Run
-                    <svg
-                      class="icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      aria-hidden="true"
-                    >
-                      <path d="M20 5v9H4m6-6-6 6 6 6" />
-                    </svg>
-                  </button>
+                  <span aria-hidden="true">$</span>
+                  <input id="command" name="command" value="help value" spellcheck="false" autocomplete="off" maxlength="150" />
+                  <button type="submit" disabled>Run</button>
                 </div>
               </form>
-              <p id="command-help" class="micro">
-                Try help, help value, or an alias such as help val.
-              </p>
-              <pre id="command-output" role="status">
-Help for command 'value':
+              <div class="jbx-response" role="status">
+                <p id="command-resolution">value is the registered command</p>
+                <pre id="command-output">Help for command 'value':
 Description: Shows the value of item(s)
 Usage: value &lt;name...&gt;
 Aliases: v, val, item, it, itm</pre>
-              <div class="command-presets" aria-label="Example commands">
-                <button data-command="help" disabled>help</button
-                ><button data-command="help val" disabled>help val</button
-                ><button data-command="value carbonara" disabled>
-                  value carbonara
-                </button>
               </div>
             </div>
-            <div class="artifact-bottom">
-              <p>Aliases resolve to the same registered command.</p>
-              <a
-                href="https://github.com/cheslin23t/JBCL-Commandline-CLI/blob/main/util/registry.py"
-                >Inspect the registry
-                <svg
-                  class="icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  aria-hidden="true"
-                >
-                  <path d="M5 19 19 5M5 5h14v14" /></svg
-              ></a>
-            </div>
+          </div>
+          <div class="demo-footer">
+            <a class="demo-link" href="https://github.com/cheslin23t/JBCL-Commandline-CLI/blob/main/util/registry.py">Inspect the registry <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
           </div>
         </div>
       </article>
-      <article class="project project-cpu" id="project-cpu">
-        <div class="project-heading">
-          <span class="project-no">04 / 04</span>
-          <h3>CPU V2</h3>
-          <span class="micro">Computer architecture / Minecraft</span>
+
+      <article class="project-demo cpu-demo" id="project-cpu" aria-labelledby="cpu-title">
+        <div class="project-intro">
+          <h3 id="cpu-title">CPU V2</h3>
+          <p>An 8-bit computer built in redstone. Step through an addition, then inspect the circuits and recordings in 3D.</p>
+          <p class="demo-stack">Minecraft Java · 64-word ROM</p>
+          <a class="demo-link demo-primary-link" href="/cpu/">Open 3D walkthrough <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
         </div>
-        <div class="project-layout">
-          <div class="project-copy">
-            <h4>An 8-bit computer, built in redstone.</h4>
-            <p>
-              A programmable Minecraft CPU. Explore its instruction encoding,
-              registers, and recorded execution.
-            </p>
-            <p class="tech">8-bit · 64-word ROM · Python compiler</p>
-            <div class="engineering-note">
-              <span class="micro">The evidence</span>
-              <p>
-                The physical walkthrough includes the exported schematic and
-                game-tick recordings. The browser explanation stays separate
-                from measured hardware state.
-              </p>
-            </div>
-            <a class="cpu-tour-cta" href="/cpu/"
-              >Explore the CPU in 3D
-              <span aria-hidden="true"
-                ><svg
-                  class="icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  aria-hidden="true"
-                >
-                  <path d="M5 19 19 5M5 5h14v14" /></svg></span
-            ></a>
-            <p class="cpu-tour-hint">
-              Interactive 3D build · circuit tour · recorded execution
-            </p>
+        <div class="demo-surface">
+          <div class="demo-toolbar">
+            <h4>Addition program</h4>
+            <span id="cpu-answer">165 + 60 = ?</span>
           </div>
-          <div class="artifact cpu-art">
-            <div class="artifact-heading">
-              <span>CPU V2 / instruction-level demo</span
-              ><span>Compact verified program</span>
+          <div class="cpu-instruction-demo">
+            <div class="cpu-schematic-preview">
+              <img src="/cpu/data/build-overview.png" width="558" height="499" alt="Schematic-derived rendering of the Minecraft CPU" loading="lazy" />
             </div>
-            <div class="cpu-layout">
-              <img
-                src="/cpu/data/build-overview.png"
-                width="600"
-                height="540"
-                alt="Schematic-derived rendering of the actual Minecraft CPU"
-                loading="lazy"
-              />
-              <div>
-                <p class="micro">165 + 60 <span id="cpu-answer">= ?</span></p>
-                <table class="program">
-                  <caption class="sr-only">
-                    Three-instruction addition program
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th>Addr</th>
-                      <th>Instruction</th>
-                      <th>Hex</th>
-                    </tr>
-                  </thead>
-                  <tbody id="cpu-program">
-                    <tr>
-                      <td>01</td>
-                      <td>LDI R1, 165</td>
-                      <td>A58B</td>
-                    </tr>
-                    <tr>
-                      <td>02</td>
-                      <td>LDI R2, 60</td>
-                      <td>3C4B</td>
-                    </tr>
-                    <tr>
-                      <td>03</td>
-                      <td>ADD R3, R2, R1</td>
-                      <td>48C1</td>
-                    </tr>
-                  </tbody>
-                </table>
-                <div class="registers">
-                  <div>
-                    <span>R1</span><strong id="r1">?</strong
-                    ><code id="bits1">????????</code>
-                  </div>
-                  <div>
-                    <span>R2</span><strong id="r2">?</strong
-                    ><code id="bits2">????????</code>
-                  </div>
-                  <div>
-                    <span>R3</span><strong id="r3">?</strong
-                    ><code id="bits3">????????</code>
-                  </div>
-                </div>
+            <div class="cpu-instruction-state">
+              <table class="program">
+                <caption class="sr-only">Three-instruction addition program</caption>
+                <thead><tr><th scope="col">Addr</th><th scope="col">Instruction</th><th scope="col">Hex</th></tr></thead>
+                <tbody id="cpu-program">
+                  <tr><td>01</td><td>LDI R1, 165</td><td>A58B</td></tr>
+                  <tr><td>02</td><td>LDI R2, 60</td><td>3C4B</td></tr>
+                  <tr><td>03</td><td>ADD R3, R2, R1</td><td>48C1</td></tr>
+                </tbody>
+              </table>
+              <div class="registers" aria-label="Registers">
+                <div><span>R1</span><strong id="r1">?</strong><code id="bits1">????????</code></div>
+                <div><span>R2</span><strong id="r2">?</strong><code id="bits2">????????</code></div>
+                <div><span>R3</span><strong id="r3">?</strong><code id="bits3">????????</code></div>
               </div>
+              <p class="cpu-status" id="cpu-status" role="status">Registers are unknown until written.</p>
             </div>
-            <div class="button-row cpu-buttons">
-              <button
-                id="cpu-run"
-                class="primary"
-                aria-pressed="false"
-                disabled
-              >
-                Run program</button
-              ><button id="cpu-step" disabled>Step</button
-              ><button id="cpu-reset" disabled>Restart</button>
+          </div>
+          <div class="demo-footer cpu-preview-controls">
+            <div class="demo-segments" role="group" aria-label="Addition controls">
+              <button id="cpu-back" type="button" disabled>Back</button>
+              <button id="cpu-step" type="button" disabled>Step</button>
+              <button id="cpu-run" type="button" class="primary" aria-pressed="false" disabled>Run program</button>
+              <button id="cpu-reset" type="button" disabled>Reset</button>
             </div>
-            <p class="cpu-status" id="cpu-status" role="status">
-              Three instructions. Registers are unknown until written.
-            </p>
-            <div class="artifact-bottom">
-              <p>Accelerated explanation · no NOP steps · not live redstone</p>
-              <a href="/cpu/"
-                >Open the full CPU walkthrough
-                <svg
-                  class="icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  aria-hidden="true"
-                >
-                  <path d="M5 19 19 5M5 5h14v14" /></svg
-              ></a>
-            </div>
+            <a class="demo-link" href="/cpu/#run">See recorded execution <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
           </div>
         </div>
       </article>

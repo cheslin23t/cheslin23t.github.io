@@ -77,47 +77,121 @@ if ($("#printed-website")) {
       const workflow = button.dataset.printedView === "workflow";
       $("#printed-website").hidden = workflow;
       $("#printed-workflow").hidden = !workflow;
-      $("#printed-context").textContent = workflow
-        ? "HTML · JavaScript · Flask · MySQL"
-        : "Interactive storefront";
+      if (workflow) setPrintedInteraction(false);
       views.forEach((control) =>
         control.setAttribute("aria-pressed", String(control === button)),
       );
     });
   });
 }
-if ($("#command-form")) {
-  const aliases = ["value", "v", "val", "item", "it", "itm"];
-  function executeCommand() {
-    const value = $("#command").value.trim().toLowerCase();
-    const parts = value.split(/\s+/);
-    let output;
-    if (["help", "?", "h"].includes(parts[0]) && parts.length === 1)
-      output =
-        "Command demonstration\n\nhelp value     Show command-specific help\nhelp val       Resolve an alias\nvalue carbonara  Explain the external API boundary\n\nThis browser demonstration covers the value registry only.";
-    else if (
-      ["help", "?", "h"].includes(parts[0]) &&
-      aliases.includes(parts[1]) &&
-      parts.length === 2
-    )
-      output =
-        "Help for command 'value':\nDescription: Shows the value of item(s)\nUsage: value <name...>\nAliases: v, val, item, it, itm";
-    else if (aliases.includes(parts[0]))
-      output = `Resolved: ${parts[0]} → value\nUsage: value <name...>\n\nThe full Python CLI queries a third-party item API.\nThis local demonstration makes no API requests\nand does not display current market values.`;
-    else
-      output =
-        "Command not included in this browser demonstration.\nTry help or help value. The complete CLI is linked below.";
-    $("#command-output").textContent = output;
+
+if ($("#printed-request")) {
+  const form = $("#printed-request");
+  const fields = form.elements;
+  const existing = $("#printed-existing");
+  const custom = $("#printed-custom");
+  const record = $("#printed-record");
+  const status = $("#printed-result-status");
+  const stages = [...document.querySelectorAll(".demo-flow li")];
+
+  function setStage(index, message) {
+    stages.forEach((stage, i) => {
+      if (i === index) stage.setAttribute("aria-current", "step");
+      else stage.removeAttribute("aria-current");
+    });
+    status.textContent = message;
   }
-  $("#command-form button").disabled = false;
-  $("#command-form").addEventListener("submit", (event) => {
+
+  function updateRequest() {
+    const isCustom = fields.modelSource.value === "custom";
+    existing.hidden = isCustom;
+    fields.thingiverseUrl.disabled = isCustom;
+    custom.hidden = custom.disabled = !isCustom;
+
+    const link = fields.thingiverseUrl.value.trim();
+    fields.thingiverseUrl.setCustomValidity(
+      !isCustom && link && !/^https?:\/\//i.test(link) ? "Use an HTTP or HTTPS model link." : "",
+    );
+    for (const field of [fields.modelSize, fields.modelDetails]) {
+      field.setCustomValidity(isCustom && !field.value.trim() ? "Enter a value for this field." : "");
+    }
+
+    const hadRecord = !record.hidden;
+    record.hidden = true;
+    setStage(0, hadRecord ? "Validate your changes to update the record preview." :
+      "The sample runs in your browser. It sends no order or payment.");
+  }
+
+  form.addEventListener("input", updateRequest);
+  form.addEventListener("invalid", () => {
+    record.hidden = true;
+    setStage(1, "Check the highlighted field and try again.");
+  }, true);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const isCustom = data.get("modelSource") === "custom";
+    const entries = [
+      ["Custom model", isCustom ? "Yes" : "No"],
+      ...(isCustom
+        ? [["Dimensions", data.get("modelSize").trim()], ["Description", data.get("modelDetails").trim()]]
+        : [["Model URL", data.get("thingiverseUrl").trim()]]),
+      ["Budget", `$${Number(data.get("budget"))}`],
+      ["Payment preference", data.get("payment")],
+    ];
+    record.replaceChildren(...entries.flatMap(([label, value]) => {
+      const term = document.createElement("dt");
+      term.textContent = label;
+      const definition = document.createElement("dd");
+      definition.textContent = value;
+      return [term, definition];
+    }));
+    record.hidden = false;
+    setStage(2, "Validated. These fields show what the Flask route would prepare for the order record.");
+  });
+  form.hidden = false;
+  updateRequest();
+}
+
+if ($("#command-form")) {
+  const form = $("#command-form");
+  const input = $("#command");
+  const resolution = $("#command-resolution");
+  const output = $("#command-output");
+  const aliases = ["v", "val", "item", "it", "itm"];
+  const helpNames = ["help", "?", "h"];
+  const valueHelp = "Help for command 'value':\nDescription: Shows the value of item(s)\nUsage: value <name...>\nAliases: " + aliases.join(", ");
+  const resolvesToValue = (name) => name === "value" || aliases.includes(name);
+
+  function executeCommand() {
+    const [command, target, ...args] = input.value.trim().toLowerCase().split(/\s+/);
+    let resolved = "No registered command found";
+    let result = "Try help, help value, or help val.";
+    if (helpNames.includes(command) && !target) {
+      resolved = "help · command list";
+      result = "help value        Show command help\nhelp val          Resolve an alias\nvalue carbonara   Inspect the item API boundary";
+    } else if (helpNames.includes(command) && resolvesToValue(target) && !args.length) {
+      resolved = target === "value" ? "value is the registered command" : `${target} → value`;
+      result = valueHelp;
+    } else if (resolvesToValue(command)) {
+      resolved = command === "value" ? "value · item API boundary" : `${command} → value`;
+      result = target
+        ? `Item query: ${[target, ...args].join(" ")}\nThe Python CLI sends this query to a third-party item API. This local demo stops at the API boundary.`
+        : "Usage: value <name...>\nEnter an item name to see how the request is prepared.";
+    }
+    resolution.textContent = resolved;
+    output.textContent = result;
+  }
+
+  form.querySelector("button").disabled = false;
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
     executeCommand();
   });
   document.querySelectorAll("[data-command]").forEach((button) => {
     button.disabled = false;
     button.addEventListener("click", () => {
-      $("#command").value = button.dataset.command;
+      input.value = button.dataset.command;
       executeCommand();
     });
   });
@@ -141,15 +215,17 @@ if ($("#cpu-run")) {
       $("#r" + (i + 1)).textContent = completed > i ? values[i] : "?";
       $("#bits" + (i + 1)).textContent =
         completed > i ? values[i].toString(2).padStart(8, "0") : "????????";
+      $("#r" + (i + 1)).parentElement.toggleAttribute("data-written", completed === i + 1);
     }
     [...$("#cpu-program").rows].forEach((row, i) => {
       if (i === completed - 1) row.setAttribute("aria-current", "step");
       else row.removeAttribute("aria-current");
     });
-    $("#cpu-answer").textContent = completed === 3 ? "= 225" : "= ?";
+    $("#cpu-answer").textContent = completed === 3 ? "165 + 60 = 225" : "165 + 60 = ?";
     $("#cpu-run").textContent =
       timer !== null ? "Pause" : completed === 3 ? "Replay" : "Run program";
     $("#cpu-run").setAttribute("aria-pressed", String(timer !== null));
+    $("#cpu-back").disabled = completed === 0;
     $("#cpu-step").disabled = completed === 3;
     $("#cpu-reset").disabled = completed === 0 && timer === null;
     $("#cpu-status").textContent = messages[completed];
@@ -172,6 +248,11 @@ if ($("#cpu-run")) {
       if (completed === 3) completed = 0;
       schedule();
     }
+    render();
+  });
+  $("#cpu-back").addEventListener("click", () => {
+    pause();
+    completed = Math.max(0, completed - 1);
     render();
   });
   $("#cpu-step").addEventListener("click", () => {

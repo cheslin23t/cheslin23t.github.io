@@ -1,50 +1,11 @@
+@import url("/static/portfolio-theme.css");
+
 /* Portfolio opening and shared navigation treatment. The project chapters keep their own layouts. */
-body[data-ches-keyboard="portfolio"] {
-  --bg: #f2f5f5;
-  --surface: #fbfcfc;
-  --ink: #13232a;
-  --muted: #475d62;
-  --line: #c1cdce;
-  --accent: #006a60;
-  --on-accent: #fff;
-  --active: #dbefea;
-  --section-bg: #e8eeee;
-  --portfolio-rim: #fff;
-  --portfolio-wash: #deebe9;
-  --portfolio-stage: #e8f0ef;
-  --portfolio-shadow: #183a4019;
-  --portfolio-rail: #f2f7f5;
-  --portfolio-width: 83rem;
-  --corner-panel: 18px;
-  --corner-control: 10px;
-  --corner-group: 14px;
-  --ches-chrome-focus: var(--accent);
-}
-
-@media (prefers-color-scheme: dark) {
-  body[data-ches-keyboard="portfolio"] {
-    --bg: #10161d;
-    --surface: #182229;
-    --ink: #eff6f6;
-    --muted: #aebfbf;
-    --line: #425356;
-    --accent: #8de1d1;
-    --on-accent: #142a28;
-    --active: #284740;
-    --section-bg: #151e25;
-    --portfolio-rim: #e3fff530;
-    --portfolio-wash: #1b3437;
-    --portfolio-stage: #131d23;
-    --portfolio-shadow: #0005;
-    --portfolio-rail: #17262b;
-  }
-}
-
-body[data-ches-keyboard="portfolio"] #main {
+body.portfolio-theme #main {
   max-width: calc(var(--portfolio-width) + 2 * var(--gutter));
 }
 
-body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead] {
+body.portfolio-theme .site-header[data-portfolio-masthead] {
   display: flex;
   justify-content: flex-start;
   flex-wrap: nowrap;
@@ -60,7 +21,7 @@ body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead] {
   box-shadow: inset 0 1px var(--portfolio-rim), 0 6px 22px var(--portfolio-shadow);
 }
 
-body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead] .wordmark {
+body.portfolio-theme .site-header[data-portfolio-masthead] .wordmark {
   margin-inline-end: auto;
   font-size: clamp(22px, 2vw, 28px);
 }
@@ -105,7 +66,7 @@ body [data-portfolio-masthead] .ches-nav-menu {
   flex: none;
 }
 
-body[data-ches-keyboard="portfolio"] .ches-keys-dialog {
+body.portfolio-theme .ches-keys-dialog {
   border-color: var(--line);
   border-radius: var(--corner-panel);
   box-shadow: inset 0 1px var(--portfolio-rim), 0 24px 70px #070b1260;
@@ -305,13 +266,13 @@ body[data-ches-keyboard="portfolio"] .ches-keys-dialog {
   :is([data-portfolio-masthead], body [data-portfolio-masthead] > button,
       body [data-portfolio-masthead] > a.ches-direct-login, .portfolio-contact,
       .badavo-feature, .badavo-controls, .badavo-controls button, .badavo-device img,
-      body[data-ches-keyboard="portfolio"] .ches-keys-dialog) {
+      body.portfolio-theme .ches-keys-dialog) {
     corner-shape: squircle;
   }
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root[data-effects="glass"] body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead] {
+  :root[data-effects="glass"] body.portfolio-theme .site-header[data-portfolio-masthead] {
     background: color-mix(in srgb, var(--surface) 86%, transparent);
     -webkit-backdrop-filter: blur(14px) saturate(1.15);
     backdrop-filter: blur(14px) saturate(1.15);
@@ -319,7 +280,7 @@ body[data-ches-keyboard="portfolio"] .ches-keys-dialog {
 }
 
 @media (max-width: 57.999rem) {
-  body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead]:not(.ches-command-bar) {
+  body.portfolio-theme .site-header[data-portfolio-masthead]:not(.ches-command-bar) {
     flex-wrap: wrap;
   }
 
@@ -348,7 +309,7 @@ body[data-ches-keyboard="portfolio"] .ches-keys-dialog {
 }
 
 @media (max-width: 33rem) {
-  body[data-ches-keyboard="portfolio"] .site-header[data-portfolio-masthead] {
+  body.portfolio-theme .site-header[data-portfolio-masthead] {
     width: calc(100% - 24px);
     gap: 5px;
   }

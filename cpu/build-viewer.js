@@ -13,6 +13,8 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
     fallback.hidden = false;
     canvas.hidden = true;
     document.querySelector(".model-fallback").hidden = false;
+    document.querySelector(".camera-panel").hidden = true;
+    document.querySelector(".follow-control").hidden = true;
 
     document.querySelector(".viewer-loading").hidden = true;
     document.querySelector("#landmark-labels").replaceChildren();
@@ -849,6 +851,7 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
   canvas.addEventListener(
     "wheel",
     (e) => {
+      if (document.activeElement !== canvas) return;
       e.preventDefault();
       zoom = Math.max(
         0.65,
