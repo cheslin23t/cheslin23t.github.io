@@ -272,7 +272,7 @@
         operation: 'files', group: 'File actions', local: true});
     }
     if(page==='notes'){
-      for(const [name,path] of [['CPU V2','cpu/'],['BadAvo','work/badavo/'],['Printed','work/printed/'],['JB-X','work/jb-x/']]){
+      for(const [name,path] of [['CPU V2','cpu/'],['BadAvo','projects/badavo/'],['Printed','projects/printed/'],['JB-X','projects/jb-x/']]){
         if(location.pathname!=='/'+path)result.push({id:'project:'+path,label:name,href:home+path,group:'Projects'});
       }
     }
