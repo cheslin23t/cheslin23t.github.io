@@ -1,9 +1,22 @@
+import {drawIcons} from '../static/desk/icons.js';
+import {bindDraft,renderAgenda,renderMiniMonth} from './controls.js';
+
 (() => {
   const api = "https://api.ches.dev",
     $ = (id) => document.getElementById(id),
     editor = $("event-editor"),
     form = $("event-form"),
     confirm = $("confirm-action");
+  drawIcons();
+  const compactSidebar=matchMedia("(max-width: 900px)");
+  const calendarMenu=$("manage-calendars");
+  function setCalendarMenu(open){
+    calendarMenu.setAttribute("aria-expanded",String(open));
+    $("calendar-settings").hidden=compactSidebar.matches && !open;
+  }
+  setCalendarMenu(false);
+  calendarMenu.addEventListener('click',()=>setCalendarMenu(calendarMenu.getAttribute('aria-expanded')!=='true'));
+  compactSidebar.addEventListener('change',()=>setCalendarMenu(false));
   let calendars = [],
     events = [],
     timeZone = "America/New_York",
@@ -91,6 +104,7 @@
   }
   function unavailable(error) {
     online = false;
+    clearSuggestions();
     $("new-event").disabled = true;
     $("find-free-time").disabled = true;
     $("delete-event").disabled = true;
@@ -99,12 +113,7 @@
     message("Calendar is unavailable", error.message);
   }
   function localToday() {
-    return new Intl.DateTimeFormat("en-CA", {
-      timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(new Date());
+    return dateKey(Date.now());
   }
   function nextDay(date, amount = 1) {
     const d = new Date(date + "T12:00:00Z");
@@ -163,19 +172,22 @@
     loadedRange = "",
     dayFormatter,
     eventSpans = new WeakMap();
-  const dateKey = (value) =>
-    (dayFormatter ??= new Intl.DateTimeFormat("en-CA", {
+  const dateKey = (value) => {
+    const pieces=(dayFormatter ??= new Intl.DateTimeFormat("en-CA", {
       timeZone,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
-    })).format(new Date(value));
+    })).formatToParts(new Date(value));
+    return ["year","month","day"].map(key=>pieces.find(part=>part.type===key).value).join("-");
+  };
   const dateLabel = (day, options) =>
     new Intl.DateTimeFormat(undefined, { timeZone: "UTC", ...options }).format(
       new Date(day + "T12:00:00Z"),
     );
   function visibleDays() {
     if (view === "day") return [activeDate];
+    if (view === "agenda") return Array.from({length:14},(_,i)=>nextDay(activeDate,i));
     const d = new Date(activeDate + "T12:00:00Z");
     if (view === "month") d.setUTCDate(1);
     const start = nextDay(
@@ -191,8 +203,21 @@
     return { from: localInstant(days[0]), to: localInstant(nextDay(days.at(-1))) };
   }
 
+  let suggestionVersion=0;
+  function clearSuggestions(){
+    suggestionVersion++;
+    $("free-times").replaceChildren();
+    $("free-times").hidden=true;
+    $("free-time-result").textContent="";
+  }
+  function draft(start,end){
+    if(!online || loading || busy || editor.open || $("new-event").disabled) return;
+    openEditor(null,{start,end});
+  }
   async function findFreeTime() {
-    if (!online || checkingFreeTime) return;
+    if (!online || checkingFreeTime || loading) return;
+    clearSuggestions();
+    const version=suggestionVersion;
     const control = $("find-free-time"), result = $("free-time-result");
     const checked = calendars.filter(calendar => visibleCalendars.has(calendar.id));
     if (!checked.length) {
@@ -202,7 +227,9 @@
     const now = Date.now(), today = localToday(), zone = timeZone;
     const days = Array.from({length: 14}, (_, offset) => nextDay(today, offset));
     const from = localInstant(today), to = localInstant(nextDay(days.at(-1)));
-    const quarter = 15 * 60 * 1000, duration = 2 * quarter;
+    const minutes=Number($("free-length").value);
+    const quarter = 15 * 60 * 1000, duration = minutes * 60000;
+    $("free-length").disabled=true;
     checkingFreeTime = true;
     control.disabled = true;
     result.textContent = "Checking the selected calendars for the next two weeks…";
@@ -210,6 +237,7 @@
       const responses = await Promise.all(checked.map(calendar => request(
         "/calendar/v1/calendars/" + encodeURIComponent(calendar.id) + "/events?" + new URLSearchParams({from, to}),
       )));
+      if(version!==suggestionVersion || !online) return;
       if (zone !== timeZone || visibleCalendars.size !== checked.length ||
           checked.some(calendar => !visibleCalendars.has(calendar.id))) {
         result.textContent = "The selected calendars changed. Check again.";
@@ -223,6 +251,7 @@
       }));
       const dateFormat = new Intl.DateTimeFormat(undefined, {weekday: "short", month: "short", day: "numeric", timeZone});
       const timeFormat = new Intl.DateTimeFormat(undefined, {hour: "numeric", minute: "2-digit", timeZone});
+      const suggestions=[];
       for (const day of days) {
         const weekday = new Date(day + "T12:00:00Z").getUTCDay();
         if (weekday === 0 || weekday === 6) continue;
@@ -232,16 +261,42 @@
         for (let start = first; start + duration <= closing; start += quarter) {
           const end = start + duration;
           if (busyTimes.some(event => event.start < end && event.end > start)) continue;
-          result.textContent = `${dateFormat.format(start)}, ${timeFormat.formatRange(start, end)} (${zone}) is free on the selected calendars.`;
-          return;
+          suggestions.push({start,end,day,opening});
+          break;
         }
+        if(suggestions.length===3) break;
       }
-      result.textContent = "No free half-hour found on the selected calendars over the next two weeks, weekdays from 9 AM to 5 PM.";
+      if(!suggestions.length) {
+        result.textContent="No "+minutes+"-minute gap on weekdays from 9 AM to 5 PM over the next two weeks.";
+        return;
+      }
+      const writable=checked.some(c=>c.writable);
+      result.textContent="Free on the selected calendars · "+zone.replaceAll('_',' ')+(writable?". Pick a time to draft an event.":"");
+      const target=$("free-times");
+      target.hidden=false;
+      for(const {day,start,end,opening} of suggestions) {
+        const stamp=instant=>{
+          const offset=9*60+(instant-opening)/60000;
+          return day+'T'+String(Math.floor(offset/60)).padStart(2,'0')+':'+String(offset%60).padStart(2,'0');
+        };
+        const text=dateFormat.format(start)+' · '+timeFormat.formatRange(start,end);
+        const choice=button(text,()=>{
+          if(version!==suggestionVersion) return;
+          if(start<=Date.now()) {
+            clearSuggestions();
+            result.textContent="That time has passed. Check again for a new suggestion.";
+          } else draft(stamp(start),stamp(end));
+        });
+        choice.disabled=!writable;
+        choice.title=writable?"Create a draft at "+text:"Read-only calendars";
+        target.append(choice);
+      }
     } catch {
-      result.textContent = "Could not check every selected calendar. Try again.";
+      if(version===suggestionVersion)result.textContent = "Could not check every selected calendar. Try again.";
     } finally {
       checkingFreeTime = false;
-      control.disabled = !online;
+      $("free-length").disabled=false;
+      control.disabled = !online || loading;
     }
   }
   function calendarColor(id, index = calendars.findIndex((c) => c.id === id)) {
@@ -275,6 +330,14 @@
     return /\(public\)/i.test(description) ? "public" : "";
   }
 
+  const clocks=new Map();
+  function timeFormat(zone,hourly=false) {
+    const key=zone+(hourly?"-hour":"-minute");
+    if(!clocks.has(key))clocks.set(key,new Intl.DateTimeFormat(undefined,{
+      timeZone:zone,hour:"numeric",minute:hourly?undefined:"2-digit"
+    }));
+    return clocks.get(key);
+  }
   function eventButton(event, compact = false) {
     const b = button("", () => openEditor(event));
     b.className = "calendar-event" + (compact ? " compact" : "");
@@ -284,16 +347,12 @@
     const title = document.createElement("strong");
     title.textContent = event.title || "Untitled event";
     const meta = document.createElement("span");
-    const timeFormat = new Intl.DateTimeFormat(undefined, {
-      timeZone,
-      hour: "numeric",
-      minute: "2-digit",
-    });
-    meta.textContent = event.allDay
-      ? "All day"
-      : timeFormat.format(new Date(event.startsAt)) +
-        " – " +
-        timeFormat.format(new Date(event.endsAt));
+    if(event.allDay) meta.textContent="All day";
+    else {
+      const start=new Date(event.startsAt),end=new Date(event.endsAt);
+      const hourly= !compact && view==="week" && timeFormat(timeZone).formatToParts(start).some(part=>part.type==="minute"&&part.value==="00") && timeFormat(timeZone).formatToParts(end).some(part=>part.type==="minute"&&part.value==="00");
+      meta.textContent=timeFormat(timeZone,hourly).formatRange(start,end).replace(/\s*–\s*/g,"–");
+    }
     const tag = sports ? "private" : availabilityTag(event.description);
     const tagLabel = { private: "Private", public: "Public" }[tag];
     const titleRow = document.createElement("div");
@@ -335,6 +394,7 @@
       input.checked = visibleCalendars.has(c.id);
       input.style.setProperty("--calendar-color", calendarColor(c.id, i));
       input.addEventListener("change", () => {
+        clearSuggestions();
         input.checked
           ? visibleCalendars.add(c.id)
           : visibleCalendars.delete(c.id);
@@ -385,7 +445,9 @@
               year: "numeric",
             });
     $("calendar-zone").textContent = timeZone.replaceAll("_", " ");
-    $("view-message").textContent = !visibleCalendars.size
+    $("view-message").textContent = !online
+      ? "Refresh to check your schedule."
+      : !visibleCalendars.size
       ? "Select a calendar to show its events."
       : shown.length
         ? ""
@@ -396,8 +458,22 @@
       ["previous-month", "Previous"],
       ["next-month", "Next"],
     ])
-      $(id).setAttribute("aria-label", word + " " + view);
+      $(id).setAttribute("aria-label", word + " " + (view==="agenda"?"14 days":view));
     const today = localToday();
+    renderMiniMonth($("mini-month"),{activeDate,today,days,events:shown,onDay,dateLabel,nextDay,choose(day){
+      if(!loading)changeView(view==="agenda"?"agenda":"day",day);
+    }});
+    $("agenda-tools").hidden=view!=="agenda";
+    const hint=document.querySelector(".calendar-footnote");
+    const canDraft=online && calendars.some(calendar=>calendar.writable);
+    hint.textContent=(view==="day"||view==="week") && canDraft?
+      (matchMedia("(pointer:coarse)").matches?"Tap an empty time to draft an event.":"Click an empty time or drag across a range to draft an event.")+" Manage invitations in your calendar app.":
+      "Select an event to see the details. Manage invitations in your calendar app.";
+    if(view==="agenda"){
+      const count=renderAgenda(target,{query:$("agenda-search").value,events:shown,days,calendars,dateLabel,onDay,eventButton,showDay:day=>changeView("day",day)});
+      if(online && shown.length)$("view-message").textContent=count?count+(count===1?" event":" events")+" in this 14-day agenda.":"No matching events in this agenda.";
+      return;
+    }
     if (view === "month") {
       const grid = document.createElement("div");
       grid.className = "month-grid";
@@ -491,6 +567,7 @@
     days.forEach((day) => {
       const col = document.createElement("div");
       col.className = "time-column" + (day === today ? " current-day" : "");
+      if (canDraft) bindDraft(col,day,nextDay,(start,end)=>draft(start,end));
       const minute = (value) => {
         const parts = Object.fromEntries(
           new Intl.DateTimeFormat("en-GB", {
@@ -516,7 +593,8 @@
         groupEnd = -1;
       const groups = [];
       for (const item of items) {
-        item.end = Math.max(item.start + 15, item.end);
+        // Allocate lanes by the visible height, including short events.
+        item.end = Math.max(item.start + 24 * 60 / 64, item.end);
         if (group.length && item.start >= groupEnd) {
           groups.push(group);
           group = [];
@@ -536,9 +614,9 @@
         }
         for (const item of cluster) {
           const b = eventButton(item.event);
-          b.style.top = (item.start / 60) * 64 + "px";
+          b.style.top = Math.min(1536-24,(item.start / 60) * 64) + "px";
           b.style.height =
-            Math.max(22, ((item.end - item.start) / 60) * 64 - 2) + "px";
+            Math.max(24, ((item.end - item.start) / 60) * 64 - 2) + "px";
           b.style.left = `calc(${(item.lane / lanes.length) * 100}% + 3px)`;
           b.style.width = `calc(${100 / lanes.length}% - 6px)`;
           col.append(b);
@@ -567,6 +645,8 @@
   }
   async function load() {
     const generation = ++loadVersion;
+    clearSuggestions();
+    $("find-free-time").disabled=true;
     loading = true;
     const requestedRange = range();
     const key = JSON.stringify(requestedRange);
@@ -598,7 +678,7 @@
       events = results
         .flat()
         .sort((a, b) =>
-          (a.startsAt ?? a.start).localeCompare(b.startsAt ?? b.start),
+          Date.parse(a.startsAt ?? a.start)-Date.parse(b.startsAt ?? b.start),
         );
       loadedRange = key;
       online = true;
@@ -686,6 +766,9 @@
         $("event-calendar").append(o);
       }
       if (!calendars.length) {
+        online=false;
+        clearSuggestions();
+        $("find-free-time").disabled=true;
         events = [];
         $("event-list").replaceChildren();
         $("new-event").disabled = true;
@@ -704,6 +787,7 @@
     }
   }
   function changeView(next, date = activeDate) {
+    if(view==="agenda"&&next!=="agenda")$("agenda-search").value="";
     view = next;
     activeDate = date;
     $("month").value = activeDate.slice(0, 7);
@@ -753,7 +837,7 @@
         : "";
     dirty = false;
   }
-  function openEditor(event = null) {
+  function openEditor(event = null,suggestion=null) {
     delete $("event-reminders").dataset.changed;
     selected = event;
     requestId = crypto.randomUUID();
@@ -806,8 +890,8 @@
         title: "",
         description: "",
         location: "",
-        start: (activeDate || localToday()) + "T09:00",
-        end: (activeDate || localToday()) + "T10:00",
+        start: suggestion?.start ?? (activeDate || localToday()) + "T09:00",
+        end: suggestion?.end ?? (activeDate || localToday()) + "T10:00",
         timeZone,
         allDay: false,
         recurrence: "",
@@ -977,6 +1061,16 @@
       });
       dirty = false;
       editor.close();
+      if(!selected) {
+        visibleCalendars.add($("event-calendar").value);
+        renderToggles();
+        const date = event.start.slice(0,10);
+        if(!visibleDays().includes(date)) {
+          activeDate = date;
+          $("month").value = date.slice(0,7);
+        }
+        if(view==="agenda")$("agenda-search").value="";
+      }
       await load();
     } catch (error) {
       $("editor-error").textContent =
@@ -1072,6 +1166,8 @@
   $("retry-access").addEventListener("click", start);
   $("refresh-calendar").addEventListener("click", load);
   $("find-free-time").addEventListener("click", findFreeTime);
+  $("free-length").addEventListener("change",clearSuggestions);
+  $("agenda-search").addEventListener("input",()=>{if(view==="agenda")render();});
   $("month").addEventListener("change", () => {
     if (/^\d{4}-\d{2}$/.test($("month").value))
       changeView(view, $("month").value + "-01");
@@ -1085,13 +1181,17 @@
       if (view === "month") {
         d.setUTCDate(1);
         d.setUTCMonth(d.getUTCMonth() + amount);
-      } else d.setUTCDate(d.getUTCDate() + amount * (view === "week" ? 7 : 1));
+      } else d.setUTCDate(d.getUTCDate() + amount * (view==="agenda"?14:view === "week" ? 7 : 1));
       changeView(view, d.toISOString().slice(0, 10));
     });
   $("today").addEventListener("click", () => changeView(view, localToday()));
   for (const b of document.querySelectorAll(".view-switch [data-view]"))
-    b.addEventListener("click", () => changeView(b.dataset.view));
+    b.addEventListener("click", () => {
+      changeView(b.dataset.view);
+      if(b.dataset.view==="agenda")$("agenda-search").focus({preventScroll:true});
+    });
   $("toggle-calendars").addEventListener("click", () => {
+    clearSuggestions();
     visibleCalendars = visibleCalendars.size
       ? new Set()
       : new Set(calendars.map((c) => c.id));
@@ -1124,7 +1224,7 @@
   });
 
   setInterval(() => {
-    if (!document.hidden && !editor.open) start();
+    if (!document.hidden && !editor.open && !checkingFreeTime && !$("free-times").contains(document.activeElement)) start();
   }, 60000);
   if (Intl.supportedValuesOf)
     for (const zone of Intl.supportedValuesOf("timeZone")) {

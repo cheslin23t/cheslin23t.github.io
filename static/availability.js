@@ -32,6 +32,18 @@
   let expiry;
   let weekClock;
   let renderedWeek = "";
+  const hourMode=panel.querySelector("#schedule-hour-mode");
+  const axis=weekGrid.querySelector(".availability-week-axis");
+  let fullDay=false;
+  const hourMs=3600000;
+  const windowFor=day=>weekGrid.dataset.range==="daytime"
+    ? {start:day.start+6*hourMs,end:day.start+21*hourMs}
+    : day;
+  hourMode.addEventListener("click",()=>{
+    fullDay=!fullDay;
+    renderedWeek="";
+    renderWeek();
+  });
   let selectedDay;
   let clockMarker;
   let clockLabel;
@@ -180,9 +192,13 @@
     return placed;
   }
   function positionBlock(block, interval, day) {
-    const duration = day.end - day.start;
-    block.style.top = `${100 * (interval.from - day.start) / duration}%`;
-    block.style.height = `${100 * (interval.to - interval.from) / duration}%`;
+    const {start,end}=windowFor(day);
+    const from=Math.max(interval.from,start);
+    const to=Math.min(interval.to,end);
+    if(to<=from)return false;
+    block.style.top=100*(from-start)/(end-start)+"%";
+    block.style.height=100*(to-from)/(end-start)+"%";
+    return true;
   }
   function drawWeek(week) {
     const weekday = new Intl.DateTimeFormat("en", { timeZone: week.timeZone, weekday: "short" });
@@ -197,6 +213,20 @@
     const agendaTime = new Intl.DateTimeFormat("en", {
       timeZone: week.timeZone, hour: "numeric", minute: "2-digit",
     });
+    // Keep elapsed-time tracks intact on daylight-saving weekends.
+    const changes=week.days.some(day=>day.end-day.start!==24*hourMs);
+    const daytime=!fullDay && !changes;
+    weekGrid.dataset.range=daytime?"daytime":"full";
+    hourMode.hidden=changes;
+    hourMode.setAttribute("aria-pressed",String(!daytime));
+    hourMode.textContent=daytime?"Show 24 hours":"Show 6 AM – 9 PM";
+    const labels=daytime?["6 AM","9 AM","Noon","3 PM","6 PM","9 PM"]:
+      ["12 AM","3 AM","6 AM","9 AM","Noon","3 PM","6 PM","9 PM","12 AM"];
+    axis.replaceChildren(...labels.map((text,i)=>{
+      const label=element("span","",text);
+      label.style.top=100*i/(labels.length-1)+"%";
+      return label;
+    }));
     const focusedDate = weekDays.contains(document.activeElement)
       ? document.activeElement.closest(".availability-day").dataset.start : undefined;
     const range = (interval, day) =>
@@ -224,7 +254,15 @@
       label.setAttribute("aria-label", dateLabel.format(day.start));
       label.setAttribute("aria-controls", detail.id);
       label.addEventListener("click", () => {
-        selectWeekDay(selectedDay === column.dataset.start ? undefined : column.dataset.start);
+        const key=selectedDay === column.dataset.start ? undefined : column.dataset.start;
+        selectWeekDay(key);
+        if(key)document.dispatchEvent(new CustomEvent("ches:choose-date",{detail:key}));
+      });
+      column.addEventListener("click",event=>{
+        if(!label.contains(event.target)){
+          label.focus({preventScroll:true});
+          label.click();
+        }
       });
       if (today) {
         column.setAttribute("data-today", "");
@@ -246,7 +284,7 @@
       for (const event of eventLanes(timedEvents)) {
         const isPublic = event.title !== undefined;
         const block = element("div", isPublic ? "availability-public-event" : "availability-busy");
-        positionBlock(block, event, day);
+        if(!positionBlock(block, event, day))continue;
         block.style.setProperty("--event-lane", event.lane);
         block.style.setProperty("--event-lanes", event.lanes);
         if (isPublic) {
@@ -312,6 +350,7 @@
       columns.find((day) => day.dataset.start === focusedDate)?.firstElementChild.focus({ preventScroll: true });
     }
   }
+  document.addEventListener("ches:request-week", renderWeek);
   function renderWeek() {
     clearTimeout(weekClock);
     const now = Date.now();
@@ -324,10 +363,15 @@
     );
     const ready = Boolean(today && !failed && !snapshot.stale && snapshot.availability !== "unknown" &&
       snapshot.checkedAt !== null && now >= today.start && remaining > 0);
+    // Both public views consume the same validated, expiring snapshot.
+    document.dispatchEvent(new CustomEvent("ches:public-week", {
+      detail: { week: ready ? week : null, pending: !snapshot && !failed },
+    }));
     weekGrid.hidden = weekZone.hidden = weekKey.hidden = !ready;
     weekStatus.hidden = ready;
     weekStatus.setAttribute("aria-busy", String(!snapshot && !failed));
     if (!ready) {
+      hourMode.hidden=true;
       weekDays.replaceChildren();
       weekDetails.replaceChildren();
       weekPublicDays.replaceChildren();
@@ -340,7 +384,10 @@
       drawWeek(week);
       renderedWeek = signature;
     }
-    clockMarker.style.top = `${100 * (now - today.start) / (today.end - today.start)}%`;
+    const bounds=windowFor(today);
+    clockMarker.hidden=now<bounds.start || now>=bounds.end;
+    clockMarker.style.top=100*(now-bounds.start)/(bounds.end-bounds.start)+"%";
+    weekNow.parentElement.hidden=clockMarker.hidden;
     const time = new Intl.DateTimeFormat("en", {
       timeZone: week.timeZone, hour: "numeric", minute: "2-digit",
     }).format(now);
@@ -486,6 +533,8 @@
       updateActivity();
     });
     observer.observe(link);
+    const agenda = document.querySelector("#demo-calendar");
+    if (agenda) observer.observe(agenda);
     observer.observe(panel);
   } else {
     visible.add(panel);

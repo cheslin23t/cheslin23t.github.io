@@ -2,24 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="robots" content="noindex,nofollow" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
     <title>Calendar — ches.dev</title>
-    <link rel="icon" href="/static/assets/favicon.svg" />
+    <link rel="icon" href="/static/assets/calendar.svg" />
     <script src="/static/appearance.js"></script>
     <link rel="stylesheet" href="/static/index.css" />
     <link rel="stylesheet" href="/static/account.css?v=tools" />
-    <link rel="stylesheet" href="/calendar/calendar.css?v=sports-details" />
+    <link rel="stylesheet" href="/calendar/calendar.css" />
     <script src="/static/account.js?v=booking-tools" defer></script>
-    <script src="/calendar/calendar.js?v=sports-details" defer></script>
+    <script type="module" src="/calendar/calendar.js"></script>
     <link rel="stylesheet" href="/static/keyboard.css" />
     <script src="/static/keyboard.js" defer></script>
-    <meta name="theme-color" content="#f2f5f5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090f18" media="(prefers-color-scheme: dark)" />
     <link rel="stylesheet" href="/static/portfolio.css" />
     <link rel="stylesheet" href="/static/workspaces.css" />
+    <link rel="stylesheet" href="/calendar/planner.css">
   </head>
   <body data-ches-keyboard="calendar" class="calendar-page portfolio-theme workspace">
     <a class="skip-link" href="#main">Skip to calendar</a>
@@ -60,18 +61,13 @@
           remains available.
         </p></noscript
       >
-      <div class="calendar-heading">
-        <div>
-          <p class="eyebrow">iCloud calendars</p>
-          <h1>Calendar</h1>
+      <div class="workspace-heading calendar-heading">
+        <h1><img width="48" height="48" src="/static/assets/calendar.svg" alt="">Calendar</h1>
+        <div class="calendar-actions">
+          <p id="calendar-status" role="status" aria-live="polite">Checking your session…</p>
+          <button id="new-event" class="primary" data-symbol="plus" disabled>New event</button>
         </div>
-        <button id="new-event" class="primary" disabled>
-          <span aria-hidden="true">＋</span> New event
-        </button>
       </div>
-      <p id="calendar-status" role="status" aria-live="polite">
-        Checking your session…
-      </p>
       <section id="access-message" class="calendar-message" hidden>
         <h2 id="access-title"></h2>
         <p id="access-description"></p>
@@ -80,9 +76,12 @@
       <section id="calendar-app" hidden>
         <div class="calendar-layout">
           <aside class="calendar-sidebar" aria-label="Calendar options">
-            <label class="jump-label" for="month"
-              >Jump to month<input type="month" id="month"
-            /></label>
+            <label class="jump-label" for="month">
+              <input type="month" id="month" aria-label="Jump to month">
+            </label>
+            <div id="mini-month" role="group" aria-label="Pick a date"></div>
+            <button type="button" id="manage-calendars" data-symbol="sliders" aria-expanded="false" aria-controls="calendar-settings">Calendars</button>
+            <div id="calendar-settings">
             <div class="calendar-sidebar-heading">
               <h2>My calendars</h2>
               <button
@@ -95,7 +94,7 @@
               </button>
             </div>
             <div id="calendar-toggles"></div>
-            <p class="calendar-note">Select calendars to see them together.</p>
+            </div>
             <div class="calendar-sync">
               <span aria-hidden="true">↻</span>
               <div>
@@ -109,11 +108,9 @@
           <div class="calendar-content">
             <div class="calendar-toolbar">
               <div class="date-navigation">
-                <button id="previous-month" disabled aria-label="Previous week">
-                  ‹</button
-                ><button id="next-month" disabled aria-label="Next week">
-                  ›</button
-                ><button id="today" disabled>Today</button>
+                <button id="previous-month" data-symbol="left" disabled aria-label="Previous week"></button>
+                <button id="next-month" data-symbol="right" disabled aria-label="Next week"></button>
+                <button id="today" disabled>Today</button>
               </div>
               <div class="view-switch" role="group" aria-label="Calendar view">
                 <button data-view="day" aria-pressed="false" disabled>
@@ -123,28 +120,35 @@
                 ><button data-view="month" aria-pressed="false" disabled>
                   Month
                 </button>
+                <button data-view="agenda" aria-pressed="false" disabled>Agenda</button>
               </div>
-              <button
-                id="refresh-calendar"
-                disabled
-                aria-label="Refresh calendars"
-              >
-                ↻
-              </button>
+              <button id="refresh-calendar" disabled aria-label="Refresh calendars" title="Refresh calendars" data-symbol="restore"></button>
             </div>
             <div class="calendar-range">
-              <h2 id="range-title"></h2>
-              <span id="calendar-zone" class="calendar-note"></span>
+              <div>
+                <h2 id="range-title"></h2>
+                <span id="calendar-zone" class="calendar-note"></span>
+              </div>
+              <div class="find-slot">
+                <select id="free-length" aria-label="Free time duration">
+                  <option value="15">15 min</option><option value="30" selected>30 min</option>
+                  <option value="45">45 min</option><option value="60">1 hour</option>
+                  <option value="90">1½ hours</option><option value="120">2 hours</option>
+                </select>
+                <button id="find-free-time" type="button" data-symbol="clock" disabled>Find time</button>
+              </div>
             </div>
-            <div class="calendar-range">
-              <button id="find-free-time" type="button" disabled>Find 30 free minutes</button>
+            <div class="suggestions">
               <p id="free-time-result" class="calendar-note" role="status"></p>
+              <div id="free-times" hidden></div>
             </div>
+            <label id="agenda-tools" data-symbol="search" hidden>
+              <input type="search" id="agenda-search" placeholder="Search titles, places and calendars" aria-label="Find events in this agenda" autocomplete="off">
+            </label>
             <p id="view-message" class="calendar-note" role="status"></p>
             <div id="event-list" class="event-list" aria-busy="false"></div>
             <p class="calendar-note calendar-footnote">
-              Select an event to view or edit it. Invitations are managed in
-              your calendar app.
+              Select an event to see the details. Manage invitations in your calendar app.
             </p>
           </div>
         </div>

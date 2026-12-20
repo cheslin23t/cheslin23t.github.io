@@ -4,83 +4,227 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f2f5f5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090f18" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
-      content="Engineering notes for BadAvo are coming soon."
-    />
-    <title>BadAvo — Engineering notes coming soon — Colin Heslin</title>
+      content="An iPhone app that estimates avocado ripeness from a photo, using Vision and Core ML on the device." />
+    <title>BadAvo — Colin Heslin</title>
     <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg" />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="64x64"
-      href="/static/assets/favicon.png?v=2"
-    />
+    <link rel="icon" type="image/png" sizes="64x64" href="/static/assets/favicon.png?v=2" />
     <script src="/static/appearance.js"></script>
-    <link rel="stylesheet" href="/static/index.css" />
-    <script src="/static/index.js" defer></script>
-    <link rel="stylesheet" href="/static/account.css" />
-    <script src="/static/account.js?v=central-session-20261106" defer></script>
-    <link rel="stylesheet" href="/static/keyboard.css" />
-    <script src="/static/keyboard.js?v=project-demos" defer></script>
+    <link rel="stylesheet" href="/static/index.css?v=studio" />
+    <script src="/static/index.js?v=studio" defer></script>
+    <link rel="stylesheet" href="/static/account.css?v=public-features" />
+    <script src="/static/account.js?v=booking-tools" defer></script>
+    <link rel="stylesheet" href="/static/keyboard.css?v=public-features" />
+    <script src="/static/keyboard.js?v=studio" defer></script>
     <link rel="stylesheet" href="/static/portfolio.css" />
     <link rel="stylesheet" href="/static/project-demos.css" />
+    <link rel="stylesheet" href="/static/desk/cases.css" />
+    <script type="module" src="/static/desk/cases.js"></script>
+    <script type="module" src="/static/desk/dataset.js"></script>
   </head>
-  <body class="portfolio-theme" data-ches-keyboard="notes">
+  <body class="portfolio-theme study" data-ches-keyboard="notes">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header" data-account-enabled data-portfolio-masthead>
-      <a class="wordmark" href="/" aria-label="ches.dev, home"
-        >ches<span>.dev</span></a
-      >
+      <a class="wordmark" href="/" aria-label="ches.dev, home">ches<span>.dev</span></a>
       <nav aria-label="Main navigation">
-        <a href="/#work">Work</a><a href="/#other-projects">Archive</a
-        ><a href="/#about">About</a
-        ><a href="mailto:colin@ches.dev"
-          >Contact
-          <span aria-hidden="true"
-            ><svg
-              class="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <path d="M5 19 19 5M5 5h14v14" /></svg></span
-        ></a>
-      <span class="site-account" aria-label="Account">
+        <a href="/#work">Work</a><a href="/#other-projects">Archive</a><a href="/#about">About</a
+        ><a href="/#contact">Contact</a>
+        <div class="site-account" aria-label="Account">
           <a data-account-login href="https://api.ches.dev/site-auth/login">Sign in</a>
-          <a data-account-calendar href="https://ches.dev/calendar/" hidden>Calendar</a>
           <a data-account-dashboard href="https://api.ches.dev/auth/if/admin/" hidden>Dashboard</a>
           <button data-account-logout type="button" disabled hidden>Sign out</button>
           <span data-account-status role="status" class="account-status"></span>
-        </span>
+        </div>
       </nav>
     </header>
     <main id="main">
-      <article class="case-study project-notes">
-        <a class="text-link" href="/#project-badavo"
-          ><svg
-            class="icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-          >
-            <path d="M20 12H4m7-7-7 7 7 7" />
-          </svg>
-          Back to selected work</a
-        >
-        <h1>BadAvo<span class="accent">.</span></h1>
-        <p class="case-deck">An iOS app that assesses avocado ripeness using on-device image recognition.</p>
-        <section class="notes-panel" aria-labelledby="engineering-notes">
-          <h2 id="engineering-notes">Engineering notes</h2>
-          <p>Engineering notes coming soon.</p>
+      <a class="return-work" href="/#project-badavo"><span data-symbol="left"></span> Selected work</a>
+      <article>
+        <div class="study-hero badavo-hero">
+          <div>
+            <h1>BadAvo</h1>
+            <p class="case-deck">
+              An iPhone app that estimates avocado ripeness from a photo, using Vision and Core ML on the
+              device.
+            </p>
+          </div>
+          <div class="app-preview showcase badavo-card">
+            <div class="badavo-device">
+              <img
+                id="app-screen"
+                src="/static/assets/badavo-home.png"
+                alt="BadAvo Home screen"
+                width="942"
+                height="2048"
+                loading="lazy" />
+            </div>
+            <div class="app-switches">
+              <h2>Try the screens</h2>
+              <p>Switch between the original iOS captures.</p>
+              <div class="badavo-inspector">
+                <div class="badavo-controls" role="group" aria-label="BadAvo screenshots">
+                  <button
+                    type="button"
+                    data-screen="home"
+                    aria-pressed="true"
+                    aria-controls="app-screen screen-status"
+                    disabled>
+                    Home
+                  </button>
+                  <button
+                    type="button"
+                    data-screen="about"
+                    aria-pressed="false"
+                    aria-controls="app-screen screen-status"
+                    disabled>
+                    About
+                  </button>
+                  <button
+                    type="button"
+                    data-screen="settings"
+                    aria-pressed="false"
+                    aria-controls="app-screen screen-status"
+                    disabled>
+                    Settings
+                  </button>
+                </div>
+                <p id="screen-status" role="status">The camera guide helps frame a single avocado.</p>
+              </div>
+              <a class="badavo-store" href="https://apps.apple.com/us/app/badavo/id6746645776">
+                View on the App Store
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  aria-hidden="true">
+                  <path d="M5 19 19 5M5 5h14v14" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+        <section id="data-lab" class="experiment" aria-labelledby="data-lab-title">
+          <h2 id="data-lab-title">Has the model seen this avocado?</h2>
+          <p>
+            Two photos can show opposite sides of the same fruit. If one goes into training and the other into
+            the test set, the test can reward familiarity. Run a sample split of the published dataset both
+            ways.
+          </p>
+          <div class="partition-lab" hidden>
+            <div class="experiment-bar">
+              <div class="demo-segments" role="group" aria-label="Split the dataset">
+                <button type="button" data-group="photo" aria-pressed="true">By photo</button>
+                <button type="button" data-group="fruit" aria-pressed="false">By fruit</button>
+              </div>
+              <label
+                >Test share
+                <select id="holdout">
+                  <option value="0.1">10%</option>
+                  <option value="0.2" selected>20%</option>
+                  <option value="0.3">30%</option>
+                  <option value="0.4">40%</option>
+                </select>
+              </label>
+              <button type="button" id="reshuffle" data-symbol="restore">Reshuffle</button>
+            </div>
+            <div class="overlap-heading" role="status">
+              <span class="overlap-stat" id="overlap-stat"></span>
+              <div>
+                <h3>of test photos show a fruit also in training</h3>
+                <p id="overlap-totals"></p>
+              </div>
+            </div>
+            <div class="fruit-legend">
+              <span data-set="train">Training only</span><span data-set="test">Test only</span
+              ><span data-set="mixed">Both</span>
+            </div>
+            <div id="fruit-plot" aria-hidden="true"></div>
+            <div class="fruit-pick">
+              <label
+                >Inspect fruit
+                <select id="fruit-number"></select
+              ></label>
+              <p id="fruit-group"></p>
+            </div>
+            <div class="pair-grid" aria-hidden="true">
+              <div>Day<br />Side A<br />Side B<br />Stage</div>
+              <div id="fruit-days"></div>
+            </div>
+            <p id="fruit-explainer"></p>
+            <details>
+              <summary>Read the split for this fruit</summary>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th>Side A</th>
+                    <th>Side B</th>
+                    <th>Stage</th>
+                  </tr>
+                </thead>
+                <tbody id="fruit-log"></tbody>
+              </table>
+            </details>
+          </div>
+          <p id="dataset-status" role="status">
+            This example uses the published file index. The experiment runs in your browser.
+          </p>
+          <p class="experiment-note">
+            The experiment measures overlap. BadAvo’s actual training split and accuracy aren’t available
+            here. Each marker represents one of 478 avocados in the 14,710-photo
+            <a href="https://doi.org/10.17632/3xd9n945v8.1">Hass dataset</a> by Pedro Xavier, Pedro Rodrigues
+            and Cristina L. M. Silva (2024). The filename labels are grouped by fruit and day under
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          </p>
+        </section>
+        <section class="explain">
+          <h2>From camera to estimate</h2>
+          <div>
+            <h3>Start with one fruit</h3>
+            <p>
+              A single avocado in even lighting gives the model a clearer signal. Color is one of the cues in
+              a photograph. A warm light or a shadow can change that cue before the model sees a pixel.
+            </p>
+            <h3>Keep the inference local</h3>
+            <p>
+              The iPhone already has both inputs, the image and a trained model. Vision provides the
+              image-processing interface to Core ML. The app can produce an estimate without sending the photo
+              to an inference server.
+            </p>
+            <h3>Make the result useful</h3>
+            <p>
+              The app pairs its ripeness estimate with a tip. The camera cannot measure firmness or see inside
+              the avocado, so the output is a visual estimate.
+            </p>
+          </div>
+        </section>
+        <section class="explain">
+          <h2>What can go wrong?</h2>
+          <div>
+            <h3>A training set has limits</h3>
+            <p>
+              The app credits the Hass Avocado Ripening Photographic Dataset by Xavier, Rodrigues, and Silva
+              (2024), licensed under CC BY 4.0. A model trained on Hass avocados may misread varieties that
+              stay green as they ripen.
+            </p>
+            <h3>A test worth running</h3>
+            <p>
+              Photograph the same fruit in daylight and under a warm kitchen light. Change only the lighting.
+              A different prediction would reveal sensitivity to lighting even though ripeness stayed the
+              same. For a separate test of generalization, keep every photo of a particular fruit in a single
+              dataset split.
+            </p>
+          </div>
         </section>
       </article>
+      <nav aria-label="More projects" class="next-project">
+        <a href="/#work">All work</a><a href="/work/printed/">Printed <span data-symbol="arrow"></span></a>
+      </nav>
     </main>
     <footer class="site-footer">
       <span>Colin Heslin · New York</span
@@ -92,8 +236,7 @@
           fill="none"
           stroke="currentColor"
           stroke-width="1.5"
-          aria-hidden="true"
-        >
+          aria-hidden="true">
           <path d="M5 19 19 5M5 5h14v14" /></svg></a
       ><a href="#main"
         >Back to top
@@ -103,8 +246,7 @@
           fill="none"
           stroke="currentColor"
           stroke-width="1.5"
-          aria-hidden="true"
-        >
+          aria-hidden="true">
           <path d="M12 20V4M5 11l7-7 7 7" /></svg
       ></a>
     </footer>

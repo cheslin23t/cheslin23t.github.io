@@ -1,40 +1,32 @@
-# ches.dev redesign preview
+# ches.dev local review
 
-Extract the archive. From the folder containing this file, run `python3 demo.py` and open [the portfolio](http://127.0.0.1:3002/). Use Python 3.10 or later with IANA time zone data installed. On Windows, use `py demo.py` and install `tzdata` with `py -m pip install tzdata` if the system lacks it. An optional port argument such as `python3 demo.py 8080` changes the address.
+The full demo includes the public portfolio, Calendar, Service status, Drop, Convert, Links and Booking. In the extracted **ches-studio** folder, run `python3 start.py` and open [127.0.0.1:3002](http://127.0.0.1:3002/). On Windows use `py -3 start.py`. The first run needs access to npm, Python 3.10 or later with time zone data, and Node.js 22.12 or later with npm. Node 24 LTS is the tested version. Use `python3 start.py 3010` if the default port is busy.
 
-Use the included server for review. Opening the HTML directly breaks absolute paths. A generic static server leaves the site's production API endpoints in place.
+From separate checkouts, run `python3 ../ches-app-services/images/demo/start.py --portfolio .` in the portfolio root. The matching branch in both repositories is `codex/ches-studio`. The launch script verifies prerequisites, installs locked dependencies under the two service packages on first use or after a lockfile change, compiles TypeScript and starts a loopback server. Use the numeric loopback host printed in the terminal.
+
+### Three ways to review
+
+- **Single HTML file.** Save `ches-dev.html` and open it in a modern browser with JavaScript enabled. The homepage, project walkthroughs, CPU data, images and fonts are embedded. Calendar availability and service status use generated samples. Choose Apps to look through the workspace screenshots. External project links still need the internet.
+- **Portfolio alone.** From this directory run `python3 demo.py`. The Python server provides a sample calendar, account and services. The separate app workspaces require the full demo.
+- **Full local suite.** Use the launcher above. Open **Local demo** in the lower left for the sample account, guest invitation and collection. You can also use Tools or Quick Search. A restart creates fresh guest links and resets server-side samples. Local browser preferences can persist. Use a private window for a fresh set of preferences. Stop with Ctrl+C.
 
 ## Walkthrough
 
-- Use Quick Search to open the archive, availability or one of the featured projects. Try switching BadAvo screens, submitting a sample Printed request, comparing “help value” with “help val” and stepping through the CPU addition.
-- In [CPU V2](http://127.0.0.1:3002/cpu/), press Play ADD. Compare Transient, Sum and Write in the timing diagram. Select ADD timing to see the same samples in the ALU cutaway. Camera controls offers Auto, Economy, Balanced and High. For the second program, switch to Recorded replay. Scrub to the last tick to see the nine measured pixels. WebGL is optional for reading and replay controls.
-- In [Calendar](http://127.0.0.1:3002/calendar/), create an event today. Choose Private and reload [availability](http://127.0.0.1:3002/#availability). Edit the event to Public, reload the schedule and select the date. Only explicitly public sample titles appear. Notes and locations stay private.
-- In [Service status](http://127.0.0.1:3002/service-status/), mark a service disabled and reload [the public list](http://127.0.0.1:3002/#services). Use live checks restores its sample status.
-- Stop with Ctrl+C. Restarting resets sample events and service changes. The sample session starts signed in. Sign out and use Sign in to try the local session flow. Search preferences use browser storage.
+1. Open Tide in the homepage Drop window. Move through wallpapers with arrow keys or a swipe. Use a picture as the background or transfer it to Convert. Change the size and download a real image. Try your own file. The small converter works entirely in the tab.
+2. Try Calendar and Links in the dock. The public calendar and the full schedule share one availability response. Selecting an opening prepares an email in your mail client. Sending it and confirming a meeting are separate actions. The Links preview generates a scannable PNG locally.
+3. Use Command+K or Ctrl+K. Try the archive, a project name, a workspace or a local command. Use the settings in Quick Search to change its shortcut or pin commands.
+4. In Selected work, compare the CPU addition with the existing [recorded replay](http://127.0.0.1:3002/cpu/#run). In BadAvo, split photos by fruit and inspect individual examples. In Printed, change the vase, download an STL, inspect a layer and continue to the sample order. JB-X shows how a typed command resolves to a registry entry.
+5. Compare local times by dragging the globe or selecting a city. The day, duration and second time zone in [Suggest a time](http://127.0.0.1:3002/#availability) update the email links. The calendar view reports availability only.
+6. In [Calendar](http://127.0.0.1:3002/calendar/), search a 14-day agenda or find a gap. Drag on the day or week grid or use New event. Save a sample event, mark it private, and check that the public page shows only the occupied interval. In [Service status](http://127.0.0.1:3002/service-status/), change a monitor and try Undo. This changes the reported monitoring state.
+7. In [Drop](http://127.0.0.1:3002/admin), paste or upload sample files. Switch between grid and list, preview and zoom, filter by name and access, or Shift-click two checkboxes for a range. Select images for a ZIP, or choose public files to make a collection. Test the resulting page and try disabling a link.
+8. In [Convert](http://127.0.0.1:3002/convert/), try the sample, move the comparison slider or pick several images for local ZIP export. Server batch conversion requires a Linux host with its isolated media worker and codecs. This workspace cannot start that worker.
+9. In [Links](http://127.0.0.1:3002/go/), paste a destination with a tracking parameter. Preview cleanup, undo it, set an alias and create a real local redirect. Search, pause and resume it. QR codes for loopback URLs only work on the same computer with the demo running.
+10. In [Booking](http://127.0.0.1:3002/book/), inspect a weekly template and draft a schedule. Open Guest invitation in Local demo, pick an offered time and submit a sample name. Download the confirmed event or print its receipt. The matching entry appears in the Projects calendar.
 
-## Scope
+## Data and boundaries
 
-The loopback server adapts API addresses in served responses and adds the sample banner. The static website retains its existing production authentication and API contracts. Only synthetic data belongs in this demo. All tabs using the same process share its fixtures. The server has no upstream API client. It emulates a local session, editable calendars, read-only sports, the four basic repeat presets with up to 120 occurrences, and service overrides. It does not emulate custom recurrence rules, invitations, real permissions administration, iCloud sync, notifications or live health checks. The demo stores reminder values only.
+The sample account has no connection to a real identity provider. The simulator reads its existing schematic and recordings. The dataset split is a reproducible teaching example. The site runs no Core ML inference. The sample order does not reach a store. The independent Printed storefront archive loads only through an explicit action on the published project page. Local review uses the original cover and a separate link to that archive.
 
-Printed's sample workflow runs in the browser. The optional embedded Storefront, App Store, external projects and source links require a connection. The email link opens a draft in the user's mail app. The engineering notes remain marked coming soon pending the author's material.
+The app demo uses the real route handlers with a temporary file library, SQLite database and synthetic identity. Calendar and monitoring responses come from local fixtures. They cannot send reminders, update iCloud, restart a service or change a production account. The local calendar implements a subset of recurrence rules. Closing a browser tab does not stop the server. Use sample files only. Restarting discards access to the prior library. An abnormal process exit can leave a temporary directory on disk.
 
-## Browser standards and implementation
-
-| Area | Implementation |
-| --- | --- |
-| HTML Living Standard | Document language, viewport, page titles, landmark regions, skip links, headings, native buttons, forms, disclosure elements and dialogs. Private workspaces retain noindex and no-referrer metadata. |
-| Color and system preferences | HTML color-scheme and CSS color-scheme declare light and dark. Media-specific theme-color sets browser chrome where supported. prefers-color-scheme follows live system changes. prefers-contrast strengthens borders and text on shared portfolio surfaces. forced-colors preserves system colors and outlines. |
-| Motion and transparency | prefers-reduced-motion, prefers-reduced-transparency and forced-colors influence effects. Glass progressively uses backdrop-filter and a solid fallback. Save-Data, limited hardware and slow scroll frames can also disable glass. |
-| Layout and geometry | Responsive Grid and Flexbox, fluid sizing, native scrolling, dynamic viewport units, safe-area handling on search, feature-gated corner-shape squircle and standard border-radius fallbacks. |
-| WCAG 2.2 AA and WAI-ARIA design targets | Keyboard operation, visible focus, focus return, accessible control names, live status, state labels alongside color, keyboard-scrollable tables, responsive reflow and contrast. Aim for 44 CSS pixels on primary touch controls. Compact controls use target sizing or spacing. |
-| Internationalization and navigation | Intl date and time formatting with explicit calendar zones, elapsed-time handling for clock changes, native fragments, URL history and direct CPU scene links. |
-| Networking and privacy | Fetch, abort timeouts, visibility-aware refresh, stale and offline messages, permission checks, public requests without credentials, no persistent private calendar cache and a sandboxed external storefront. |
-| Loading and rendering | Self-hosted WOFF2 with font-display swap, image dimensions and fetch priority, on-interaction alternate screenshot loading, lazy storefront iframe, requestAnimationFrame and optional WebGL with fallback. |
-
-## Verification
-
-Chromium and Playwright covered the seven routes at 320, 390, 930 and 1440 CSS pixels. Project checks also ran at 1280. Both color schemes, theme changes, reduced motion, forced-color search focus return, mobile layout, fragment navigation, sample create/edit/delete, private title exclusion, read-only sports, service toggles, session changes, simulated permission failures and failed-save recovery were exercised. Tests included JavaScript-disabled reading on notes and CPU pages, WebGL fallback and software-rendered WebGL replay.
-
-Axe-core 4.10.3 ran WCAG A and AA rule sets on the loaded page states. The final 28 route and viewport scans returned no violations. An earlier scan at a partial scroll position flagged a row clipped by the sticky header. The archive was checked separately and keyboard focus brought the row into view. Automated results do not certify WCAG conformance. Safari, Firefox, physical devices, assistive technology, real account integration and field Core Web Vitals remain unverified.
-
-The five font files total about 155 KiB in WOFF2, down from 497 KiB in TrueType. Only the first BadAvo screen is requested on initial load. The CPU data checks can be repeated with `node cpu/tools/verify.mjs` and `node cpu/tools/verify-line.mjs`. Use `node cpu/tools/verify-viewer.mjs` for rendering budgets and the tutorial timeline. These verify the physical trace, register states, measured timing and line output.
+[Browser support, standards and verification](STANDARDS.md) · [Project sources](static/assets/SOURCES.md) · [Behavior contract](UX-CONTRACT.md)

@@ -3,63 +3,123 @@ body.workspace {
   min-height: 100vh;
   background: radial-gradient(ellipse 75% 36rem at 15% 0, var(--portfolio-wash), transparent), var(--bg);
 }
-.workspace .wordmark span, .workspace .calendar-heading .eyebrow, .workspace-label {
+.workspace .wordmark span,
+.workspace .calendar-heading .eyebrow,
+.workspace-label {
   color: var(--accent);
 }
-.workspace-label, .workspace .calendar-heading .eyebrow {
+.workspace-label,
+.workspace .calendar-heading .eyebrow {
   font: 500 14px var(--mono);
   margin: 0 0 10px;
 }
 .workspace #main h1 {
   font-size: clamp(32px, 4vw, 52px);
   font-weight: 700;
-  letter-spacing: -.055em;
+  letter-spacing: -0.055em;
 }
-.workspace .calendar-layout, .workspace .service-control-group, .workspace dialog {
+.workspace .calendar-layout,
+.workspace dialog {
   background: var(--surface);
-  box-shadow: inset 0 1px var(--portfolio-rim), 0 14px 48px var(--portfolio-shadow);
+  box-shadow:
+    inset 0 1px var(--portfolio-rim),
+    0 14px 48px var(--portfolio-shadow);
 }
-.workspace .calendar-sidebar, .workspace .service-control-group h2 {
+.workspace .calendar-sidebar {
   background: var(--portfolio-rail);
 }
-.workspace .calendar-sidebar input, .workspace .view-switch {
+.workspace .calendar-sidebar input,
+.workspace .view-switch {
   background: var(--bg);
   border: 1px solid var(--line);
 }
-.workspace .view-switch button[aria-pressed=true], .workspace #new-event, .workspace #save-event {
+.workspace .view-switch button[aria-pressed='true'],
+.workspace #new-event,
+.workspace #save-event {
   background: var(--accent);
   color: var(--on-accent);
   border-color: transparent;
   font-weight: 700;
 }
-.workspace .current-day { background: color-mix(in srgb, var(--active) 60%, transparent); }
-.workspace .calendar-event { border-radius: 6px; }
-.workspace #find-free-time { background: var(--active); color: var(--accent); }
-.workspace #main.service-controls { max-width: 68rem; }
-.workspace .service-controls h1 + p { max-width: 60ch; }
-.workspace .service-controls a { color: var(--accent); text-underline-offset: 4px; }
-.workspace .service-control-group h2 { font-weight: 650; font-size: 20px; }
-.workspace .service-control-group :is(h2, li) { padding: 18px clamp(12px, 2vw, 26px); }
-.workspace .service-control-mode { display: flex; align-items: center; gap: 8px; }
-.workspace .service-control-mode::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  background: var(--status-online);
-  border-radius: 50%;
+.workspace .current-day {
+  background: color-mix(in srgb, var(--active) 60%, transparent);
 }
-.workspace .service-control-mode[data-disabled=true]::before { background: currentColor; }
-.workspace .service-controls button { border-radius: var(--corner-control); font-weight: 600; }
-.workspace li:has([data-disabled=true]) button { color: var(--accent); background: var(--active); }
-@media (max-width: 480px) {
-  .workspace .service-control-group li { grid-template-columns: 1fr; }
-  .workspace .service-control-group li > div { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; }
+.workspace .calendar-event {
+  border-radius: 6px;
+}
+.workspace #find-free-time {
+  background: var(--active);
+  color: var(--accent);
 }
 @media (max-width: 1150px) {
-  .workspace .calendar-main .ches-keys-hint { display: none; }
+  .workspace .calendar-main .ches-keys-hint {
+    display: none;
+  }
 }
 @media (max-width: 480px) {
-  .workspace .calendar-sidebar .jump-label { flex-wrap: wrap; }
-  .workspace .calendar-sidebar input[type=month] { flex-basis: 150px; }
-  .workspace .view-switch button { min-width: 0; padding-inline: 4px; }
+  .workspace .calendar-sidebar .jump-label {
+    flex-wrap: wrap;
+  }
+  .workspace .calendar-sidebar input[type='month'] {
+    flex-basis: 150px;
+  }
+  .workspace .view-switch button {
+    min-width: 0;
+    padding-inline: 4px;
+  }
+}
+.workspace .workspace-heading,
+.workspace .workspace-heading h1 {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.workspace .workspace-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.workspace .workspace-heading h1 {
+  margin: 0;
+}
+.workspace .workspace-heading img {
+  width: 1em;
+  height: 1em;
+}
+.workspace [data-symbol] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.workspace .symbol {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.workspace .workspace-heading button {
+  font-size: 0.92rem;
+  border-radius: var(--corner-control);
+  font-weight: 650;
+  background: var(--surface);
+}
+.workspace #main .ches-keys-hint {
+  display: none;
+}
+.workspace #main :is(button, input, select, textarea) {
+  font-family: var(--sans);
+}
+@media (max-width: 720px) {
+  .workspace .workspace-heading {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .workspace .workspace-heading h1 {
+    gap: 10px;
+  }
+}
+@supports (corner-shape: superellipse(1.46)) {
+  .workspace :is(button, input, select, dialog, .workspace-card) {
+    corner-shape: superellipse(1.46);
+  }
 }

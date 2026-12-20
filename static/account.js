@@ -13,19 +13,35 @@
   toggle.textContent = 'Tools';
   const toolLinks = document.createElement('div');
   const destinations = [
-    { label: 'Calendar', url: 'https://ches.dev/calendar/' },
-    { label: 'Service status', url: 'https://ches.dev/service-status/' },
-    { label: 'Ches Booking', url: 'https://api.ches.dev/book/' },
-    { label: 'Ches Links', url: 'https://api.ches.dev/go/' },
-    { label: 'Ches Convert', url: 'https://convert.ches.dev/' },
-    { label: 'Ches Drop', url: 'https://images.ches.dev/admin' },
+    { label: 'Calendar', icon: 'calendar', url: 'https://ches.dev/calendar/' },
+    { label: 'Service status', icon: 'status', url: 'https://ches.dev/service-status/' },
+    { label: 'Ches Booking', icon: 'book', url: 'https://api.ches.dev/book/' },
+    { label: 'Ches Links', icon: 'links', url: 'https://api.ches.dev/go/' },
+    { label: 'Ches Convert', icon: 'convert', url: 'https://convert.ches.dev/' },
+    { label: 'Ches Drop', icon: 'drop', url: 'https://images.ches.dev/admin' },
     { label: 'Server console', url: 'https://dash.ches.dev/' },
   ].map(tool => {
     const link = document.createElement('a');
     link.href = tool.url;
     link.textContent = tool.label;
     link.hidden = true;
-    if (location.pathname === new URL(link.href).pathname) link.setAttribute('aria-current', 'page');
+    if (
+      tool.icon &&
+      document.body.classList.contains('portfolio-theme') &&
+      document.body.dataset.chesKeyboard !== 'cpu'
+    ) {
+      const icon = new Image(22, 22);
+      icon.alt = '';
+      icon.loading = 'lazy';
+      icon.src =
+        '/static/' +
+        (['calendar', 'status'].includes(tool.icon) ? 'assets/' : 'desk/icons/') +
+        tool.icon +
+        '.svg';
+      link.prepend(icon);
+    }
+    if (location.origin === link.origin && location.pathname === link.pathname)
+      link.setAttribute('aria-current', 'page');
     toolLinks.append(link);
     return { ...tool, link };
   });
@@ -62,21 +78,44 @@
   admin.hidden = true;
   dashboard.after(admin);
   const logout = account.querySelector('[data-account-logout]');
+  if (account.closest('[data-portfolio-masthead]') && document.body.dataset.chesKeyboard !== 'cpu') {
+    toolLinks.append(dashboard, admin, logout);
+  }
   const status = account.querySelector('[data-account-status]');
   let busy = false;
   let available = null;
   let revision = 0;
-  function offline(){revision++;available=false;dashboard.hidden=true;admin.hidden=true;updateTools(null);logout.disabled=true;login.setAttribute('aria-disabled','true');status.textContent='Account offline';}
-  login.addEventListener('click',event=>{if(available===false){event.preventDefault();status.textContent='Sign in is unavailable while the server is offline.';}});
+  function offline() {
+    revision++;
+    available = false;
+    dashboard.hidden = true;
+    admin.hidden = true;
+    updateTools(null);
+    logout.disabled = true;
+    login.setAttribute('aria-disabled', 'true');
+    status.textContent = 'Account offline';
+  }
+  login.addEventListener('click', event => {
+    if (available === false) {
+      event.preventDefault();
+      status.textContent = 'Sign in is unavailable while the server is offline.';
+    }
+  });
   async function update() {
     if (busy || document.hidden) return;
-    const version=++revision;
+    const version = ++revision;
     admin.hidden = true;
     try {
-      const response = await fetch(`${endpoint}/session`, { credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      const response = await fetch(`${endpoint}/session`, {
+        credentials: 'include',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+      });
       if (!response.ok) throw new Error('Account unavailable');
       const state = await response.json();
-      if(version!==revision)return;available=true;login.removeAttribute('aria-disabled');
+      if (version !== revision) return;
+      available = true;
+      login.removeAttribute('aria-disabled');
       updateTools(state);
       login.hidden = state.authenticated === true;
       logout.hidden = state.authenticated !== true;
@@ -90,7 +129,9 @@
       if (signedIn && hasAdminAccess) {
         try {
           const central = await fetch('https://api.ches.dev/auth/ches-admin-access', {
-            credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(4000),
+            credentials: 'include',
+            cache: 'no-store',
+            signal: AbortSignal.timeout(4000),
           });
           const state = central.ok ? await central.json() : {};
           if (version === revision) admin.hidden = state.admin !== true;
@@ -99,14 +140,24 @@
         }
       }
     } catch {
-      if(version===revision)offline();
+      if (version === revision) offline();
     }
   }
   logout.addEventListener('click', async () => {
     if (busy) return;
-    revision++;busy = true; updateTools(null); logout.disabled = true; status.textContent = 'Signing out…';
+    revision++;
+    busy = true;
+    updateTools(null);
+    logout.disabled = true;
+    status.textContent = 'Signing out…';
     try {
-      const response = await fetch(`${endpoint}/logout`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) });
+      const response = await fetch(`${endpoint}/logout`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+        signal: AbortSignal.timeout(8000),
+      });
       if (!response.ok) throw new Error('Sign-out failed');
       const state = await response.json();
       const destination = new URL(state.logoutUrl, endpoint);
@@ -122,8 +173,11 @@
   addEventListener('online', update);
   addEventListener('offline', offline);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { revision++; admin.hidden = true; tools.open = false; }
-    else void update();
+    if (document.hidden) {
+      revision++;
+      admin.hidden = true;
+      tools.open = false;
+    } else void update();
   });
   setInterval(update, 60000);
 })();

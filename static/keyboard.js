@@ -72,9 +72,22 @@
     ['People and permissions', 'Manage roles and permissions', '/identity/roles', 'role grants access rights group'],
   ];
   const actionSets = {
+    notes: [
+      ['Explore the dataset split', '#data-lab', null, 'focus', 'Projects'],
+      ['Inspect layers', '#layer-view', null, 'run-and-focus', 'Projects'],
+      ['Build a sample order', '#request', null, 'focus', 'Projects'],
+      ['Try a command', '#command', null, 'focus', 'Projects'],
+      ['Follow the lookup', '#trace-input', null, 'focus', 'Projects'],
+    ],
     portfolio: [
       ['View live services', '#services', 'L', 'focus', 'Public resources'],
       ['Check calendar availability', '#availability', null, 'focus', 'Public resources'],
+      ['Try Drop wallpapers', '.dock [aria-controls="demo-drop"]', null, 'run-and-focus','App demos'],
+      ['Convert an image', '.dock [aria-controls="demo-convert"]', null, 'run-and-focus','App demos'],
+      ['Suggest a meeting', '.dock [aria-controls="demo-calendar"]', null, 'run-and-focus','App demos'],
+      ['Make a QR code', '.dock [aria-controls="demo-links"]', null, 'run-and-focus','App demos'],
+      ['Filter projects', '#archive-filter', null, 'focus', 'Portfolio pages'],
+      ['Compare time zones', '#city-zone', null, 'focus', 'Public resources'],
       ['Selected work', '#work', null, 'focus', 'Portfolio pages'],
       ['Project archive', '#other-projects', null, 'focus', 'Portfolio pages'],
       ['About Colin', '#about', null, 'focus', 'Portfolio pages'],
@@ -85,16 +98,17 @@
     ],
     calendar: [
       ['Create an event', '#new-event', 'N', null, 'Scheduling'],
-      ['Find 30 free minutes', '#find-free-time', null, null, 'Scheduling'],
+      ['Find free time', '#find-free-time', null, null, 'Scheduling'],
       ['Go to today', '#today', 'T', null, 'Calendar navigation'],
       ['Previous dates', '#previous-month', 'ArrowLeft', null, 'Calendar navigation'],
       ['Next dates', '#next-month', 'ArrowRight', null, 'Calendar navigation'],
       ['Show day view', '[data-view="day"]', 'D', null, 'Calendar navigation'],
       ['Show week view', '[data-view="week"]', 'W', null, 'Calendar navigation'],
       ['Show month view', '[data-view="month"]', 'M', null, 'Calendar navigation'],
+      ['Search the 14-day agenda', '.view-switch [data-view="agenda"]', 'F', null, 'Calendar navigation'],
       ['Jump to a month', '#month', 'J', 'focus', 'Calendar navigation'],
     ],
-    status: [['Refresh service status', '#service-refresh', 'R', null, 'Operations']],
+    status: [['Search services', '#service-search', 'F', 'focus', 'Operations'], ['Refresh service status', '#service-refresh', 'R', null, 'Operations']],
     drop: [
       ['Choose files to upload', '#choose-files', 'U', null, 'File actions'],
       ['Refresh files', '#refresh', 'R', null, 'File actions'],
@@ -140,6 +154,10 @@
   const actionKeywords = {
     '#other-projects': 'other projects earlier work', '#work': 'featured projects portfolio', '#services': 'status uptime health',
     '#availability': 'schedule free busy',
+    '.dock [aria-controls="demo-drop"]':'images wallpapers photos viewer',
+    '.dock [aria-controls="demo-convert"]':'ches convert jpeg png webp resize',
+    '.dock [aria-controls="demo-calendar"]':'meeting calendar schedule',
+    '.dock [aria-controls="demo-links"]':'ches links url share project',
     '#project-badavo': 'project app', '#project-printed': 'project printing',
     '#project-jbx': 'project terminal', '#project-cpu': 'project processor',
     '#choose-files': 'add file', '#file': 'upload', '#batch-target': 'conversion type',
@@ -149,7 +167,7 @@
   };
   const sectionOrder = [
     'Your tools', 'Scheduling', 'Calendar navigation', 'File actions', 'File conversion',
-    'Short links', 'Booking links', 'Reservations', 'Projects', 'Portfolio pages', 'Public resources', 'Ches sites',
+    'Short links', 'Booking links', 'Reservations', 'Projects', 'App demos', 'Project archive', 'Portfolio pages', 'Public resources', 'Ches sites',
     'Operations', 'Invitations', 'People and permissions', 'Navigation',
   ];
   const sectionRanks = new Map(sectionOrder.map((group, index) => [group, index]));
@@ -163,6 +181,22 @@
   }
 
   const iconPaths = {
+    cpu: 'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+    shell: 'm5 6 6 6-6 6m8 0h6',
+    layers: 'm12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5m-20 4 10 5 10-5',
+    phone: 'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2Zm4 16h2',
+    pulse: 'M2 12h5l3-9 4 18 3-11 2 2h3',
+    file: 'M5 2h9l5 5v15H5ZM13 2v6h6M9 12h6m-6 4h5',
+    calendar: 'M4 5h16v15H4ZM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
+    photo:'M4 4h16v16H4ZM5 17l5-5 4 4 3-3 3 3M14 8h.5',
+    url: 'M10 14l4-4m-6 0-3 3a4 4 0 0 0 6 6l3-3m2-2 3-3a4 4 0 0 0-6-6l-3 3',
+    refresh: 'M3 5v6h6M3 11a9 9 0 1 1 3 8',
+    archive:'M3 4h18v4H3ZM5 8v12h14V8m-9 4h4',
+    mail:'M3 5h18v14H3Zm1 1 8 7 8-7',
+    convert:'M3 9h17l-5-5M21 15H4l5 5',
+    book:'M3 6h18v15H3ZM8 3v5m8-5v5M8 14l3 3 5-6',
+    qr:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3Zm12 0h1v3h5m-6 4h6',
+
     search: 'M16.8 10.5a6.3 6.3 0 1 1-12.6 0 6.3 6.3 0 0 1 12.6 0ZM15 15l5 5',
     close: 'm6 6 12 12M18 6 6 18',
     lock: 'M8 10V7a4 4 0 0 1 8 0v3m-4 4v2M8 10h8a2.5 2.5 0 0 1 2.5 2.5v5A2.5 2.5 0 0 1 16 20H8a2.5 2.5 0 0 1-2.5-2.5v-5A2.5 2.5 0 0 1 8 10Z',
@@ -222,6 +256,13 @@
 
   function entries() {
     const actions = pageActions();
+    if(page==="portfolio") {
+      for (const entry of document.querySelectorAll("#archive-list details")) {
+        actions.push({id:"archive:"+entry.id, label:entry.querySelector("strong").textContent,
+          keywords:entry.textContent.replace(/\s+/g," "), group:"Project archive",
+          target:entry, operation:"archive", local:true});
+      }
+    }
     const seen = new Set();
     const localSections = new Set(actions.filter(entry => entry.operation === 'focus' && entry.target.id)
       .map(entry => `#${entry.target.id}`));
@@ -229,6 +270,11 @@
     if (page === 'drop' && shown(document.querySelector('#files'))) {
       result.push({id: 'page:drop:files', label: 'Find a file', keywords: 'search files name library',
         operation: 'files', group: 'File actions', local: true});
+    }
+    if(page==='notes'){
+      for(const [name,path] of [['CPU V2','cpu/'],['BadAvo','work/badavo/'],['Printed','work/printed/'],['JB-X','work/jb-x/']]){
+        if(location.pathname!=='/'+path)result.push({id:'project:'+path,label:name,href:home+path,group:'Projects'});
+      }
     }
     const admin = adminLink();
     if (admin) {
@@ -272,7 +318,22 @@
   const triggerHint = element('kbd', {'aria-hidden': 'true'}, openKeys);
   trigger.append(icon('search'), element('span', {class: 'ches-keys-trigger-label'}, 'Quick search'), triggerHint);
 
+  const enhanced=page!=='cpu' && document.body.matches('.portfolio-theme, [data-surface]');
+  function symbolFor(entry, fallback) {
+    if(!enhanced)return fallback;
+    if(entry.operation==='archive')return 'archive';
+    const label=entry.label.toLowerCase();
+    const shapes=[
+      [/badavo/,'phone'],[/printed|layer/,'layers'],[/jb-x|command|lookup/,'shell'],[/cpu/,'cpu'],
+      [/service|health/,'pulse'],[/refresh|reload/,'refresh'],[/find|search|filter/,'search'],
+      [/invitation|book|reservation|guest/,'book'],[/calendar|event|meeting|date|view|week|time/,'calendar'],
+      [/convert|conversion/,'convert'],[/image|drop|wallpaper/,'photo'],[/archive/,'archive'],
+      [/qr/,'qr'],[/link|url/,'url'],[/file|download|upload/,'file'],[/contact|email/,'mail'],
+    ];
+    return shapes.find(([pattern])=>pattern.test(label))?.[1]??fallback;
+  }
   const dialog = element('dialog', {class: 'ches-keys-dialog', id: 'ches-keys-dialog', 'aria-labelledby': 'ches-keys-title'});
+  if(enhanced)dialog.classList.add('ches-command-sheet');
   const title = element('h2', {id: 'ches-keys-title', class: 'ches-visually-hidden'}, 'Quick search');
   const input = element('input', {
     type: 'search', role: 'combobox', 'aria-label': 'Search commands',
@@ -491,7 +552,7 @@
     sectionFilter.hidden = !browsing;
     settingsButton.hidden = !settings.hidden;
     backToSearch.hidden = browsing;
-    const modes = [['all', 'All']];
+    const modes = [['all', enhanced?'All sections':'All']];
     if (workingEntries.some(entry => entry.local)) modes.push(['app', 'This page']);
     if (workingEntries.some(entry => entry.app)) modes.push(['apps', 'Apps']);
     if (workingEntries.some(entry => entry.operation === 'files')) modes.push(['files', 'My files']);
@@ -560,7 +621,9 @@
       });
       const tile = element('span', {class: 'ches-option-tile'});
       const iconName = entry.href ? 'arrow' : entry.operation === 'focus' ? 'jump' : 'action';
-      tile.append(icon(restricted ? 'lock' : iconName));
+      const symbol=symbolFor(entry,restricted?'lock':iconName);
+      tile.append(icon(symbol));
+      if(enhanced && restricted && symbol!=='lock')tile.append(icon('lock'));
       row.append(tile, element('span', {class: 'ches-option-label'}, entry.label));
       const pinned = preferences.favorites.includes(entry.id);
       if (pinned || editingPins) {
@@ -739,6 +802,17 @@
   }
 
   function run(entry) {
+    if (entry.operation === "archive") {
+      const search=document.getElementById("archive-filter");
+      if(entry.target.hidden && search){
+        search.value="";
+        search.dispatchEvent(new Event("input"));
+      }
+      entry.target.open=true;
+      entry.target.scrollIntoView({block:"center"});
+      entry.target.querySelector("summary").focus({preventScroll:true});
+      return;
+    }
     if (entry.adminAction) {
       if (adminLink()) location.assign(entry.href);
       return;

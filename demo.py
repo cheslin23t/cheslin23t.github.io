@@ -11,13 +11,16 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 BANNER = """
-<div role="navigation" aria-label="Local preview" style="display:flex;flex-wrap:wrap;
-     justify-content:center;gap:0 16px;padding:4px 8px;font:600 13px/2.5 system-ui;
-     background:var(--active);color:var(--accent)">
-  <span>Local demo · Sample data</span>
-  <a href="/calendar/">Calendar</a>
-  <a href="/service-status/">Service status</a>
-</div>"""
+<details class="local-preview" style="position:fixed;bottom:10px;left:10px;z-index:400;
+    background:#122035;color:#fff;padding:5px 12px;border-radius:12px;border:1px solid #ffffff38;
+    box-shadow:0 6px 20px #0003;font:600 12px/2 system-ui">
+  <summary style="cursor:pointer">Local demo</summary>
+  <div style="display:grid;gap:5px;padding-block:8px">
+    <span>Sample data · resets on restart</span>
+    <a href="/">Portfolio</a><a href="/calendar/">Calendar</a>
+    <a href="/service-status/">Service status</a>
+  </div>
+</details>"""
 ROOT = Path(__file__).resolve().parent
 ZONE = ZoneInfo("America/New_York")
 DAY = timedelta(days=1)
@@ -92,17 +95,29 @@ def store_event(calendar, event, uid=None, occurrence=None):
             break
 
 
+# Keep the current week populated, including when the demo runs on Sunday.
+monday = midnight() - DAY * midnight().weekday()
 for offset, hour, duration, title, calendar in [
-    (-1, 14, 2, "Register tests", "studio"),
-    (0, 10, 2, "Build review", "studio"),
-    (0, 15, 2, "Practice", "sports"),
-    (1, 12, 1, "Lunch", "personal"),
-    (2, 16, 2, "Redstone walkthrough", "studio"),
-    (3, 9, 2, "Study group", "personal"),
-    (4, 13, 3, "Print workshop", "studio"),
-    (5, 11, 1, "Training", "sports"),
+    (0, 9, 1.5, "Design lab", "studio"),
+    (0, 13, 1, "Lunch", "personal"),
+    (1, 10.5, 2, "Print workshop", "studio"),
+    (1, 16, 2, "Practice", "sports"),
+    (2, 8, 1.5, "Training", "sports"),
+    (2, 12, 1.5, "Study group", "personal"),
+    (3, 9.5, 2, "Register tests", "studio"),
+    (3, 15, 1, "Film review", "sports"),
+    (4, 11, 1, "Library", "personal"),
+    (4, 14, 2, "Logic review", "studio"),
+    (5, 10, 2, "Build review", "studio"),
+    (5, 15, 2, "Practice", "sports"),
+    (6, 12, 1, "Lunch", "personal"),
+    (7, 16, 2, "Redstone walkthrough", "studio"),
+    (8, 9, 2, "Study group", "personal"),
+    (9, 13, 3, "Print workshop", "studio"),
+    (10, 11, 1, "Training", "sports"),
+    (12, 10, 1, "Practice", "sports"),
 ]:
-    date = midnight() + DAY * offset + timedelta(hours=hour)
+    date = monday + DAY * offset + timedelta(hours=hour)
     store_event(calendar, dict(
         title=title, description={"studio": "(public)", "sports": "Bring water and running shoes."}.get(calendar, "(private)"),
         location="", timeZone=ZONE.key, allDay=False, start=stamp(date, False),
@@ -175,8 +190,15 @@ class Preview(SimpleHTTPRequestHandler):
         file = Path(self.translate_path(self.path)).resolve()
         if not file.is_relative_to(ROOT) or any(p.startswith(".") for p in file.relative_to(ROOT).parts):
             return self.send_error(404)
-        if file.is_dir() and path.endswith("/"):
-            file /= "index.html"
+        if file.is_dir():
+            if not path.endswith("/"):
+                return super().do_GET()
+            file = (file / "index.html").resolve()
+        if not file.is_relative_to(ROOT) or file.suffix.lower() not in {
+            ".html", ".css", ".js", ".mjs", ".svg", ".webp", ".png", ".jpg", ".woff2",
+            ".ico", ".ttf", ".asm", ".schem", ".webmanifest", ".txt", ".json"
+        }:
+            return self.send_error(404)
         if file.is_file() and file.suffix in (".html", ".js"):
             # Only the local responses change. Keep external project and Authentik links intact.
             source = file.read_text().replace("https://api.ches.dev", self.origin)
@@ -189,10 +211,16 @@ class Preview(SimpleHTTPRequestHandler):
             source = source.replace("Your calendar apps deliver the alerts.", "The demo stores reminders without sending alerts.")
             source = source.replace("Use an iCalendar rule for custom days, intervals, or an end date.",
                                     "The sample server supports daily, weekly, monthly and yearly presets only.")
+            if file.name == "index.html" and file.parent.name=="printed":
+                source=source.replace('id="store-preview" hidden','id="store-preview"')
+                source=source.replace('data-src="https://ches.dev/3D-Printing-Order-Management/index.html?embed=1"', 'hidden')
             if file.suffix == ".html":
                 source = re.sub(r'(<body[^>]*>)', lambda m: m[0] + BANNER, source, count=1)
             return self.reply(source, mime=self.guess_type(str(file)) + "; charset=utf-8")
         return super().do_GET()
+
+    def do_HEAD(self):
+        return self.send_error(405)
 
     do_POST = do_PATCH = do_DELETE = do_GET
 
@@ -267,5 +295,6 @@ class Preview(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 3002
     with ThreadingHTTPServer(("127.0.0.1", port), Preview) as server:
+        port = server.server_port
         print(f"Local sample portfolio at http://127.0.0.1:{port}/", flush=True)
         server.serve_forever()

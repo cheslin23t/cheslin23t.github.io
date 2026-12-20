@@ -2,24 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="robots" content="noindex,nofollow" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
     <title>Service status — ches.dev</title>
-    <link rel="icon" href="/static/assets/favicon.svg" />
+    <link rel="icon" href="/static/assets/status.svg" />
     <script src="/static/appearance.js"></script>
     <link rel="stylesheet" href="/static/index.css" />
     <link rel="stylesheet" href="/static/account.css?v=tools" />
-    <link rel="stylesheet" href="/service-status/service-status.css" />
     <script src="/static/account.js?v=booking-tools" defer></script>
-    <script src="/service-status/service-status.js" defer></script>
+    <script type="module" src="/service-status/service-status.js"></script>
     <link rel="stylesheet" href="/static/keyboard.css" />
     <script src="/static/keyboard.js" defer></script>
-    <meta name="theme-color" content="#f2f5f5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090f18" media="(prefers-color-scheme: dark)" />
     <link rel="stylesheet" href="/static/portfolio.css" />
     <link rel="stylesheet" href="/static/workspaces.css" />
+    <link rel="stylesheet" href="/service-status/service-status.css" />
   </head>
   <body data-ches-keyboard="status" class="portfolio-theme workspace">
     <a class="skip-link" href="#main">Skip to service status</a>
@@ -28,7 +28,9 @@
       <nav aria-label="Main navigation">
         <a href="/">Portfolio</a>
         <div class="site-account" aria-label="Account">
-          <a data-account-login href="https://api.ches.dev/site-auth/login?returnTo=service-status">Sign in</a>
+          <a data-account-login href="https://api.ches.dev/site-auth/login?returnTo=service-status"
+            >Sign in</a
+          >
           <a data-account-dashboard href="https://api.ches.dev/auth/if/user/#/library" hidden>Dashboard</a>
           <button data-account-logout type="button" disabled hidden>Sign out</button>
           <span data-account-status role="status" class="account-status"></span>
@@ -36,15 +38,66 @@
       </nav>
     </header>
     <main id="main" class="service-controls">
-      <p class="workspace-label">Public monitoring</p>
-      <h1>Service status</h1>
-      <p>Choose what appears on the <a href="/#services">public status list ↗</a>. Marking a service disabled keeps it running and monitoring continues.</p>
+      <div class="workspace-heading">
+        <h1><img width="50" height="50" src="/static/assets/status.svg" alt="" />Service status</h1>
+        <div class="service-actions">
+          <time id="status-timestamp"></time>
+          <button type="button" id="service-refresh" data-symbol="restore" hidden disabled>Refresh</button>
+        </div>
+      </div>
       <noscript><p>Enable JavaScript to manage service status.</p></noscript>
       <div class="service-feedback">
         <p id="service-feedback" role="status"></p>
-        <button type="button" id="service-refresh" hidden disabled>Refresh</button>
+        <button id="service-undo" type="button" hidden>Undo</button>
       </div>
-      <div id="service-controls-list" aria-label="Monitored services" role="region"></div>
+      <div class="monitor-layout" id="monitor" hidden>
+        <aside class="status-rail" aria-labelledby="overview-title">
+          <div class="health-summary">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="27" />
+              <circle id="online-ring" cx="32" cy="32" r="27" pathLength="100" />
+              <path d="M14 33h10l5-12 7 22 4-10h10" />
+            </svg>
+            <div>
+              <h2 id="overview-title">Public status</h2>
+              <p id="status-count"></p>
+            </div>
+          </div>
+          <div class="health-filters" role="group" aria-label="Filter public status">
+            <button type="button" data-filter="all" aria-pressed="true">
+              <span data-symbol="list">All services</span><span></span>
+            </button>
+            <button type="button" data-filter="online" aria-pressed="false">
+              <span data-symbol="check">Running</span><span></span>
+            </button>
+            <button type="button" data-filter="attention" aria-pressed="false">
+              <span data-symbol="info">Other states</span><span></span>
+            </button>
+            <button type="button" data-filter="disabled" aria-pressed="false">
+              <span data-symbol="pause">Disabled</span><span></span>
+            </button>
+          </div>
+          <a href="/#services" data-symbol="upRight">View on portfolio</a>
+        </aside>
+        <div class="monitor-list">
+          <div class="list-tools">
+            <label data-symbol="search"
+              ><input
+                type="search"
+                id="service-search"
+                aria-label="Search services"
+                placeholder="Search services"
+                maxlength="150"
+            /></label>
+            <p id="result-count" role="status"></p>
+          </div>
+          <div id="service-controls-list" aria-label="Monitored services" role="region"></div>
+          <p id="service-note" data-symbol="info">
+            Marking a service disabled only changes its public label. The service and its health checks keep
+            running.
+          </p>
+        </div>
+      </div>
     </main>
   </body>
 </html>

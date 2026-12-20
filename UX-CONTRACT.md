@@ -23,7 +23,7 @@ Never persist private events to localStorage, IndexedDB, caches or service worke
 
 ## Calendar views and overlays
 
-`calendar/calendar.js` owns the day/week/month renderer and range navigation. The existing native month input remains the date-entry owner; calendar-grid date buttons navigate rather than edit date fields. Week begins Monday. Day/week show all 24 local wall-clock hours in the API-provided IANA timezone, with all-day events above the timeline. On daylight-saving transition days, positioning follows wall-clock time; the editor's explicit date/time/timezone values remain authoritative. Timed overlaps use separate columns; calendar checkboxes hide/show already-fetched calendars without changing the write destination. New events default to a visible writable calendar and the selected date. Events from all authorized calendars are requested together, and a failure marks the entire refresh unsuccessful rather than implying missing calendars are empty. View/date/visibility are transient in-memory workspace state; private event data is never persisted. Writes retain the existing authenticated API contract. Calendar workspace changes do not modify the public availability API or its disclosure rules.
+`calendar/calendar.js` owns the day/week/month/agenda renderer and range navigation. The existing native month input remains the date-entry owner; calendar-grid date buttons navigate rather than edit date fields. Week begins Monday. Day/week show all 24 local wall-clock hours in the API-provided IANA timezone, with all-day events above the timeline. On daylight-saving transition days, positioning follows wall-clock time; the editor's explicit date/time/timezone values remain authoritative. Timed overlaps use separate columns; calendar checkboxes hide/show already-fetched calendars without changing the write destination. New events default to a visible writable calendar and the selected date. Events from all authorized calendars are requested together, and a failure marks the entire refresh unsuccessful rather than implying missing calendars are empty. View/date/visibility are transient in-memory workspace state; private event data is never persisted. Writes retain the existing authenticated API contract. Calendar workspace changes do not modify the public availability API or its disclosure rules.
 
 ## Event availability tags
 
@@ -41,4 +41,12 @@ All starts with favorites, suggested work, and up to three other recent commands
 
 Ches Drop searches the signed-in user’s own library through the existing file API and opens the protected preview. A new query cancels the previous one. Saving, deletion, and service-state changes follow their original controls and confirmation paths. Reduced-motion preferences disable palette, menu, and result transitions. Commands run immediately after selection, including actions that open the browser’s file picker or write to the clipboard.
 
-Calendar can check for a 30-minute gap in the selected calendars over the next 14 days. The search considers weekday hours from 9 AM to 5 PM in the calendar’s time zone. A failed calendar read or a changed calendar selection prevents a result.
+Calendar can check for a gap of 15, 30, 45, 60, 90 or 120 minutes in the selected calendars over the next 14 days. The search considers weekday hours from 9 AM to 5 PM in the calendar’s time zone. A failed calendar read or a changed calendar selection prevents a result.
+
+## Public tools and personal workspaces
+
+Drop and Convert on the homepage use local artwork or an image explicitly selected in the tab. The wallpaper choice may be kept in session storage. Files and converted bytes stay out of persistent storage. Links generates a QR code from a validated HTTP or HTTPS destination. The authenticated app owns aliases and redirects.
+
+The calendar window, weekly schedule and meeting suggestions share the public availability stream. Only fresh, valid intervals may generate suggestions. The default comparison uses the browser time zone for proposals. A visitor can switch it explicitly. Selecting a time opens an email draft and reserves nothing. If availability expires or fails, remove the openings and keep contact details available.
+
+The private agenda searches titles, calendars and places in the loaded 14-day range. Range selection or Find time opens a draft that still requires Save. Service status filters operate over the current response. Undo submits a second authenticated change and must receive confirmation. Public status remains read-only.
