@@ -1,4 +1,4 @@
-import { drawIcons } from '../static/desk/icons.js';
+import '../static/desk/icons.js?v=folio1';
 import { serviceState, categoryTitle, setTime } from '../static/service-state.js';
 
 const endpoint = 'https://api.ches.dev/service-status/v1/services';
@@ -16,7 +16,6 @@ let busy = false;
 let needsRefresh = true;
 let filter = 'all';
 
-drawIcons();
 
 function message(text, error = false) {
   feedback.textContent = text;

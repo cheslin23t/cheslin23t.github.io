@@ -1,4 +1,4 @@
-import {drawIcons} from '../static/desk/icons.js';
+import '../static/desk/icons.js?v=folio1';
 import {bindDraft,renderAgenda,renderMiniMonth} from './controls.js';
 
 (() => {
@@ -7,7 +7,6 @@ import {bindDraft,renderAgenda,renderMiniMonth} from './controls.js';
     editor = $("event-editor"),
     form = $("event-form"),
     confirm = $("confirm-action");
-  drawIcons();
   const compactSidebar=matchMedia("(max-width: 900px)");
   const calendarMenu=$("manage-calendars");
   function setCalendarMenu(open){

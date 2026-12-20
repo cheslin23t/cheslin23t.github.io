@@ -35,32 +35,32 @@ components:
 
 The canonical website branch is master, also the repository default. Configure GitHub Pages to build the repository root from master with its built-in branch deployment. CNAME remains ches.dev. Merge website updates into master; codex branches are feature/history branches. No separate deployment workflow is required. The migration merged all current website history into master; switching the Pages source in repository Settings → Pages requires a connection with permission to update Pages settings.
 
-The first view is a working desktop on a mountain landscape. It introduces Colin and gives visitors a choice of four small tools. Each tool should do something useful without signing in. Full workspaces keep their session and permission requirements. The CPU walkthrough has its own renderer and layout.
+The opening view shows Colin’s name, the areas covered by his work, New York time and a link to the public calendar. Let the landscape stand on its own. Keep first-person claims, biographical details and personal preferences out of the copy unless supplied by Colin.
 
 ## Color and materials
 
-The public theme in `static/portfolio.css` extends `static/theme.css` and `static/portfolio-theme.css`. The light scheme uses cool gray, white, ink and teal. Dark uses #090f18, #111b28, #f6f9ff and #7de6d4. The landscape switches at the OS theme boundary. Keep screenshots, the schematic and chosen wallpapers in their native colors.
+The public theme in `static/portfolio.css` extends `static/theme.css` and `static/portfolio-theme.css`. The light scheme uses cool gray, white, ink and teal. Dark uses #090f18, #111b28, #f6f9ff and #7de6d4. The landscape follows the OS appearance. Screenshots, app artwork and schematic views retain their native colors.
 
-Use a fine highlight, subtle shadow and limited blur for navigation, the demo window and the dock. Keep dense controls, lists and label backgrounds readable on solid surfaces. `static/appearance.js` gates the enhanced effects. A standard border radius comes first. Supporting browsers can smooth selected corners with CSS superellipses. Controls inside larger surfaces use smaller radii.
+Use a fine highlight and limited blur for navigation, Quick Search and modal backdrops. Keep text and dense controls on readable surfaces. `static/appearance.js` gates the enhanced effects. Use rounded corners by default and continuous curves where the browser supports them. Use smaller radii for nested controls. The wordmark is text. Reserve line icons for actions and navigation.
 
 ## Typography and layout
 
-Use locally served Manrope for reading and controls. Reserve IBM Plex Mono for binary values, code, measurements and short technical labels. The work grid has two columns on wide screens. The artwork stacks with its controls on small phones. The application dock remains within reach on touch screens. Keyboard focus can move among the four apps with arrows or Home and End.
+Manrope is the primary typeface. IBM Plex Mono is for code, binary values and short technical labels. Both are served locally. Project titles, links and descriptions sit outside the artwork. Use two columns on wide screens and a single column on phones. A visitor can reach each project from the keyboard.
 
 ## Projects
 
-Keep the four featured projects and six smaller projects, their original links and their maturity distinctions. Each feature should connect its visual to the actual project.
+Four projects have dedicated pages. The six smaller projects are searchable in the archive.
 
-- CPU V2 uses three small register rows and a route to the measured 3D walkthrough. Only written values become known.
-- BadAvo shows the three supplied iPhone screens. Its data explorer demonstrates why photos of the same fruit can cross a split.
-- Printed uses one mesh definition for the vase, STL file, layer inspection and handoff to the sample order. The independent Storefront archive keeps its own controls.
-- JB-X uses one command registry for help and aliases. Item lookup stops at the query boundary. No current prices are invented.
+- Printed opens with the original storefront artwork. The screenshot gallery also shows the customer form and sample shop dashboard. A sandbox holds the customer portion of the archived site. Keep the original published site and Flask source linked separately.
+- BadAvo opens the supplied Home, About or Settings capture at its own address. The data explorer demonstrates how pictures of one fruit can end up in both sets.
+- CPU V2 links the three-instruction example to the measured 3D walkthrough. Unwritten registers remain unknown.
+- JB-X looks up metadata from the Python command modules. Changing module order demonstrates the real collision between two aliases. Item prices and trades require the original application.
 
-Keep art sources and limitations in [SOURCES.md](static/assets/SOURCES.md). Check the layouts at phone, tablet and desktop sizes, at text zoom, with reduced effects, and with JavaScript off for public reading and links.
+Document sources and limits in [SOURCES.md](static/assets/SOURCES.md). Check the layouts across device sizes, at browser zoom, and with motion and transparency reduced.
 
 ## Implementation
 
-`static/desk` owns the landscape, in-page tools, model, data example, location card and meeting proposal. `static/index.js` owns the screenshot controls, Printed sample form, command registry and small CPU program. `static/keyboard.js` owns Quick Search. The private workspaces retain their individual stylesheets and add shared navigation and focus styles.
+`static/index.js` handles the register example, archive and contact actions. Inside `static/desk`, `cases.js` manages gallery navigation, zoom and Printed, `commands.js` uses `registry.mjs` for the JB-X lookup, and `clock.js` connects the time comparison and meeting proposal to availability. `static/keyboard.js` owns Quick Search. `static/account.js` attaches private tool links only when the signed-in session grants them.
 
 ## Live services
 

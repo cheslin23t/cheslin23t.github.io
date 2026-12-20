@@ -35,7 +35,7 @@ The shared account header groups Calendar, Service status, and Ches Booking unde
 
 ## Quick search and keyboard shortcuts
 
-`static/keyboard.js` and `static/keyboard.css` own the shared toolbar and Quick Search. The toolbar keeps the site name, Quick Search, and Menu on one row. Menu holds the existing navigation and account controls. Escape closes either surface and restores focus to its trigger. Arrow Up and Arrow Down navigate the results. Enter runs the selected command. Page shortcuts use Option+Shift on macOS or Alt+Shift elsewhere and yield to editable fields and open app dialogs. The CPU, Printed, and Scout demos use their own controls and have no shared Quick Search or shortcuts.
+`static/keyboard.js` and `static/keyboard.css` own the shared toolbar and Quick Search. The toolbar keeps the site name, Quick Search, and Menu on one row. Menu holds the existing navigation and account controls. Escape closes either surface and restores focus to its trigger. Arrow Up and Arrow Down navigate the results. Enter runs the selected command. Page shortcuts use Option+Shift on macOS or Alt+Shift elsewhere and yield to editable fields and open app dialogs. The project pages use Quick Search. The embedded Printed form and the CPU walkthrough keep their own controls.
 
 All starts with favorites, suggested work, and up to three other recent commands. It then lists the full catalog available to the current account. A single filter switches between the full catalog, current page, available apps, or a named section. Search gives direct command names priority over aliases and section names. Settings manages favorites, recent commands, and the open shortcut. The browser stores known command IDs and the shortcut choice per site. Search text, file names, invitation links, and private records stay out of history.
 
@@ -43,10 +43,16 @@ Ches Drop searches the signed-in user’s own library through the existing file 
 
 Calendar can check for a gap of 15, 30, 45, 60, 90 or 120 minutes in the selected calendars over the next 14 days. The search considers weekday hours from 9 AM to 5 PM in the calendar’s time zone. A failed calendar read or a changed calendar selection prevents a result.
 
-## Public tools and personal workspaces
+## Project screenshots and guest access
 
-Drop and Convert on the homepage use local artwork or an image explicitly selected in the tab. The wallpaper choice may be kept in session storage. Files and converted bytes stay out of persistent storage. Links generates a QR code from a validated HTTP or HTTPS destination. The authenticated app owns aliases and redirects.
+Printed and BadAvo have direct links to individual screenshots. A viewer can change the selection with buttons, Left and Right, Home and End or a horizontal swipe. The image link opens a modal at the current selection. If the original exceeds the available space, Actual size allows native panning, scrolling and keyboard inspection. Escape closes the modal and returns focus to the visible image. Without JavaScript each capture remains an ordinary image link.
 
-The calendar window, weekly schedule and meeting suggestions share the public availability stream. Only fresh, valid intervals may generate suggestions. The default comparison uses the browser time zone for proposals. A visitor can switch it explicitly. Selecting a time opens an email draft and reserves nothing. If availability expires or fails, remove the openings and keep contact details available.
+Printed loads the archived customer site on request. Closing the dialog discards the frame and its inputs. The browser can check the form and change field groups. No data is sent or saved. The public dashboard link goes to the separate sample site.
+
+Keep private tools out of the project list, guest navigation and guest command results. The signed-in menu uses only destinations granted by the current session. Search can only offer authorized entries still connected to the page. Each tool’s server enforces its own permissions.
+
+## Availability and personal workspaces
+
+The calendar summary, weekly schedule and meeting suggestions share the public availability stream. Only fresh, valid intervals may generate suggestions. The comparison initially uses the browser time zone. Selecting a time opens an email draft. If availability expires or fails, remove the openings and keep contact details available.
 
 The private agenda searches titles, calendars and places in the loaded 14-day range. Range selection or Find time opens a draft that still requires Save. Service status filters operate over the current response. Undo submits a second authenticated change and must receive confirmation. Public status remains read-only.

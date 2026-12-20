@@ -13,16 +13,15 @@
     <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/static/assets/favicon.png?v=2" />
     <script src="/static/appearance.js"></script>
-    <link rel="stylesheet" href="/static/index.css?v=studio" />
-    <script src="/static/index.js?v=studio" defer></script>
+    <link rel="stylesheet" href="/static/index.css?v=folio1" />
     <link rel="stylesheet" href="/static/account.css?v=public-features" />
-    <script src="/static/account.js?v=studio" defer></script>
+    <script src="/static/account.js?v=folio1" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css?v=studio" />
-    <script src="/static/keyboard.js?v=studio-projects" defer></script>
-    <link rel="stylesheet" href="/static/portfolio.css?v=studio" />
-    <link rel="stylesheet" href="/static/project-demos.css?v=studio" />
-    <link rel="stylesheet" href="/static/desk/cases.css" />
-    <script type="module" src="/static/desk/cases.js"></script>
+    <script src="/static/keyboard.js?v=folio1" defer></script>
+    <link rel="stylesheet" href="/static/portfolio.css?v=folio1" />
+    <link rel="stylesheet" href="/static/project-demos.css?v=folio1" />
+    <link rel="stylesheet" href="/static/desk/cases.css?v=folio1" />
+    <script type="module" src="/static/desk/cases.js?v=folio1"></script>
     <script type="module" src="/static/desk/dataset.js"></script>
   </head>
   <body class="portfolio-theme study" data-ches-keyboard="notes">
@@ -30,8 +29,10 @@
     <header class="site-header" data-account-enabled data-portfolio-masthead>
       <a class="wordmark" href="/" aria-label="ches.dev, home">ches<span>.dev</span></a>
       <nav aria-label="Main navigation">
-        <a href="/#work">Work</a><a href="/#other-projects">Archive</a><a href="/#about">About</a
-        ><a href="/#contact">Contact</a>
+        <a href="/#work">Work</a>
+        <a href="/#other-projects">Archive</a>
+        <a href="/#availability">Calendar</a>
+        <a href="/#contact">Contact</a>
         <div class="site-account" aria-label="Account">
           <a data-account-login href="https://api.ches.dev/site-auth/login">Sign in</a>
           <a data-account-dashboard href="https://api.ches.dev/auth/if/admin/" hidden>Dashboard</a>
@@ -43,77 +44,135 @@
     <main id="main">
       <a class="return-work" href="/#project-badavo"><span data-symbol="left"></span> Selected work</a>
       <article>
-        <div class="study-hero badavo-hero">
-          <div>
+        <div class="study-hero media-hero">
+          <div class="study-intro">
             <h1>BadAvo</h1>
             <p class="case-deck">
-              An iPhone app that estimates avocado ripeness from a photo, using Vision and Core ML on the
-              device.
+              An iPhone app that estimates avocado ripeness from a photo. Vision and Core ML process the image
+              on the device.
+            </p>
+            <div class="project-actions">
+              <a class="primary-link" href="https://apps.apple.com/us/app/badavo/id6746645776"
+                >App Store <span data-symbol="upRight"></span
+              ></a>
+              <a href="#data-lab">Dataset <span data-symbol="down"></span></a>
+            </div>
+          </div>
+          <section class="captures badavo-gallery" aria-label="BadAvo screenshots" data-gallery>
+            <div class="screen-nav" role="group" aria-label="BadAvo views" hidden>
+              <button type="button" aria-pressed="true" aria-controls="home-screen">Home</button>
+              <button type="button" aria-pressed="false" aria-controls="about-screen">About</button>
+              <button type="button" aria-pressed="false" aria-controls="settings-screen">Settings</button>
+            </div>
+            <figure id="home-screen">
+              <a
+                class="screen-image"
+                href="/static/assets/badavo-home.png"
+                aria-label="Enlarge BadAvo Home"
+                data-zoom>
+                <img
+                  width="942"
+                  height="2048"
+                  src="/static/assets/badavo-home.png"
+                  alt="BadAvo camera guide with tips for lighting and framing a single avocado"
+                  fetchpriority="high" />
+              </a>
+              <figcaption>
+                <strong>Home</strong> The camera guide asks for one avocado, even light and a steady hand. The
+                app returns an estimate and a tip.
+              </figcaption>
+            </figure>
+            <figure id="about-screen">
+              <a
+                class="screen-image"
+                href="/static/assets/badavo-about.png"
+                aria-label="Enlarge BadAvo About"
+                data-zoom>
+                <img
+                  width="942"
+                  height="2048"
+                  src="/static/assets/badavo-about.png"
+                  alt="BadAvo’s explanation of on-device recognition with its training dataset credit"
+                  loading="lazy" />
+              </a>
+              <figcaption>
+                <strong>About</strong> The app credits the Hass Avocado Ripening Photographic Dataset and
+                explains what happens to the photo.
+              </figcaption>
+            </figure>
+            <figure id="settings-screen">
+              <a
+                class="screen-image"
+                href="/static/assets/badavo-settings.png"
+                aria-label="Enlarge BadAvo Settings"
+                data-zoom>
+                <img
+                  width="942"
+                  height="2048"
+                  src="/static/assets/badavo-settings.png"
+                  alt="BadAvo settings for camera access, subscriptions and adaptive learning"
+                  loading="lazy" />
+              </a>
+              <figcaption>
+                <strong>Settings</strong> Check camera access, recalculate the learned thresholds or reset
+                them to their defaults.
+              </figcaption>
+            </figure>
+            <dialog class="image-viewer" aria-label="Enlarged screenshot">
+              <div class="viewer-body">
+                <div class="viewer-frame" role="group" aria-label="Project screenshot"><img alt="" /></div>
+                <div class="viewer-nav">
+                  <button
+                    type="button"
+                    data-prev
+                    aria-label="Previous screenshot"
+                    data-symbol="left"></button>
+                  <span role="status"></span>
+                  <button type="button" data-next aria-label="Next screenshot" data-symbol="right"></button>
+                  <button
+                    type="button"
+                    data-native-size
+                    hidden
+                    aria-label="Actual size"
+                    title="Actual size"
+                    aria-pressed="false">
+                    <span data-symbol="zoomIn"></span>
+                    <span data-symbol="zoomOut"></span>
+                  </button>
+                  <button
+                    type="button"
+                    data-close
+                    aria-label="Close viewer"
+                    data-symbol="close"
+                    autofocus></button>
+                </div>
+              </div>
+            </dialog>
+          </section>
+        </div>
+        <section class="explain">
+          <h2>Reading ripeness</h2>
+          <div>
+            <p>
+              Vision passes the camera image to a Core ML model. The iPhone can run the entire prediction
+              locally.
+            </p>
+            <p>
+              A camera can pick up changes in skin color, but it can’t measure firmness. A shadow can make the
+              skin look darker, and some varieties stay green as they ripen.
             </p>
           </div>
-          <div class="app-preview showcase badavo-card">
-            <div class="badavo-device">
-              <img
-                id="app-screen"
-                src="/static/assets/badavo-home.png"
-                alt="BadAvo Home screen"
-                width="942"
-                height="2048"
-                loading="lazy" />
-            </div>
-            <div class="app-switches">
-              <h2>Try the screens</h2>
-              <p>Switch between the original iOS captures.</p>
-              <div class="badavo-inspector">
-                <div class="badavo-controls" role="group" aria-label="BadAvo screenshots">
-                  <button
-                    type="button"
-                    data-screen="home"
-                    aria-pressed="true"
-                    aria-controls="app-screen screen-status"
-                    disabled>
-                    Home
-                  </button>
-                  <button
-                    type="button"
-                    data-screen="about"
-                    aria-pressed="false"
-                    aria-controls="app-screen screen-status"
-                    disabled>
-                    About
-                  </button>
-                  <button
-                    type="button"
-                    data-screen="settings"
-                    aria-pressed="false"
-                    aria-controls="app-screen screen-status"
-                    disabled>
-                    Settings
-                  </button>
-                </div>
-                <p id="screen-status" role="status">The camera guide helps frame a single avocado.</p>
-              </div>
-              <a class="badavo-store" href="https://apps.apple.com/us/app/badavo/id6746645776">
-                View on the App Store
-                <svg
-                  class="icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  aria-hidden="true">
-                  <path d="M5 19 19 5M5 5h14v14" />
-                </svg>
-              </a>
-            </div>
-          </div>
-        </div>
+        </section>
         <section id="data-lab" class="experiment" aria-labelledby="data-lab-title">
-          <h2 id="data-lab-title">Has the model seen this avocado?</h2>
+          <h2 id="data-lab-title">One avocado, many photos</h2>
           <p>
-            Two photos can show opposite sides of the same fruit. If one goes into training and the other into
-            the test set, the test can reward familiarity. Run a sample split of the published dataset both
-            ways.
+            Each avocado in the public dataset was photographed from two sides over several days. Split the
+            photos at random and a test photo can show a fruit the model has already seen. Switch to splitting
+            by fruit to keep all its photos together.
+          </p>
+          <p class="experiment-note">
+            This experiment measures overlap in the public dataset. It does not reproduce BadAvo’s training
+            run or measure accuracy.
           </p>
           <div class="partition-lab" hidden>
             <div class="experiment-bar">
@@ -175,80 +234,21 @@
             This example uses the published file index. The experiment runs in your browser.
           </p>
           <p class="experiment-note">
-            The experiment measures overlap. BadAvo’s actual training split and accuracy aren’t available
-            here. Each marker represents one of 478 avocados in the 14,710-photo
+            Each marker represents one of 478 avocados in the 14,710-photo
             <a href="https://doi.org/10.17632/3xd9n945v8.1">Hass dataset</a> by Pedro Xavier, Pedro Rodrigues
             and Cristina L. M. Silva (2024). The filename labels are grouped by fruit and day under
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
           </p>
         </section>
-        <section class="explain">
-          <h2>From camera to estimate</h2>
-          <div>
-            <h3>Start with one fruit</h3>
-            <p>
-              A single avocado in even lighting gives the model a clearer signal. Color is one of the cues in
-              a photograph. A warm light or a shadow can change that cue before the model sees a pixel.
-            </p>
-            <h3>Keep the inference local</h3>
-            <p>
-              The iPhone already has both inputs, the image and a trained model. Vision provides the
-              image-processing interface to Core ML. The app can produce an estimate without sending the photo
-              to an inference server.
-            </p>
-            <h3>Make the result useful</h3>
-            <p>
-              The app pairs its ripeness estimate with a tip. The camera cannot measure firmness or see inside
-              the avocado, so the output is a visual estimate.
-            </p>
-          </div>
-        </section>
-        <section class="explain">
-          <h2>What can go wrong?</h2>
-          <div>
-            <h3>A training set has limits</h3>
-            <p>
-              The app credits the Hass Avocado Ripening Photographic Dataset by Xavier, Rodrigues, and Silva
-              (2024), licensed under CC BY 4.0. A model trained on Hass avocados may misread varieties that
-              stay green as they ripen.
-            </p>
-            <h3>A test worth running</h3>
-            <p>
-              Photograph the same fruit in daylight and under a warm kitchen light. Change only the lighting.
-              A different prediction would reveal sensitivity to lighting even though ripeness stayed the
-              same. For a separate test of generalization, keep every photo of a particular fruit in a single
-              dataset split.
-            </p>
-          </div>
-        </section>
       </article>
       <nav aria-label="More projects" class="next-project">
-        <a href="/#work">All work</a><a href="/projects/printed/">Printed <span data-symbol="arrow"></span></a>
+        <a href="/#work">All work</a><a href="/cpu/">CPU V2 <span data-symbol="arrow"></span></a>
       </nav>
     </main>
     <footer class="site-footer">
-      <span>Colin Heslin · New York</span
-      ><a href="https://github.com/cheslin23t"
-        >GitHub
-        <svg
-          class="icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true">
-          <path d="M5 19 19 5M5 5h14v14" /></svg></a
-      ><a href="#main"
-        >Back to top
-        <svg
-          class="icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true">
-          <path d="M12 20V4M5 11l7-7 7 7" /></svg
-      ></a>
+      <span class="footer-name">Colin Heslin</span>
+      <a href="https://github.com/cheslin23t">GitHub <span data-symbol="upRight"></span></a>
+      <a href="#main">Back to top <span data-symbol="up"></span></a>
     </footer>
   </body>
 </html>

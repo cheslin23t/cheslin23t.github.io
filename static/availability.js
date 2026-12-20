@@ -15,7 +15,7 @@
   const weekZone = panel.querySelector("#availability-week-zone");
   const weekKey = panel.querySelector(".availability-week-key");
   const weekNow = panel.querySelector("#availability-week-now");
-  const note = "Email me to arrange a time.";
+  const note = "Email Colin to arrange a time.";
   const format = new Intl.DateTimeFormat(undefined, {
     month: "short",
     day: "numeric",
@@ -443,7 +443,7 @@
     } else if (state === "free" && snapshot.nextChange) {
       text = `Free until ${format.format(snapshot.nextChange)}. ${note}`;
     } else if (state === "unknown") {
-      text = `Live availability ${outdated ? "may be outdated" : "is unavailable"}. Email me to arrange a time.`;
+      text = `Live availability ${outdated ? "may be outdated" : "is unavailable"}. Email Colin to arrange a time.`;
     }
     setText(detail, text);
     setText(
@@ -533,8 +533,6 @@
       updateActivity();
     });
     observer.observe(link);
-    const agenda = document.querySelector("#demo-calendar");
-    if (agenda) observer.observe(agenda);
     observer.observe(panel);
   } else {
     visible.add(panel);

@@ -69,18 +69,10 @@ body.portfolio-theme .site-header .wordmark {
   align-items: center;
   flex-shrink: 0;
   margin-inline-end: auto;
-  letter-spacing: -0.053em;
+  letter-spacing: -0.045em;
   font-size: 1.46rem;
   font-weight: 700;
   color: var(--ink);
-}
-.site-header .wordmark::before {
-  content: '';
-  width: 31px;
-  height: 31px;
-  display: block;
-  margin-right: 8px;
-  background: url(/static/desk/mark.svg) center/contain no-repeat;
 }
 .site-header .wordmark span {
   color: var(--accent);
@@ -99,6 +91,11 @@ body.portfolio-theme .site-header .wordmark {
 }
 .site-header[data-portfolio-masthead] > nav > a:hover {
   color: var(--accent);
+}
+body:is(.home, .study)
+  .site-header[data-portfolio-masthead]
+  .site-account:has(.account-tools[hidden]):has(.account-status:empty) {
+  display: none;
 }
 .site-header[data-portfolio-masthead] > nav > a:last-of-type > span {
   display: none;
@@ -165,12 +162,6 @@ body [data-portfolio-masthead] .account-tools :is(a, button) {
   padding: 8px 14px;
   border-radius: 10px;
   justify-content: start;
-}
-body [data-portfolio-masthead] .account-tools a img {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  margin-right: 10px;
 }
 body [data-portfolio-masthead] .account-tools > div button {
   border-top: 1px solid var(--line);
@@ -283,11 +274,6 @@ body.home .site-header:not([data-scrolled]) .wordmark {
   body.portfolio-theme .site-header .wordmark {
     font-size: 1.19rem;
   }
-  .site-header .wordmark::before {
-    width: 24px;
-    height: 24px;
-    margin-right: 5px;
-  }
   body [data-portfolio-masthead] > .ches-keys-trigger {
     padding: 6px;
     min-width: 40px;
@@ -298,11 +284,6 @@ body.home .site-header:not([data-scrolled]) .wordmark {
   body [data-portfolio-masthead] > .ches-direct-login {
     padding-inline: 9px;
     font-size: 0.81rem;
-  }
-}
-@media (max-width: 360px) {
-  .site-header:has(.ches-direct-login:not([hidden])) .wordmark::before {
-    display: none;
   }
 }
 @supports (corner-shape: superellipse(1.46)) {
@@ -355,4 +336,34 @@ body.home .site-header:not([data-scrolled]) .wordmark {
 /* Fragment navigation must settle before asynchronous feeds change page height. */
 :root:has(.portfolio-theme :target) {
   scroll-behavior: auto;
+}
+
+.symbol {
+  display: block;
+  flex: none;
+}
+:is(.home, .study) [data-symbol] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body:is(.home, .study) .site-footer {
+  max-width: calc(var(--portfolio-width) + 2 * var(--gutter));
+  align-items: center;
+  gap: 24px;
+  padding-block: 24px 40px;
+  font: 600 0.9rem/1.5 var(--sans);
+  letter-spacing: -0.015em;
+}
+.site-footer .footer-name {
+  margin-right: auto;
+}
+.site-footer a {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 44px;
+}
+.site-footer .symbol {
+  width: 16px;
 }

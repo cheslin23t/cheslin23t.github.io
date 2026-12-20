@@ -67,6 +67,9 @@ function updateClocks() {
     label.dateTime = now.toISOString();
     id(prefix + '-today').textContent = date(zone);
   }
+  const localTime = id('local-time');
+  localTime.textContent = id('ny-time').textContent;
+  localTime.dateTime = now.toISOString();
 }
 
 const panel = document.querySelector('.proposal');

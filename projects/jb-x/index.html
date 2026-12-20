@@ -8,29 +8,31 @@
     <meta name="theme-color" content="#090f18" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
-      content="A Python command line for repeated Jailbreak item lookups. One registry connects the command name, its aliases, and its help text." />
+      content="JB-X, a Python command line for looking up Jailbreak items. Explore the command registry and its aliases." />
     <title>JB-X — Colin Heslin</title>
     <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/static/assets/favicon.png?v=2" />
     <script src="/static/appearance.js"></script>
-    <link rel="stylesheet" href="/static/index.css?v=studio" />
-    <script src="/static/index.js?v=studio" defer></script>
+    <link rel="stylesheet" href="/static/index.css?v=folio1" />
     <link rel="stylesheet" href="/static/account.css?v=public-features" />
-    <script src="/static/account.js?v=studio" defer></script>
+    <script src="/static/account.js?v=folio1" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css?v=studio" />
-    <script src="/static/keyboard.js?v=studio-projects" defer></script>
-    <link rel="stylesheet" href="/static/portfolio.css?v=studio" />
-    <link rel="stylesheet" href="/static/project-demos.css?v=studio" />
-    <link rel="stylesheet" href="/static/desk/cases.css" />
-    <script type="module" src="/static/desk/cases.js"></script>
+    <script src="/static/keyboard.js?v=folio1" defer></script>
+    <link rel="stylesheet" href="/static/portfolio.css?v=folio1" />
+    <link rel="stylesheet" href="/static/project-demos.css?v=folio1" />
+    <link rel="stylesheet" href="/static/desk/cases.css?v=folio1" />
+    <script type="module" src="/static/desk/icons.js?v=folio1"></script>
+    <script type="module" src="/static/desk/commands.js?v=folio1"></script>
   </head>
   <body class="portfolio-theme study" data-ches-keyboard="notes">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header" data-account-enabled data-portfolio-masthead>
       <a class="wordmark" href="/" aria-label="ches.dev, home">ches<span>.dev</span></a>
       <nav aria-label="Main navigation">
-        <a href="/#work">Work</a><a href="/#other-projects">Archive</a><a href="/#about">About</a
-        ><a href="/#contact">Contact</a>
+        <a href="/#work">Work</a>
+        <a href="/#other-projects">Archive</a>
+        <a href="/#availability">Calendar</a>
+        <a href="/#contact">Contact</a>
         <div class="site-account" aria-label="Account">
           <a data-account-login href="https://api.ches.dev/site-auth/login">Sign in</a>
           <a data-account-dashboard href="https://api.ches.dev/auth/if/admin/" hidden>Dashboard</a>
@@ -46,136 +48,141 @@
           <div>
             <h1>JB-X</h1>
             <p class="case-deck">
-              A Python command line for repeated Jailbreak item lookups. One registry connects the command
-              name, its aliases, and its help text.
+              A Python command line for looking up Jailbreak items. Commands and their aliases share a single
+              entry in the registry.
             </p>
           </div>
-          <div class="showcase jbx-card study-shell">
-            <h2>Try the resolver</h2>
-            <p>
-              Use ↑ and ↓ for history. The demo prepares the item query locally and stops before the
-              third-party API.
-            </p>
+          <a class="repo" href="https://github.com/cheslin23t/JBCL-Commandline-CLI"
+            >GitHub <span data-symbol="upRight"></span
+          ></a>
+        </div>
+        <div class="registry">
+          <section class="showcase jbx-card study-shell" aria-label="Command help">
             <div class="terminal">
               <div class="terminal-bar">
-                <strong>JB-X</strong> <span>Command registry</span
+                <strong>JB-X</strong> <span>Command help</span
                 ><button type="button" id="clear-terminal" disabled>Clear</button>
               </div>
               <div class="terminal-log" tabindex="0" role="region" aria-label="Command output">
-                <div id="history"></div>
                 <div class="jbx-response" role="status">
-                  <p id="command-resolution">val → value</p>
+                  <p id="command-resolution">calc → trade</p>
                   <pre id="command-output">
-Help for command 'value':
-Description: Shows the value of item(s)
-Usage: value &lt;name...&gt;
-Aliases: v, val, item, it, itm</pre>
+Help for command 'trade':
+Description: Evaluates a trade between you and another user
+Usage: trade
+Aliases: tr, calculate, calc, c, t</pre>
                 </div>
               </div>
               <form id="command-form">
-                <label class="sr-only" for="command">Command</label>
+                <label class="sr-only" for="command">Command name or alias</label>
                 <span aria-hidden="true">$</span>
                 <input
                   id="command"
                   name="command"
-                  value="help val"
+                  value="help calc"
                   spellcheck="false"
                   autocomplete="off"
                   autocapitalize="off"
-                  maxlength="150" />
-                <button type="submit" disabled>Run</button>
+                  maxlength="80"
+                  disabled
+                  placeholder="Name or alias" />
+                <button type="submit" disabled>Look up</button>
               </form>
             </div>
-            <div class="command-presets" role="group" aria-label="Run a command">
+            <div class="command-presets" role="group" aria-label="Example command lookups">
               <button type="button" data-command="help" disabled>help</button>
               <button type="button" data-command="help value" disabled>help value</button>
               <button type="button" data-command="help val" disabled>help val</button>
-              <button type="button" data-command="value carbonara" disabled>value carbonara</button>
+              <button type="button" data-command="help calc" disabled>help calc</button>
             </div>
-          </div>
+            <p class="terminal-note">This lookup uses a local copy of the Python command definitions.</p>
+          </section>
+          <section class="trace-section">
+            <h2>One alias, two commands</h2>
+            <p>
+              <code>math</code> and <code>trade</code> both claim <code>calc</code>. Change the load order to
+              see which one wins.
+            </p>
+            <label class="module-choice"
+              >Load order
+              <select id="module-order" disabled>
+                <option value="default">sys.py then values.py</option>
+                <option value="reversed">values.py then sys.py</option>
+              </select></label
+            >
+            <dl class="trace" aria-live="polite">
+              <div>
+                <dt>Input</dt>
+                <dd><code id="trace-input">help calc</code></dd>
+              </div>
+              <div>
+                <dt>Lookup key</dt>
+                <dd><code id="trace-key">calc</code></dd>
+              </div>
+              <div>
+                <dt>Function</dt>
+                <dd><code id="trace-name">trade()</code></dd>
+              </div>
+            </dl>
+            <p id="trace-explain">The last assignment gives calc to trade().</p>
+            <a
+              class="source-link"
+              id="command-source"
+              href="https://github.com/cheslin23t/JBCL-Commandline-CLI/blob/e8ea1d90172bec3f6f390c92f8e32978f1a0d036/modules/values.py#L121"
+              >View <span id="command-file">modules/values.py#L121</span> <span data-symbol="upRight"></span
+            ></a>
+          </section>
         </div>
-        <section class="trace-section">
-          <h2>Follow the lookup</h2>
-          <div class="trace" aria-live="polite">
-            <div><span>Input</span><code id="trace-input">help val</code></div>
-            <span aria-hidden="true" data-symbol="arrow"></span>
-            <div><span>Lookup key</span><code id="trace-key">val</code></div>
-            <span aria-hidden="true" data-symbol="arrow"></span>
-            <div><span>Metadata</span><code id="trace-name">value</code></div>
-          </div>
-          <p id="trace-explain">The help command reads the same metadata for val and value.</p>
-          <a
-            class="text-link"
-            href="https://github.com/cheslin23t/JBCL-Commandline-CLI/blob/main/util/registry.py"
-            >Read the Python registry <span data-symbol="upRight"></span
-          ></a>
-        </section>
         <section class="explain">
-          <h2>One command, many names</h2>
+          <h2>Inside the registry</h2>
           <div>
-            <h3>Register on import</h3>
             <p>
-              At startup, JB-X loads command modules. A decorator wraps the function and builds a metadata
-              dictionary with the callable, canonical name, aliases, usage, and description.
+              When Python imports a command module, the <code>@command</code> decorator builds a dictionary
+              containing the function, its name, aliases, usage and help text. These three lines register the
+              same dictionary under every spelling.
             </p>
-            <h3>Point to the same object</h3>
+            <pre class="python"><code>COMMANDS[name] = metadata
+<span>for</span> alias <span>in</span> aliases:
+    COMMANDS[alias] = metadata</code></pre>
             <p>
-              The registry stores that dictionary under the name and again under each alias.
-              <code>COMMANDS["val"]</code> and <code>COMMANDS["value"]</code> refer to the same object. The
-              help command can read its usage string without calling the item API.
+              For <code>help val</code>, the help command reads the same dictionary as
+              <code>help value</code>. It needs the description and usage, so it never calls the item API.
             </p>
-            <h3>Watch for collisions</h3>
             <p>
-              The registry assigns directly into a dictionary. If a later command registers an existing alias,
-              the last assignment wins. Checking every key for an existing owner before the first assignment
-              would make conflicting definitions fail at startup.
+              The assignment inside the loop overwrites an existing alias without warning. Checking all the
+              keys before registering a command would catch that conflict at startup.
             </p>
+            <a
+              class="source-link"
+              href="https://github.com/cheslin23t/JBCL-Commandline-CLI/blob/e8ea1d90172bec3f6f390c92f8e32978f1a0d036/util/registry.py#L31-L33"
+              >Read the Python registry <span data-symbol="upRight"></span
+            ></a>
           </div>
         </section>
         <section class="explain">
-          <h2>Where live data enters</h2>
+          <h2>Item lookups</h2>
           <div>
-            <h3>From a name to an item</h3>
             <p>
-              The Python CLI queries the third-party Jailbreak Changelogs APIs. When a search matches several
-              items, it asks the user to choose. The command can be valid even if the request fails or the
-              item does not exist.
+              The Python CLI sends each item name to Jailbreak Changelogs. If the search returns more than one
+              item, the CLI lists the matches and asks for a number. The interactive example above uses only
+              local command metadata.
             </p>
-            <h3>Source and attribution</h3>
             <p>
-              The <a href="https://github.com/cheslin23t/JBCL-Commandline-CLI">JB-X repository</a> includes
-              the full CLI and setup instructions. JB-X is independent of Roblox and Jailbreak Changelogs.
+              <a href="https://github.com/cheslin23t/JBCL-Commandline-CLI">JB-X on GitHub</a> includes the CLI
+              and installation instructions. JB-X is independent of Roblox and Jailbreak Changelogs.
             </p>
           </div>
         </section>
       </article>
       <nav aria-label="More projects" class="next-project">
-        <a href="/#work">All work</a><a href="/cpu/">CPU simulator <span data-symbol="arrow"></span></a>
+        <a href="/#work">All work</a
+        ><a href="/projects/printed/">Printed <span data-symbol="arrow"></span></a>
       </nav>
     </main>
     <footer class="site-footer">
-      <span>Colin Heslin · New York</span
-      ><a href="https://github.com/cheslin23t"
-        >GitHub
-        <svg
-          class="icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true">
-          <path d="M5 19 19 5M5 5h14v14" /></svg></a
-      ><a href="#main"
-        >Back to top
-        <svg
-          class="icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true">
-          <path d="M12 20V4M5 11l7-7 7 7" /></svg
-      ></a>
+      <span class="footer-name">Colin Heslin</span>
+      <a href="https://github.com/cheslin23t">GitHub <span data-symbol="upRight"></span></a>
+      <a href="#main">Back to top <span data-symbol="up"></span></a>
     </footer>
   </body>
 </html>

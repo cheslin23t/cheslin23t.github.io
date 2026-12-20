@@ -74,23 +74,22 @@
   const actionSets = {
     notes: [
       ['Explore the dataset split', '#data-lab', null, 'focus', 'Projects'],
-      ['Inspect layers', '#layer-view', null, 'run-and-focus', 'Projects'],
-      ['Build a sample order', '#request', null, 'focus', 'Projects'],
+      ['Open Printed storefront', '#launch-store', null, null, 'Projects'],
+      ['View the order form', '[aria-controls="order-screen"]', null, 'run-and-focus', 'Projects'],
+      ['View the print dashboard', '[aria-controls="dashboard-screen"]', null, 'run-and-focus', 'Projects'],
+      ['View BadAvo screenshots', '.badavo-gallery', null, 'focus', 'Projects'],
       ['Try a command', '#command', null, 'focus', 'Projects'],
       ['Follow the lookup', '#trace-input', null, 'focus', 'Projects'],
     ],
     portfolio: [
       ['View live services', '#services', 'L', 'focus', 'Public resources'],
       ['Check calendar availability', '#availability', null, 'focus', 'Public resources'],
-      ['Try Drop wallpapers', '.dock [aria-controls="demo-drop"]', null, 'run-and-focus','App demos'],
-      ['Convert an image', '.dock [aria-controls="demo-convert"]', null, 'run-and-focus','App demos'],
-      ['Suggest a meeting', '.dock [aria-controls="demo-calendar"]', null, 'run-and-focus','App demos'],
-      ['Make a QR code', '.dock [aria-controls="demo-links"]', null, 'run-and-focus','App demos'],
+      ['Suggest a meeting', '#proposal-day', null, 'focus', 'Public resources'],
       ['Filter projects', '#archive-filter', null, 'focus', 'Portfolio pages'],
       ['Compare time zones', '#city-zone', null, 'focus', 'Public resources'],
       ['Selected work', '#work', null, 'focus', 'Portfolio pages'],
       ['Project archive', '#other-projects', null, 'focus', 'Portfolio pages'],
-      ['About Colin', '#about', null, 'focus', 'Portfolio pages'],
+      ['Contact Colin', '#contact', null, 'focus', 'Portfolio pages'],
       ['BadAvo', '#project-badavo', null, 'focus', 'Projects'],
       ['Printed', '#project-printed', null, 'focus', 'Projects'],
       ['JB-X', '#project-jbx', null, 'focus', 'Projects'],
@@ -154,12 +153,11 @@
   const actionKeywords = {
     '#other-projects': 'other projects earlier work', '#work': 'featured projects portfolio', '#services': 'status uptime health',
     '#availability': 'schedule free busy',
-    '.dock [aria-controls="demo-drop"]':'images wallpapers photos viewer',
-    '.dock [aria-controls="demo-convert"]':'ches convert jpeg png webp resize',
-    '.dock [aria-controls="demo-calendar"]':'meeting calendar schedule',
-    '.dock [aria-controls="demo-links"]':'ches links url share project',
-    '#project-badavo': 'project app', '#project-printed': 'project printing',
-    '#project-jbx': 'project terminal', '#project-cpu': 'project processor',
+    '#proposal-day': 'request time calendar email', '#contact': 'about email colin@ches.dev github',
+    '#project-badavo': 'project app iOS swift avocado core ml vision ripeness',
+    '#project-printed': 'project printing 3D storefront dashboard flask mysql orders',
+    '#project-jbx': 'project terminal python cli jailbreak',
+    '#project-cpu': 'project processor redstone minecraft simulator 8-bit',
     '#choose-files': 'add file', '#file': 'upload', '#batch-target': 'conversion type',
     '#new-event': 'add new appointment', '#destination': 'new create shorten url',
     '#booking-label': 'new create booking', '#open-week-picker': 'schedule week time slot',
@@ -167,7 +165,7 @@
   };
   const sectionOrder = [
     'Your tools', 'Scheduling', 'Calendar navigation', 'File actions', 'File conversion',
-    'Short links', 'Booking links', 'Reservations', 'Projects', 'App demos', 'Project archive', 'Portfolio pages', 'Public resources', 'Ches sites',
+    'Short links', 'Booking links', 'Reservations', 'Projects', 'Project archive', 'Portfolio pages', 'Public resources', 'Ches sites',
     'Operations', 'Invitations', 'People and permissions', 'Navigation',
   ];
   const sectionRanks = new Map(sectionOrder.map((group, index) => [group, index]));
@@ -180,46 +178,48 @@
     return node;
   }
 
-  const iconPaths = {
-    cpu: 'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
-    shell: 'm5 6 6 6-6 6m8 0h6',
-    layers: 'm12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5m-20 4 10 5 10-5',
-    phone: 'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2Zm4 16h2',
-    pulse: 'M2 12h5l3-9 4 18 3-11 2 2h3',
-    file: 'M5 2h9l5 5v15H5ZM13 2v6h6M9 12h6m-6 4h5',
-    calendar: 'M4 5h16v15H4ZM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
-    photo:'M4 4h16v16H4ZM5 17l5-5 4 4 3-3 3 3M14 8h.5',
-    url: 'M10 14l4-4m-6 0-3 3a4 4 0 0 0 6 6l3-3m2-2 3-3a4 4 0 0 0-6-6l-3 3',
-    refresh: 'M3 5v6h6M3 11a9 9 0 1 1 3 8',
-    archive:'M3 4h18v4H3ZM5 8v12h14V8m-9 4h4',
-    mail:'M3 5h18v14H3Zm1 1 8 7 8-7',
-    convert:'M3 9h17l-5-5M21 15H4l5 5',
-    book:'M3 6h18v15H3ZM8 3v5m8-5v5M8 14l3 3 5-6',
-    qr:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3Zm12 0h1v3h5m-6 4h6',
-
-    search: 'M16.8 10.5a6.3 6.3 0 1 1-12.6 0 6.3 6.3 0 0 1 12.6 0ZM15 15l5 5',
-    close: 'm6 6 12 12M18 6 6 18',
-    lock: 'M8 10V7a4 4 0 0 1 8 0v3m-4 4v2M8 10h8a2.5 2.5 0 0 1 2.5 2.5v5A2.5 2.5 0 0 1 16 20H8a2.5 2.5 0 0 1-2.5-2.5v-5A2.5 2.5 0 0 1 8 10Z',
-    arrow: 'M6 18 18 6M8 6h10v10',
-    jump: 'M5 12h14m-6-6 6 6-6 6',
-    action: 'm8.5 6 9 6-9 6z',
-    star: 'm12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4L2.8 9.7l6.4-.9Z',
-    menu: 'M4 8h16M4 16h16',
-    back: 'M13 6 7 12l6 6M7 12h12',
-    settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM10 3h4l.5 2.4 1.7 1 2.4-.8 2 3.5-1.8 1.7v2.4l1.8 1.7-2 3.5-2.4-.8-1.7 1L14 21h-4l-.5-2.4-1.7-1-2.4.8-2-3.5 1.8-1.7v-2.4L3.4 9.1l2-3.5 2.4.8 1.7-1L10 3Z',
+  // Lucide v0.468.0, ISC. See static/assets/Lucide-LICENSE.txt.
+  // Quick Search can run on pages that don't load the portfolio modules.
+  const iconNodes = {
+    cpu: [['rect', {'width': '16', 'height': '16', 'x': '4', 'y': '4', 'rx': '2'}], ['rect', {'width': '6', 'height': '6', 'x': '9', 'y': '9', 'rx': '1'}], ['path', {'d': 'M15 2v2'}], ['path', {'d': 'M15 20v2'}], ['path', {'d': 'M2 15h2'}], ['path', {'d': 'M2 9h2'}], ['path', {'d': 'M20 15h2'}], ['path', {'d': 'M20 9h2'}], ['path', {'d': 'M9 2v2'}], ['path', {'d': 'M9 20v2'}]],
+    shell: [['path', {'d': 'm7 11 2-2-2-2'}], ['path', {'d': 'M11 13h4'}], ['rect', {'width': '18', 'height': '18', 'x': '3', 'y': '3', 'rx': '2', 'ry': '2'}]],
+    layers: [['path', {'d': 'M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z'}], ['path', {'d': 'M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12'}], ['path', {'d': 'M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17'}]],
+    phone: [['rect', {'width': '14', 'height': '20', 'x': '5', 'y': '2', 'rx': '2', 'ry': '2'}], ['path', {'d': 'M12 18h.01'}]],
+    pulse: [['path', {'d': 'M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2'}]],
+    file: [['path', {'d': 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'}], ['path', {'d': 'M14 2v4a2 2 0 0 0 2 2h4'}], ['path', {'d': 'M10 9H8'}], ['path', {'d': 'M16 13H8'}], ['path', {'d': 'M16 17H8'}]],
+    calendar: [['path', {'d': 'M8 2v4'}], ['path', {'d': 'M16 2v4'}], ['rect', {'width': '18', 'height': '18', 'x': '3', 'y': '4', 'rx': '2'}], ['path', {'d': 'M3 10h18'}], ['path', {'d': 'M8 14h.01'}], ['path', {'d': 'M12 14h.01'}], ['path', {'d': 'M16 14h.01'}], ['path', {'d': 'M8 18h.01'}], ['path', {'d': 'M12 18h.01'}], ['path', {'d': 'M16 18h.01'}]],
+    photo: [['rect', {'width': '18', 'height': '18', 'x': '3', 'y': '3', 'rx': '2', 'ry': '2'}], ['circle', {'cx': '9', 'cy': '9', 'r': '2'}], ['path', {'d': 'm21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'}]],
+    url: [['path', {'d': 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'}], ['path', {'d': 'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'}]],
+    refresh: [['path', {'d': 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'}], ['path', {'d': 'M3 3v5h5'}]],
+    archive: [['rect', {'width': '20', 'height': '5', 'x': '2', 'y': '3', 'rx': '1'}], ['path', {'d': 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8'}], ['path', {'d': 'M10 12h4'}]],
+    mail: [['rect', {'width': '20', 'height': '16', 'x': '2', 'y': '4', 'rx': '2'}], ['path', {'d': 'm22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'}]],
+    convert: [['path', {'d': 'm16 3 4 4-4 4'}], ['path', {'d': 'M20 7H4'}], ['path', {'d': 'm8 21-4-4 4-4'}], ['path', {'d': 'M4 17h16'}]],
+    book: [['path', {'d': 'M8 2v4'}], ['path', {'d': 'M16 2v4'}], ['rect', {'width': '18', 'height': '18', 'x': '3', 'y': '4', 'rx': '2'}], ['path', {'d': 'M3 10h18'}], ['path', {'d': 'm9 16 2 2 4-4'}]],
+    search: [['circle', {'cx': '11', 'cy': '11', 'r': '8'}], ['path', {'d': 'm21 21-4.3-4.3'}]],
+    close: [['path', {'d': 'M18 6 6 18'}], ['path', {'d': 'm6 6 12 12'}]],
+    lock: [['circle', {'cx': '12', 'cy': '16', 'r': '1'}], ['rect', {'x': '3', 'y': '10', 'width': '18', 'height': '12', 'rx': '2'}], ['path', {'d': 'M7 10V7a5 5 0 0 1 10 0v3'}]],
+    arrow: [['path', {'d': 'M7 7h10v10'}], ['path', {'d': 'M7 17 17 7'}]],
+    jump: [['path', {'d': 'M5 12h14'}], ['path', {'d': 'm12 5 7 7-7 7'}]],
+    action: [['polygon', {'points': '6 3 20 12 6 21 6 3'}]],
+    star: [['path', {'d': 'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'}]],
+    menu: [['line', {'x1': '4', 'x2': '20', 'y1': '12', 'y2': '12'}], ['line', {'x1': '4', 'x2': '20', 'y1': '6', 'y2': '6'}], ['line', {'x1': '4', 'x2': '20', 'y1': '18', 'y2': '18'}]],
+    back: [['path', {'d': 'm12 19-7-7 7-7'}], ['path', {'d': 'M19 12H5'}]],
+    settings: [['path', {'d': 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z'}], ['circle', {'cx': '12', 'cy': '12', 'r': '3'}]],
   };
 
   function icon(name) {
     const namespace = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(namespace, 'svg');
-    const path = document.createElementNS(namespace, 'path');
     for (const [key, value] of Object.entries({
       class: 'ches-icon-vector', viewBox: '0 0 24 24', width: '16', height: '16',
       'aria-hidden': 'true', focusable: 'false', fill: 'none', stroke: 'currentColor',
       'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
     })) svg.setAttribute(key, value);
-    path.setAttribute('d', iconPaths[name]);
-    svg.append(path);
+    for (const [type, attributes] of iconNodes[name]) {
+      const part = document.createElementNS(namespace, type);
+      for (const [key, value] of Object.entries(attributes)) part.setAttribute(key, value);
+      svg.append(part);
+    }
     return svg;
   }
 
@@ -324,11 +324,11 @@
     if(entry.operation==='archive')return 'archive';
     const label=entry.label.toLowerCase();
     const shapes=[
-      [/badavo/,'phone'],[/printed|layer/,'layers'],[/jb-x|command|lookup/,'shell'],[/cpu/,'cpu'],
+      [/badavo/,'phone'],[/print|storefront|order form/,'layers'],[/jb-x|command|lookup/,'shell'],[/cpu/,'cpu'],
       [/service|health/,'pulse'],[/refresh|reload/,'refresh'],[/find|search|filter/,'search'],
       [/invitation|book|reservation|guest/,'book'],[/calendar|event|meeting|date|view|week|time/,'calendar'],
-      [/convert|conversion/,'convert'],[/image|drop|wallpaper/,'photo'],[/archive/,'archive'],
-      [/qr/,'qr'],[/link|url/,'url'],[/file|download|upload/,'file'],[/contact|email/,'mail'],
+      [/convert|conversion/,'convert'],[/image|drop/,'photo'],[/archive/,'archive'],
+      [/link|url/,'url'],[/file|download|upload/,'file'],[/contact|email/,'mail'],
     ];
     return shapes.find(([pattern])=>pattern.test(label))?.[1]??fallback;
   }
@@ -427,7 +427,7 @@
     toolbar.classList.add('ches-command-bar');
     trigger.classList.remove('ches-keys-docked');
     if (!demo) toolbar.append(trigger);
-    if (page === 'portfolio') {
+    if (page === 'portfolio' || page === 'notes') {
       const signIn = toolbar.querySelector('[data-account-login]');
       if (signIn) {
         signIn.classList.add('ches-direct-login');

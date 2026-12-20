@@ -8,34 +8,36 @@
     <meta name="theme-color" content="#090f18" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
-      content="Colin Heslin — backend systems, developer tools, iOS apps, and computer architecture. Explore the projects and the engineering behind them." />
-    <title>Colin Heslin — Software & systems</title>
+      content="Projects by Colin Heslin, including Printed, BadAvo, an 8-bit redstone computer and the JB-X command line." />
+    <title>Colin Heslin — Software &amp; systems</title>
     <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/static/assets/favicon.png?v=2" />
     <script src="/static/appearance.js"></script>
-    <link rel="stylesheet" href="/static/index.css?v=studio" />
-    <script src="/static/index.js?v=studio" defer></script>
+    <link rel="stylesheet" href="/static/index.css?v=folio1" />
+    <script src="/static/index.js?v=folio1" defer></script>
     <script type="module" src="/static/services.js?v=studio"></script>
-    <script src="/static/availability.js?v=studio" defer></script>
+    <script src="/static/availability.js?v=folio1" defer></script>
     <link rel="stylesheet" href="/static/account.css?v=public-features" />
-    <script src="/static/account.js?v=studio" defer></script>
+    <script src="/static/account.js?v=folio1" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css?v=studio" />
-    <script src="/static/keyboard.js?v=studio-projects" defer></script>
-    <link rel="stylesheet" href="/static/portfolio.css?v=studio" />
-    <link rel="stylesheet" href="/static/project-demos.css?v=studio" />
-    <link rel="stylesheet" href="/static/desk/desk.css" />
-    <link rel="stylesheet" href="/static/desk/connect.css" />
-    <script type="module" src="/static/desk/model.js"></script>
-    <script type="module" src="/static/desk/clock.js"></script>
-    <script type="module" src="/static/desk/desk.js"></script>
+    <script src="/static/keyboard.js?v=folio1" defer></script>
+    <link rel="stylesheet" href="/static/portfolio.css?v=folio1" />
+    <link rel="stylesheet" href="/static/project-demos.css?v=folio1" />
+    <link rel="stylesheet" href="/static/desk/desk.css?v=folio1" />
+    <link rel="stylesheet" href="/static/desk/connect.css?v=folio1" />
+    <script type="module" src="/static/desk/clock.js?v=folio1"></script>
+    <script type="module" src="/static/desk/icons.js?v=folio1"></script>
+    <script type="module" src="/static/desk/commands.js?v=folio1"></script>
   </head>
   <body class="portfolio-theme home" data-ches-keyboard="portfolio">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header" data-account-enabled data-portfolio-masthead>
       <a class="wordmark" href="/" aria-label="ches.dev, home">ches<span>.dev</span></a>
       <nav aria-label="Main navigation">
-        <a href="/#work">Work</a><a href="/#other-projects">Archive</a><a href="/#about">About</a
-        ><a href="/#contact">Contact</a>
+        <a href="/#work">Work</a>
+        <a href="/#other-projects">Archive</a>
+        <a href="/#availability">Calendar</a>
+        <a href="/#contact">Contact</a>
         <div class="site-account" aria-label="Account">
           <a data-account-login href="https://api.ches.dev/site-auth/login">Sign in</a>
           <a data-account-dashboard href="https://api.ches.dev/auth/if/admin/" hidden>Dashboard</a>
@@ -51,550 +53,229 @@
             <source srcset="/static/desk/art/dusk.webp" media="(prefers-color-scheme: dark)" />
             <img src="/static/desk/art/dawn.webp" alt="" width="1983" height="793" fetchpriority="high" />
           </picture>
-          <img class="wallpaper-choice" hidden alt="" />
         </div>
         <div class="scene">
           <div class="identity">
             <div class="city">
-              <span data-symbol="pin"></span>New York<span class="city-rule"></span
-              ><time id="local-time">Eastern time</time>
+              New York<span class="city-rule"></span><time id="local-time">Eastern time</time>
             </div>
             <h1 id="portfolio-name">Colin Heslin</h1>
-            <p>I build backend systems, developer tools, and iOS apps.</p>
+            <p>Backend systems, developer tools, and iOS apps.</p>
             <div class="intro-actions">
-              <a href="#work" class="hero-action">Explore my work <span data-symbol="down"></span></a>
+              <a href="#work" class="hero-action">View work <span data-symbol="down"></span></a>
               <a href="https://github.com/cheslin23t" class="profile-link"
-                ><span data-symbol="github"></span>GitHub</a
-              >
+                >GitHub <span data-symbol="upRight"></span
+              ></a>
             </div>
             <a class="availability-link" href="#availability">
               <span class="availability-dot" aria-hidden="true"></span
               ><span data-availability-label>Calendar availability</span><span data-symbol="right"></span>
             </a>
           </div>
-          <div id="playground" class="playground" aria-label="Try my apps" role="region">
-            <div id="desk-window" class="desk-window">
-              <section class="applet" id="demo-drop" aria-labelledby="drop-name">
-                <div class="window-bar">
-                  <h2 id="drop-name">
-                    <img src="/static/desk/icons/drop.svg" width="26" height="26" alt="" />Ches Drop
-                  </h2>
-                  <div class="window-actions" hidden>
-                    <div class="view-choice" role="group" aria-label="Gallery layout">
-                      <button
-                        data-layout="grid"
-                        aria-pressed="true"
-                        title="Grid view"
-                        aria-label="Grid view"
-                        data-symbol="grid"></button>
-                      <button
-                        data-layout="list"
-                        aria-pressed="false"
-                        title="List view"
-                        aria-label="List view"
-                        data-symbol="list"></button>
-                    </div>
-                    <button
-                      id="show-file"
-                      aria-label="Open full preview"
-                      title="Open full preview"
-                      data-symbol="maximize"></button>
-                  </div>
-                </div>
-                <div class="art-header">
-                  <h3>Wallpapers</h3>
-                  <span>6 images</span>
-                  <button id="reset-scene" hidden><span data-symbol="restore"></span>Reset background</button>
-                </div>
-                <div class="art-library" aria-label="Wallpaper collection" data-layout="grid">
-                  <a
-                    href="/static/desk/art/tide.webp"
-                    data-art="tide"
-                    data-description="Turquoise surf rolling onto black sand"
-                    aria-label="Preview Tide">
-                    <img
-                      src="/static/desk/art/tide-small.webp"
-                      alt="Turquoise surf rolling onto black sand"
-                      width="1586"
-                      height="992" />
-                    <span>Tide<small>.webp</small></span
-                    ><small>556 KB</small>
-                  </a>
-                  <a
-                    href="/static/desk/art/ember.webp"
-                    data-art="ember"
-                    data-description="A red sand dune in the last rays of sun"
-                    aria-label="Preview Ember">
-                    <img
-                      src="/static/desk/art/ember-small.webp"
-                      alt="A red sand dune in the last rays of sun"
-                      width="1586"
-                      height="992" />
-                    <span>Ember<small>.webp</small></span
-                    ><small>188 KB</small>
-                  </a>
-                  <a
-                    href="/static/desk/art/summit.webp"
-                    data-art="summit"
-                    data-description="A snowcapped peak in black and white"
-                    aria-label="Preview Summit">
-                    <img
-                      src="/static/desk/art/summit-small.webp"
-                      alt="A snowcapped peak in black and white"
-                      width="1586"
-                      height="992" />
-                    <span>Summit<small>.webp</small></span
-                    ><small>233 KB</small>
-                  </a>
-                  <a
-                    href="/static/desk/art/riviera.webp"
-                    data-art="riviera"
-                    data-description="A sailboat below a coastal village"
-                    aria-label="Preview Riviera">
-                    <img
-                      src="/static/desk/art/riviera-small.webp"
-                      alt="A sailboat below a coastal village"
-                      width="1586"
-                      height="992" />
-                    <span>Riviera<small>.webp</small></span
-                    ><small>336 KB</small>
-                  </a>
-                  <a
-                    href="/static/desk/art/dusk.webp"
-                    data-art="dusk"
-                    data-description="A crescent moon over the lake at dusk"
-                    aria-label="Preview Dusk">
-                    <img
-                      src="/static/desk/art/dusk-small.webp"
-                      alt="A crescent moon over the lake at dusk"
-                      width="1983"
-                      height="793" />
-                    <span>Dusk<small>.webp</small></span
-                    ><small>67 KB</small>
-                  </a>
-                  <a
-                    href="/static/desk/art/dawn.webp"
-                    data-art="dawn"
-                    data-description="Morning sun on the hills above the lake"
-                    aria-label="Preview Dawn">
-                    <img
-                      src="/static/desk/art/dawn-small.webp"
-                      alt="Morning sun on the hills above the lake"
-                      width="1983"
-                      height="793" />
-                    <span>Dawn<small>.webp</small></span
-                    ><small>187 KB</small>
-                  </a>
-                </div>
-                <footer class="desk-footer">
-                  <span data-symbol="hand"></span
-                  ><span id="image-hint" role="status">Open a wallpaper to preview or convert it.</span>
-                </footer>
-              </section>
-              <section class="applet" id="demo-convert" hidden aria-labelledby="convert-name">
-                <div class="window-bar">
-                  <h2 id="convert-name">
-                    <img src="/static/desk/icons/convert.svg" width="26" height="26" alt="" />Ches Convert
-                  </h2>
-                  <span class="privacy-note"><span data-symbol="shield"></span>On this device</span>
-                </div>
-                <div class="instant-file">
-                  <img id="source-photo" src="/static/desk/art/tide-small.webp" alt="" />
-                  <div><strong id="source-title">Tide.webp</strong><span id="source-size"></span></div>
-                  <label class="window-button picker"
-                    >Choose image<input
-                      type="file"
-                      id="source-input"
-                      accept="image/jpeg,image/png,image/webp"
-                  /></label>
-                </div>
-                <form id="instant-convert">
-                  <label
-                    >Format
-                    <select id="convert-format">
-                      <option value="jpeg">JPEG</option>
-                      <option value="webp">WebP</option>
-                      <option value="png">PNG</option>
-                    </select>
-                  </label>
-                  <label
-                    >Width
-                    <select id="convert-width">
-                      <option value="0">Original</option>
-                      <option value="1280">Up to 1280 px</option>
-                      <option value="800">Up to 800 px</option>
-                      <option value="400">Up to 400 px</option>
-                    </select>
-                  </label>
-                  <label id="quality-setting"
-                    >Quality <output for="convert-quality">85%</output
-                    ><input type="range" id="convert-quality" min="10" max="100" value="85"
-                  /></label>
-                  <button class="window-button accent" type="submit">
-                    <span data-symbol="convert"></span>Convert image
-                  </button>
-                  <a class="window-button accent" id="get-image" hidden download
-                    ><span data-symbol="download"></span>Download</a
-                  >
-                </form>
-                <footer class="desk-footer" role="status" id="convert-note">
-                  Choose a wallpaper or try your own image.
-                </footer>
-              </section>
-              <section class="applet" id="demo-calendar" hidden aria-labelledby="calendar-name">
-                <div class="window-bar">
-                  <h2 id="calendar-name">
-                    <img src="/static/assets/calendar.svg" width="26" height="26" alt="" />Calendar
-                  </h2>
-                  <a href="#availability" class="window-button">Full week<span data-symbol="down"></span></a>
-                </div>
-                <div id="agenda"><p role="status">Checking the public schedule…</p></div>
-                <footer class="desk-footer">
-                  <span data-symbol="clock"></span>Times in New York · Contact by email to confirm
-                </footer>
-              </section>
-              <section class="applet" id="demo-links" hidden aria-labelledby="links-name">
-                <div class="window-bar">
-                  <h2 id="links-name">
-                    <img src="/static/desk/icons/links.svg" width="26" height="26" alt="" />Ches Links
-                  </h2>
-                  <span class="privacy-note"><span data-symbol="shield"></span>On this device</span>
-                </div>
-                <div id="desk-share">
-                  <div class="qr-paper">
-                    <canvas id="code-view" aria-label="QR code for the selected address"></canvas>
-                  </div>
-                  <div>
-                    <h3>Share a project</h3>
-                    <label
-                      >Destination<select id="qr-page">
-                        <option value="https://ches.dev/cpu/">CPU simulator</option>
-                        <option value="https://ches.dev/">Portfolio</option>
-                        <option value="https://ches.dev/projects/badavo/">BadAvo</option>
-                        <option value="https://ches.dev/projects/printed/">Printed</option>
-                        <option value="https://ches.dev/projects/jb-x/">JB-X</option>
-                        <option value="">Custom URL</option>
-                      </select></label
-                    >
-                    <input
-                      type="url"
-                      id="qr-input"
-                      aria-label="Link to encode"
-                      spellcheck="false"
-                      autocomplete="off"
-                      maxlength="1500"
-                      placeholder="https://example.com"
-                      value="https://ches.dev/cpu/"
-                      readonly />
-                    <a id="get-qr" class="window-button accent" download="ches-qr.png"
-                      ><span data-symbol="download"></span>Save QR code</a
-                    >
-                  </div>
-                </div>
-                <footer class="desk-footer" role="status" id="qr-note">
-                  Scan to open the project on your phone.
-                </footer>
-              </section>
-            </div>
-            <div class="dock" role="group" aria-label="Switch app" hidden>
-              <button aria-controls="demo-drop" aria-pressed="true">
-                <img src="/static/desk/icons/drop.svg" alt="" />Drop
-              </button>
-              <button aria-controls="demo-convert" aria-pressed="false">
-                <img src="/static/desk/icons/convert.svg" alt="" />Convert
-              </button>
-              <button aria-controls="demo-calendar" aria-pressed="false">
-                <img src="/static/assets/calendar.svg" alt="" />Calendar
-              </button>
-              <button aria-controls="demo-links" aria-pressed="false">
-                <img src="/static/desk/icons/links.svg" alt="" />Links
-              </button>
-            </div>
-          </div>
         </div>
       </section>
-      <dialog id="quick-look" aria-labelledby="image-name">
-        <header class="window-bar">
-          <h2 id="image-name"></h2>
-          <span id="image-position"></span>
-          <button
-            type="button"
-            data-symbol="close"
-            id="close-image"
-            aria-label="Close preview"
-            autofocus></button>
-        </header>
-        <div class="photo-wrap">
-          <button id="previous-image" data-symbol="left" aria-label="Previous wallpaper"></button>
-          <img id="full-art" alt="" />
-          <button id="next-image" data-symbol="right" aria-label="Next wallpaper"></button>
-        </div>
-        <footer>
-          <button class="window-button" id="paint" type="button">
-            <span data-symbol="image"></span>Set background
-          </button>
-          <button class="window-button" id="send-photo" type="button">
-            <span data-symbol="convert"></span>Convert
-          </button>
-          <a class="window-button accent" id="save-photo" download
-            ><span data-symbol="download"></span>Save</a
-          >
-        </footer>
-      </dialog>
-
       <section id="work" class="portfolio-work" aria-labelledby="work-title">
         <div class="work-heading">
           <h2 id="work-title">Selected work</h2>
           <a href="#other-projects">Archive <span data-symbol="down"></span></a>
         </div>
         <div class="gallery">
-          <article id="project-cpu" class="showcase cpu-card" aria-labelledby="cpu-title">
-            <div class="cover-text">
-              <span class="work-type">Computer architecture</span>
-              <h3 id="cpu-title">CPU V2</h3>
-              <p>An 8-bit redstone computer. Follow an addition from ROM to the registers.</p>
-              <a class="read-work" href="/cpu/">Open 3D simulator <span data-symbol="arrow"></span></a>
-            </div>
-            <a class="circuit" href="/cpu/#run" aria-label="Watch the recorded execution">
+          <article id="project-printed" class="work-item" aria-labelledby="printed-title">
+            <a
+              class="project-image print-cover"
+              href="/projects/printed/"
+              aria-label="See the Printed storefront, order form and dashboard">
               <img
-                src="/cpu/data/build-overview.png"
-                width="558"
-                height="499"
-                alt="The redstone build, rendered from its schematic"
-                loading="lazy" />
+                width="919"
+                height="535"
+                src="/static/assets/printed-storefront.png"
+                alt="Printed storefront with its original copper lettering and mountains" />
             </a>
-            <div class="mini-cpu">
-              <div class="registers" aria-label="Registers">
-                <div>
-                  <span>R1</span><code id="bits1" aria-label="Unwritten">········</code
-                  ><strong id="r1">?</strong>
-                </div>
-                <div>
-                  <span>R2</span><code id="bits2" aria-label="Unwritten">········</code
-                  ><strong id="r2">?</strong>
-                </div>
-                <div>
-                  <span>R3</span><code id="bits3" aria-label="Unwritten">········</code
-                  ><strong id="r3">?</strong>
-                </div>
-              </div>
-              <table class="program">
-                <caption class="sr-only">
-                  Three-instruction addition program
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Addr</th>
-                    <th scope="col">Instruction</th>
-                    <th scope="col">Hex</th>
-                  </tr>
-                </thead>
-                <tbody id="cpu-program">
-                  <tr>
-                    <td>01</td>
-                    <td>LDI R1, 165</td>
-                    <td>A58B</td>
-                  </tr>
-                  <tr>
-                    <td>02</td>
-                    <td>LDI R2, 60</td>
-                    <td>3C4B</td>
-                  </tr>
-                  <tr>
-                    <td>03</td>
-                    <td>ADD R3, R2, R1</td>
-                    <td>48C1</td>
-                  </tr>
-                </tbody>
-              </table>
-              <p id="cpu-status" role="status" class="sr-only">Registers are unknown until written.</p>
-              <div class="cpu-buttons">
-                <span id="cpu-answer">165 + 60 = ?</span>
-                <button
-                  id="cpu-reset"
-                  type="button"
-                  data-symbol="restore"
-                  title="Reset"
-                  aria-label="Reset"
-                  disabled></button>
-                <button
-                  id="cpu-back"
-                  type="button"
-                  data-symbol="left"
-                  title="Step back"
-                  aria-label="Step back"
-                  disabled></button>
-                <button
-                  id="cpu-step"
-                  type="button"
-                  data-symbol="right"
-                  title="Step forward"
-                  aria-label="Step forward"
-                  disabled></button>
-                <button id="cpu-run" type="button" aria-pressed="false" disabled>Run program</button>
-              </div>
+            <div class="project-caption">
+              <h3 id="printed-title">
+                <a href="/projects/printed/">Printed <span data-symbol="arrow"></span></a>
+              </h3>
+              <span>Flask · MySQL</span>
+              <p>A storefront and order dashboard for a 3D printing business built with friends.</p>
             </div>
           </article>
-          <article id="project-badavo" class="showcase badavo-card" aria-labelledby="badavo-title">
-            <div class="cover-text">
-              <span class="work-type">iOS · Core ML</span>
-              <h3 id="badavo-title">BadAvo</h3>
-              <p>A ripeness estimate from one photo of an avocado, processed on your iPhone.</p>
-              <a class="read-work" href="/projects/badavo/">Inside the app <span data-symbol="arrow"></span></a>
-            </div>
-            <div class="badavo-device">
-              <img
-                id="app-screen"
-                src="/static/assets/badavo-home.png"
-                alt="BadAvo Home screen"
-                width="942"
-                height="2048"
-                loading="lazy" />
-            </div>
-            <div class="app-switches">
-              <div class="badavo-inspector">
-                <div class="badavo-controls" role="group" aria-label="BadAvo screenshots">
-                  <button
-                    type="button"
-                    data-screen="home"
-                    aria-pressed="true"
-                    aria-controls="app-screen screen-status"
-                    disabled>
-                    Home
-                  </button>
-                  <button
-                    type="button"
-                    data-screen="about"
-                    aria-pressed="false"
-                    aria-controls="app-screen screen-status"
-                    disabled>
-                    About
-                  </button>
-                  <button
-                    type="button"
-                    data-screen="settings"
-                    aria-pressed="false"
-                    aria-controls="app-screen screen-status"
-                    disabled>
-                    Settings
-                  </button>
-                </div>
-                <p id="screen-status" role="status">The camera guide helps frame a single avocado.</p>
-              </div>
-              <a class="badavo-store" href="https://apps.apple.com/us/app/badavo/id6746645776">
-                View on the App Store
-                <svg
-                  class="icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  aria-hidden="true">
-                  <path d="M5 19 19 5M5 5h14v14" />
-                </svg>
+          <article id="project-badavo" class="work-item" aria-labelledby="badavo-title">
+            <div class="project-image app-covers" role="group" aria-label="Open a BadAvo screen">
+              <a href="/projects/badavo/#about-screen" aria-label="See BadAvo’s About screen">
+                <img
+                  src="/static/assets/badavo-about-preview.webp"
+                  alt="About BadAvo"
+                  width="471"
+                  height="1024"
+                  loading="lazy" />
+              </a>
+              <a href="/projects/badavo/" aria-label="See BadAvo’s Home screen">
+                <img
+                  src="/static/assets/badavo-home-preview.webp"
+                  alt="BadAvo camera guide"
+                  width="471"
+                  height="1024"
+                  loading="lazy" />
+              </a>
+              <a href="/projects/badavo/#settings-screen" aria-label="See BadAvo’s Settings screen">
+                <img
+                  src="/static/assets/badavo-settings-preview.webp"
+                  alt="BadAvo settings"
+                  width="471"
+                  height="1024"
+                  loading="lazy" />
               </a>
             </div>
+            <div class="project-caption">
+              <h3 id="badavo-title">
+                <a href="/projects/badavo/">BadAvo <span data-symbol="arrow"></span></a>
+              </h3>
+              <span>Swift · Core ML</span>
+              <p>A custom vision model runs on the iPhone to estimate avocado ripeness from a photo.</p>
+            </div>
           </article>
-          <article id="project-printed" class="showcase printed-card" aria-labelledby="printed-title">
-            <div class="cover-text">
-              <span class="work-type">Flask · MySQL</span>
-              <h3 id="printed-title">Printed</h3>
+          <article id="project-cpu" class="work-item" aria-labelledby="cpu-title">
+            <div class="project-image showcase cpu-card">
+              <a class="circuit" href="/cpu/" aria-label="Open the CPU V2 simulator">
+                <img
+                  src="/cpu/data/build-overview.png"
+                  width="558"
+                  height="499"
+                  alt="CPU V2 rendered from the original redstone schematic"
+                  loading="lazy" />
+              </a>
+              <div class="mini-cpu">
+                <div class="registers" aria-label="Registers">
+                  <div>
+                    <span>R1</span><code id="bits1" aria-label="Unwritten">········</code
+                    ><strong id="r1">?</strong>
+                  </div>
+                  <div>
+                    <span>R2</span><code id="bits2" aria-label="Unwritten">········</code
+                    ><strong id="r2">?</strong>
+                  </div>
+                  <div>
+                    <span>R3</span><code id="bits3" aria-label="Unwritten">········</code
+                    ><strong id="r3">?</strong>
+                  </div>
+                </div>
+                <table class="program">
+                  <caption class="sr-only">
+                    Three-instruction addition program
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Addr</th>
+                      <th scope="col">Instruction</th>
+                      <th scope="col">Hex</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cpu-program">
+                    <tr>
+                      <td>01</td>
+                      <td>LDI R1, 165</td>
+                      <td>A58B</td>
+                    </tr>
+                    <tr>
+                      <td>02</td>
+                      <td>LDI R2, 60</td>
+                      <td>3C4B</td>
+                    </tr>
+                    <tr>
+                      <td>03</td>
+                      <td>ADD R3, R2, R1</td>
+                      <td>48C1</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p id="cpu-status" role="status" class="sr-only">Registers are unknown until written.</p>
+                <div class="cpu-buttons">
+                  <span id="cpu-answer">165 + 60 = ?</span>
+                  <button
+                    id="cpu-reset"
+                    type="button"
+                    data-symbol="restore"
+                    title="Reset"
+                    aria-label="Reset"
+                    disabled></button>
+                  <button
+                    id="cpu-back"
+                    type="button"
+                    data-symbol="left"
+                    title="Step back"
+                    aria-label="Step back"
+                    disabled></button>
+                  <button
+                    id="cpu-step"
+                    type="button"
+                    data-symbol="right"
+                    title="Step forward"
+                    aria-label="Step forward"
+                    disabled></button>
+                  <button id="cpu-run" type="button" aria-pressed="false" disabled>Run program</button>
+                </div>
+              </div>
+            </div>
+            <div class="project-caption">
+              <h3 id="cpu-title">
+                <a href="/cpu/">CPU V2 <span data-symbol="arrow"></span></a>
+              </h3>
+              <span>Minecraft · Redstone</span>
               <p>
-                A 3D printing storefront I built with friends. Shape a sample print, then try the order form.
+                Step through an addition on an 8-bit computer built in Minecraft. The simulator replays the
+                recorded signals.
               </p>
-              <a class="read-work" href="/projects/printed/">Order workflow <span data-symbol="arrow"></span></a>
-            </div>
-            <div class="model-visual">
-              <canvas
-                id="model"
-                role="img"
-                aria-label="An open, spiral-ribbed vase. Drag horizontally to rotate it."
-                width="440"
-                height="440"></canvas>
-              <button
-                id="turn"
-                type="button"
-                hidden
-                data-symbol="restore"
-                title="Rotate vase"
-                aria-label="Rotate vase">
-                <span>Rotate</span>
-              </button>
-            </div>
-            <div class="model-panel" hidden>
-              <div class="model-caption">
-                <strong>Twist vase</strong><output id="model-size" for="height">100 mm</output>
-              </div>
-              <label
-                >Height<input
-                  type="range"
-                  min="60"
-                  max="140"
-                  step="5"
-                  value="100"
-                  id="height"
-                  aria-label="Vase height in millimeters"
-              /></label>
-              <label
-                >Twist<input
-                  type="range"
-                  min="-120"
-                  max="120"
-                  step="5"
-                  value="55"
-                  id="twist"
-                  aria-label="Twist in degrees"
-              /></label>
-              <div class="model-tools">
-                <button data-symbol="download" id="stl" type="button">Save STL</button
-                ><a id="try-order" href="/projects/printed/#request"
-                  >Preview order<span data-symbol="arrow"></span
-                ></a>
-              </div>
             </div>
           </article>
-          <article id="project-jbx" class="showcase jbx-card" aria-labelledby="jbx-title">
-            <div class="cover-text">
-              <span class="work-type">Python · CLI</span>
-              <h3 id="jbx-title">JB-X</h3>
-              <p>A command line for Jailbreak item data. Try different names for the same command.</p>
-              <a class="read-work" href="/projects/jb-x/">Read the registry <span data-symbol="arrow"></span></a>
-            </div>
-            <div class="terminal">
-              <div class="terminal-bar">
-                <strong>JB-X</strong> <span>Command registry</span
-                ><button type="button" id="clear-terminal" disabled>Clear</button>
-              </div>
-              <div class="terminal-log" tabindex="0" role="region" aria-label="Command output">
-                <div id="history"></div>
-                <div class="jbx-response" role="status">
-                  <p id="command-resolution">val → value</p>
-                  <pre id="command-output">
+          <article id="project-jbx" class="work-item" aria-labelledby="jbx-title">
+            <div class="project-image showcase jbx-card">
+              <div class="terminal">
+                <div class="terminal-bar">
+                  <strong>JB-X</strong> <span>Command help</span
+                  ><button type="button" id="clear-terminal" disabled>Clear</button>
+                </div>
+                <div class="terminal-log" tabindex="0" role="region" aria-label="Command output">
+                  <div class="jbx-response" role="status">
+                    <p id="command-resolution">val → value</p>
+                    <pre id="command-output">
 Help for command 'value':
 Description: Shows the value of item(s)
 Usage: value &lt;name...&gt;
 Aliases: v, val, item, it, itm</pre>
+                  </div>
                 </div>
+                <form id="command-form">
+                  <label class="sr-only" for="command">Command name or alias</label>
+                  <span aria-hidden="true">$</span>
+                  <input
+                    id="command"
+                    name="command"
+                    value="help val"
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    maxlength="80"
+                    disabled
+                    placeholder="Name or alias" />
+                  <button type="submit" disabled>Look up</button>
+                </form>
               </div>
-              <form id="command-form">
-                <label class="sr-only" for="command">Command</label>
-                <span aria-hidden="true">$</span>
-                <input
-                  id="command"
-                  name="command"
-                  value="help val"
-                  spellcheck="false"
-                  autocomplete="off"
-                  autocapitalize="off"
-                  maxlength="150" />
-                <button type="submit" disabled>Run</button>
-              </form>
+              <div class="command-presets" role="group" aria-label="Example command lookups">
+                <button type="button" data-command="help" disabled>help</button>
+                <button type="button" data-command="help value" disabled>help value</button>
+                <button type="button" data-command="help val" disabled>help val</button>
+                <button type="button" data-command="help calc" disabled>help calc</button>
+              </div>
             </div>
-            <div class="command-presets" role="group" aria-label="Run a command">
-              <button type="button" data-command="help" disabled>help</button>
-              <button type="button" data-command="help value" disabled>help value</button>
-              <button type="button" data-command="help val" disabled>help val</button>
-              <button type="button" data-command="value carbonara" disabled>value carbonara</button>
+            <div class="project-caption">
+              <h3 id="jbx-title">
+                <a href="/projects/jb-x/">JB-X <span data-symbol="arrow"></span></a>
+              </h3>
+              <span>Python · CLI</span>
+              <p>
+                A Python command line for Jailbreak item lookups. Try <code>help val</code> to see how an
+                alias works.
+              </p>
             </div>
           </article>
         </div>
@@ -619,7 +300,6 @@ Aliases: v, val, item, it, itm</pre>
           <div id="archive-list" class="minor-list">
             <details id="archive-spade">
               <summary>
-                <span class="record-icon" data-symbol="spade" aria-hidden="true"></span>
                 <span class="record-title"
                   ><strong>Spade</strong
                   ><span class="minor-category">Music controls for Discord servers</span></span
@@ -629,8 +309,8 @@ Aliases: v, val, item, it, itm</pre>
               </summary>
               <div class="minor-detail">
                 <p>
-                  I used a separate file for each command and dispatched incoming events to the right handler.
-                  Each server could choose its own command prefix.
+                  Spade routes Discord events to individual command files. Each server can set its own command
+                  prefix.
                 </p>
                 <a href="https://github.com/cheslin23t/Spade"
                   >View on GitHub <span data-symbol="upRight"></span
@@ -639,7 +319,6 @@ Aliases: v, val, item, it, itm</pre>
             </details>
             <details id="archive-cyberblade">
               <summary>
-                <span class="record-icon" data-symbol="sword" aria-hidden="true"></span>
                 <span class="record-title"
                   ><strong>Cyberblade Bot</strong
                   ><span class="minor-category">Slash commands and polls for Discord</span></span
@@ -649,8 +328,8 @@ Aliases: v, val, item, it, itm</pre>
               </summary>
               <div class="minor-detail">
                 <p>
-                  I moved from typed prefixes to slash commands. The bot loads command modules at startup and
-                  stores server settings in a database so they survive a restart.
+                  The bot loads slash commands at startup. It saves settings for each Discord server in a
+                  database.
                 </p>
                 <a href="https://github.com/cheslin23t/CyberbladeBot"
                   >View on GitHub <span data-symbol="upRight"></span
@@ -659,25 +338,22 @@ Aliases: v, val, item, it, itm</pre>
             </details>
             <details id="archive-bsa2">
               <summary>
-                <span class="record-icon" data-symbol="tent" aria-hidden="true"></span>
                 <span class="record-title"
-                  ><strong>BSA2</strong
-                  ><span class="minor-category">Trip RSVPs for my Scout troop</span></span
+                  ><strong>BSA2</strong><span class="minor-category">Trip RSVPs for a Scout troop</span></span
                 >
                 <span class="minor-year">2022</span>
                 <span class="disclosure" data-symbol="chevron" aria-hidden="true"></span>
               </summary>
               <div class="minor-detail">
                 <p>
-                  I built a Flask app where troop members could RSVP to trips. Organizers could see who was
-                  coming without counting replies by hand.
+                  Troop members can RSVP to trips in the Flask app. Organizers see the responses on a single
+                  roster.
                 </p>
                 <a href="https://ches.dev/BSA2/">View project <span data-symbol="upRight"></span></a>
               </div>
             </details>
             <details id="archive-spacechat">
               <summary>
-                <span class="record-icon" data-symbol="chat" aria-hidden="true"></span>
                 <span class="record-title"
                   ><strong>spaceChat</strong><span class="minor-category">Real-time messaging</span></span
                 >
@@ -686,8 +362,7 @@ Aliases: v, val, item, it, itm</pre>
               </summary>
               <div class="minor-detail">
                 <p>
-                  I used Socket.IO to deliver direct messages as they arrived and MongoDB to store account and
-                  message data.
+                  Socket.IO delivers direct messages as they arrive. MongoDB stores the messages and accounts.
                 </p>
                 <a href="https://github.com/cheslin23t/spaceChat"
                   >View on GitHub <span data-symbol="upRight"></span
@@ -696,7 +371,6 @@ Aliases: v, val, item, it, itm</pre>
             </details>
             <details id="archive-proveit">
               <summary>
-                <span class="record-icon" data-symbol="stamp" aria-hidden="true"></span>
                 <span class="record-title"
                   ><strong>ProveIt</strong
                   ><span class="minor-category">A Flask and MySQL dashboard</span></span
@@ -706,8 +380,8 @@ Aliases: v, val, item, it, itm</pre>
               </summary>
               <div class="minor-detail">
                 <p>
-                  I split the prototype into Flask blueprints, with session-based sign-in and a dashboard that
-                  reads from MySQL.
+                  Flask blueprints separate the sign-in flow from the dashboard. The dashboard reads from
+                  MySQL.
                 </p>
                 <a href="https://github.com/cheslin23t/ProveIt"
                   >View on GitHub <span data-symbol="upRight"></span
@@ -716,7 +390,6 @@ Aliases: v, val, item, it, itm</pre>
             </details>
             <details id="archive-flask">
               <summary>
-                <span class="record-icon" data-symbol="branch" aria-hidden="true"></span>
                 <span class="record-title"
                   ><strong>Modular Flask Template</strong
                   ><span class="minor-category">A reusable backend starter</span></span
@@ -726,8 +399,8 @@ Aliases: v, val, item, it, itm</pre>
               </summary>
               <div class="minor-detail">
                 <p>
-                  I organized routes by feature and moved shared database helpers out of individual views. The
-                  starter includes account routes and setup instructions.
+                  The template groups Flask routes by feature. Account routes share database helpers across
+                  views.
                 </p>
                 <a href="https://github.com/cheslin23t/Modular-Flask-Template"
                   >View on GitHub <span data-symbol="upRight"></span
@@ -749,14 +422,12 @@ Aliases: v, val, item, it, itm</pre>
               id="service-detail"
               aria-pressed="false"
               aria-controls="services-list"
-              data-symbol="clock"
               hidden>
               Check times
             </button>
           </div>
           <div class="service-window">
             <div class="service-top">
-              <span class="status-icon" data-symbol="pulse"></span>
               <p id="services-status" class="services-status" role="status">
                 Live status requires JavaScript.
               </p>
@@ -770,21 +441,11 @@ Aliases: v, val, item, it, itm</pre>
           </div>
         </section>
       </div>
-      <section class="about" id="about" aria-labelledby="about-title">
-        <div class="about-story">
-          <h2 id="about-title">About me</h2>
-          <p class="about-lead">
-            I’m Colin, a high school student in New York. I like knowing what happens after I press a button.
-          </p>
-          <p>
-            For <a href="/projects/badavo/">BadAvo</a>, that meant running a Core ML model on an iPhone. In
-            <a href="/cpu/">CPU V2</a>, I could follow an instruction one redstone signal at a time.
-          </p>
-          <p>I’m interested in backend engineering, real-time software and financial technology.</p>
-          <div class="reach" id="contact">
-            <a class="email" href="mailto:colin@ches.dev"
-              >colin@ches.dev <span data-symbol="upRight"></span
-            ></a>
+      <section class="about" id="contact" aria-labelledby="contact-title">
+        <div class="contact-info" id="about">
+          <h2 id="contact-title">Contact</h2>
+          <div class="reach">
+            <a class="email" href="mailto:colin@ches.dev">colin@ches.dev</a>
             <button
               type="button"
               id="copy-email"
@@ -794,13 +455,16 @@ Aliases: v, val, item, it, itm</pre>
               data-symbol="copy"></button>
             <span id="copy-status" role="status"></span>
           </div>
+          <a class="profile-address" href="https://github.com/cheslin23t"
+            >github.com/cheslin23t <span data-symbol="upRight"></span
+          ></a>
         </div>
         <section id="time-card" class="time-card" aria-labelledby="time-title">
           <div class="earth-frame">
             <canvas id="earth" aria-hidden="true" width="640" height="640"></canvas>
           </div>
           <div class="city-time">
-            <h3 id="time-title"><span data-symbol="pin"></span> New York</h3>
+            <h3 id="time-title">New York</h3>
             <time id="ny-time">Eastern time</time>
             <span id="ny-today"></span>
           </div>
@@ -833,14 +497,16 @@ Aliases: v, val, item, it, itm</pre>
             </p>
           </div>
           <div class="availability-detail">
-            <p id="availability-detail">Email me to arrange a time.</p>
+            <p id="availability-detail">Email Colin to arrange a time.</p>
             <p id="availability-checked" class="availability-checked"></p>
           </div>
           <section class="proposal" aria-labelledby="proposal-heading" hidden>
             <header>
               <div>
                 <h3 id="proposal-heading">Suggest a time</h3>
-                <p id="proposal-note">Choose a time to start an email. I’ll confirm by reply.</p>
+                <p id="proposal-note">
+                  Select a time to draft an email. The time stays open until confirmed.
+                </p>
               </div>
               <div class="proposal-controls">
                 <select id="proposal-day" aria-label="Day in New York"></select>
@@ -919,28 +585,9 @@ Aliases: v, val, item, it, itm</pre>
       >
     </main>
     <footer class="site-footer">
-      <span class="footer-name">Colin Heslin · New York</span
-      ><a href="https://github.com/cheslin23t"
-        >GitHub
-        <svg
-          class="icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true">
-          <path d="M5 19 19 5M5 5h14v14" /></svg></a
-      ><a href="#main"
-        >Back to top
-        <svg
-          class="icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true">
-          <path d="M12 20V4M5 11l7-7 7 7" /></svg
-      ></a>
+      <span class="footer-name">Colin Heslin</span>
+      <a href="https://github.com/cheslin23t">GitHub <span data-symbol="upRight"></span></a>
+      <a href="#main">Back to top <span data-symbol="up"></span></a>
     </footer>
   </body>
 </html>

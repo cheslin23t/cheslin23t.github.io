@@ -13,36 +13,20 @@
   toggle.textContent = 'Tools';
   const toolLinks = document.createElement('div');
   const destinations = [
-    { label: 'Calendar', icon: 'calendar', url: 'https://ches.dev/calendar/' },
-    { label: 'Service status', icon: 'status', url: 'https://ches.dev/service-status/' },
-    { label: 'Ches Booking', icon: 'book', url: 'https://api.ches.dev/book/' },
-    { label: 'Ches Links', icon: 'links', url: 'https://api.ches.dev/go/' },
-    { label: 'Ches Convert', icon: 'convert', url: 'https://convert.ches.dev/' },
-    { label: 'Ches Drop', icon: 'drop', url: 'https://images.ches.dev/admin' },
+    { label: 'Calendar', url: 'https://ches.dev/calendar/' },
+    { label: 'Service status', url: 'https://ches.dev/service-status/' },
+    { label: 'Ches Booking', url: 'https://api.ches.dev/book/' },
+    { label: 'Ches Links', url: 'https://api.ches.dev/go/' },
+    { label: 'Ches Convert', url: 'https://convert.ches.dev/' },
+    { label: 'Ches Drop', url: 'https://images.ches.dev/admin' },
     { label: 'Server console', url: 'https://dash.ches.dev/' },
   ].map(tool => {
     const link = document.createElement('a');
     link.href = tool.url;
     link.textContent = tool.label;
     link.hidden = true;
-    if (
-      tool.icon &&
-      document.body.classList.contains('portfolio-theme') &&
-      document.body.dataset.chesKeyboard !== 'cpu'
-    ) {
-      const icon = new Image(22, 22);
-      icon.alt = '';
-      icon.loading = 'lazy';
-      icon.src =
-        '/static/' +
-        (['calendar', 'status'].includes(tool.icon) ? 'assets/' : 'desk/icons/') +
-        tool.icon +
-        '.svg';
-      link.prepend(icon);
-    }
     if (location.origin === link.origin && location.pathname === link.pathname)
       link.setAttribute('aria-current', 'page');
-    toolLinks.append(link);
     return { ...tool, link };
   });
   const emptyTools = document.createElement('p');
@@ -63,8 +47,17 @@
   function updateTools(state) {
     const signedIn = state?.authenticated === true;
     const allowed = new Set(signedIn && Array.isArray(state.toolUrls) ? state.toolUrls : []);
-    for (const { url, link } of destinations) {
+    // Attach only links granted by the session, preserving their order and
+    // keyboard focus across background session refreshes.
+    let next = emptyTools;
+    for (let i = destinations.length - 1; i >= 0; i--) {
+      const { url, link } = destinations[i];
       link.hidden = !allowed.has(url);
+      if (link.hidden) link.remove();
+      else {
+        if (link.nextSibling !== next) next.before(link);
+        next = link;
+      }
     }
     emptyTools.hidden = !signedIn || destinations.some(({ link }) => !link.hidden);
     tools.hidden = !signedIn;

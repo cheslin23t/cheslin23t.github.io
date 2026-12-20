@@ -211,10 +211,7 @@ class Preview(SimpleHTTPRequestHandler):
             source = source.replace("Your calendar apps deliver the alerts.", "The demo stores reminders without sending alerts.")
             source = source.replace("Use an iCalendar rule for custom days, intervals, or an end date.",
                                     "The sample server supports daily, weekly, monthly and yearly presets only.")
-            if file.name == "index.html" and file.parent.name=="printed":
-                source=source.replace('id="store-preview" hidden','id="store-preview"')
-                source=source.replace('data-src="https://ches.dev/3D-Printing-Order-Management/index.html?embed=1"', 'hidden')
-            if file.suffix == ".html":
+            if file.suffix == ".html" and file.parent != ROOT / "projects/printed/storefront":
                 source = re.sub(r'(<body[^>]*>)', lambda m: m[0] + BANNER, source, count=1)
             return self.reply(source, mime=self.guess_type(str(file)) + "; charset=utf-8")
         return super().do_GET()

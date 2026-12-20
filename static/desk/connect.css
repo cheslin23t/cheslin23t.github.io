@@ -133,7 +133,7 @@
 }
 #archive-list summary {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto 20px;
+  grid-template-columns: minmax(0, 1fr) auto 20px;
   align-items: center;
   gap: 16px;
   list-style: none;
@@ -151,58 +151,6 @@
 }
 #archive-list summary:focus-visible {
   outline-offset: -4px;
-}
-.record-icon {
-  display: grid;
-  place-items: center;
-  width: 43px;
-  aspect-ratio: 1;
-  box-shadow:
-    inset 0 1px 1px #fff8,
-    inset 0 -3px 6px #00133a38,
-    0 2px 5px #00122920;
-  border-radius: 12px;
-  color: #fff;
-  background: linear-gradient(149deg, var(--bright), var(--dark) 92%);
-  position: relative;
-  overflow: clip;
-}
-.record-icon::before {
-  content: '';
-  position: absolute;
-  inset: 2px 6px 45%;
-  background: linear-gradient(158deg, #ffffff40, #ffffff00 70%);
-  border-radius: 55%;
-  filter: blur(3px);
-}
-.record-icon .symbol {
-  width: 24px;
-  height: 24px;
-  filter: drop-shadow(0 1px 1px #0003);
-}
-#archive-spade {
-  --bright: #6279a8;
-  --dark: #1b294b;
-}
-#archive-cyberblade {
-  --bright: #f98a90;
-  --dark: #cb1749;
-}
-#archive-bsa2 {
-  --bright: #5ed7a1;
-  --dark: #047d54;
-}
-#archive-spacechat {
-  --bright: #6fdff8;
-  --dark: #1165e4;
-}
-#archive-proveit {
-  --bright: #ffa75c;
-  --dark: #de5403;
-}
-#archive-flask {
-  --bright: #b295fc;
-  --dark: #6537d4;
 }
 .record-title {
   display: grid;
@@ -235,7 +183,7 @@
   color: var(--accent);
 }
 .minor-detail {
-  padding: 0 6% 13px 81px;
+  padding: 0 6% 13px 21px;
   color: var(--muted);
   font-size: 0.94rem;
   line-height: 1.62;
@@ -258,7 +206,7 @@
 .minor-detail a:hover,
 .services-source a:hover,
 a.service-name:hover,
-.about-story p a:hover {
+.profile-address:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -273,20 +221,6 @@ a.service-name:hover,
 .service-top {
   gap: 12px;
   min-height: 45px;
-}
-.status-icon {
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-  background: var(--active);
-  height: 41px;
-  width: 41px;
-  flex-shrink: 0;
-  border-radius: 13px;
-}
-.status-icon .symbol {
-  width: 24px;
-  height: 24px;
 }
 .services-status {
   font-weight: 630;
@@ -408,28 +342,22 @@ a.service-name::after {
   grid-template-columns: 1fr 1fr;
   gap: clamp(40px, 6vw, 105px);
   align-items: center;
-  padding-block: var(--connect-gap);
+  /* Keep the globe controls above the sticky masthead after a calendar jump. */
+  padding-block: var(--connect-gap) max(72px, var(--connect-gap));
   border-top: 1px solid var(--line);
 }
-.about-story p {
-  font-size: 1rem;
-  max-width: 57ch;
+.profile-address {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
   color: var(--muted);
-  line-height: 1.65;
-  text-wrap: pretty;
-  margin: 0 0 15px;
-}
-.about-story .about-lead {
-  color: var(--ink);
-  font-size: clamp(1.3rem, 1.75vw, 1.58rem);
+  font-size: 1.04rem;
+  min-height: 44px;
   font-weight: 600;
-  line-height: 1.36;
-  letter-spacing: -0.035em;
-  margin: 21px 0 17px;
+  letter-spacing: -0.015em;
 }
-.about-story p a {
-  color: var(--accent);
-  font-weight: 640;
+.profile-address .symbol {
+  width: 16px;
 }
 .reach {
   gap: 12px;
@@ -515,7 +443,6 @@ a.service-name::after {
   line-height: 1.4;
   color: #a3f5e8;
 }
-.city-time .symbol,
 .time-label .symbol {
   width: 16px;
   height: 16px;
@@ -849,20 +776,18 @@ a.service-name::after {
   gap: 7px;
 }
 @supports (corner-shape: superellipse(1.46)) {
-  .record-icon,
   .service-window,
   .time-card,
   .availability,
   #archive-list,
-  .archive-empty,
-  .status-icon {
+  .archive-empty {
     corner-shape: superellipse(1.46);
   }
   .time-card,
   .availability,
   #archive-list,
   .service-window {
-    border-radius: 28px;
+    border-radius: 21px;
   }
 }
 @media (max-width: 1140px) {
@@ -884,7 +809,7 @@ a.service-name::after {
     padding-inline: 16px;
   }
   .minor-detail {
-    padding-left: 72px;
+    padding-left: 16px;
   }
   .time-card {
     padding: 25px;
@@ -937,9 +862,6 @@ a.service-name::after {
 @media (max-width: 800px) {
   .about {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .about-story p {
-    max-width: 65ch;
   }
   .earth-frame {
     right: -7%;
@@ -1000,7 +922,7 @@ a.service-name::after {
   }
   .minor-detail {
     font-size: 0.9rem;
-    padding: 0 18px 13px;
+    padding: 0 16px 13px;
   }
   .services-list {
     display: block;
@@ -1090,17 +1012,9 @@ a.service-name::after {
 }
 @media (max-width: 495px) {
   #archive-list summary {
-    grid-template-columns: 36px minmax(0, 1fr) auto 14px;
+    grid-template-columns: minmax(0, 1fr) auto 14px;
     gap: 10px;
     padding: 13px 12px;
-  }
-  .record-icon {
-    width: 36px;
-    border-radius: 10px;
-  }
-  .record-icon .symbol {
-    width: 21px;
-    height: 21px;
   }
   .minor-year {
     font-size: 0.77rem;
@@ -1183,22 +1097,17 @@ a.service-name::after {
     font-size: 0.88rem;
   }
   #archive-list summary {
-    grid-template-columns: 32px minmax(0, 1fr) auto 14px;
+    grid-template-columns: minmax(0, 1fr) auto 14px;
     gap: 8px;
-  }
-  .record-icon {
-    width: 32px;
   }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .time-card {
     border: 1px solid currentColor;
   }
-  .earth-frame {
+  .earth-frame,
+  #spin-reset {
     display: none;
-  }
-  .record-icon {
-    border: 1px solid currentColor;
   }
   .time-card :focus-visible {
     outline-color: Highlight;
