@@ -13,12 +13,14 @@
     <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/static/assets/favicon.png?v=2" />
     <script src="/static/appearance.js"></script>
+    <link rel="stylesheet" href="/static/navigation.css?v=1" />
+    <script src="/static/navigation.js?v=1"></script>
     <link rel="stylesheet" href="/static/index.css?v=folio2" />
     <script src="/static/index.js?v=folio1" defer></script>
-    <script type="module" src="/static/services.js?v=folio2"></script>
-    <script src="/static/availability.js?v=folio2" defer></script>
+    <script type="module" src="/static/services.js?v=loading1"></script>
+    <script src="/static/availability.js?v=loading1" defer></script>
     <link rel="stylesheet" href="/static/account.css?v=public-features" />
-    <script src="/static/account.js?v=folio2" defer></script>
+    <script src="/static/account.js?v=loading1" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css?v=studio" />
     <script src="/static/keyboard.js?v=folio2" defer></script>
     <link rel="stylesheet" href="/static/portfolio.css?v=folio1" />
@@ -29,10 +31,12 @@
       import { mountPhotographs } from '/static/desk/photographs.mjs?v=photos1';
       mountPhotographs(document.getElementById('desk'), '/static/desk/art/');
     </script>
-    <link rel="stylesheet" href="/static/desk/connect.css?v=folio2" />
-    <script type="module" src="/static/desk/clock.js?v=folio1"></script>
+    <link rel="stylesheet" href="/static/desk/connect.css?v=loading1" />
+    <script type="module" src="/static/desk/clock.js?v=loading1"></script>
     <script type="module" src="/static/desk/icons.js?v=folio1"></script>
     <script type="module" src="/static/desk/commands.js?v=folio1"></script>
+    <link rel="stylesheet" href="/static/loading.css?v=1" />
+    <script src="/static/loading.js?v=1" defer></script>
   </head>
   <body class="portfolio-theme home" data-ches-keyboard="portfolio">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -439,6 +443,9 @@ Aliases: v, val, item, it, itm</pre>
               </p>
               <div id="service-meter" aria-hidden="true"></div>
             </div>
+            <div id="service-placeholder" class="skeleton service-skeleton" aria-hidden="true" hidden>
+              <i></i><i></i><i></i><i></i>
+            </div>
             <ul id="services-list" class="services-list" aria-busy="false"></ul>
             <p class="services-source">
               <a href="https://api.ches.dev/v1/services">Public API <span data-symbol="upRight"></span></a>
@@ -459,6 +466,11 @@ Aliases: v, val, item, it, itm</pre>
           <div class="availability-detail">
             <p id="availability-detail">Email Colin to arrange a time.</p>
             <p id="availability-checked" class="availability-checked"></p>
+          </div>
+          <div id="times-placeholder" class="skeleton times-skeleton" aria-hidden="true" hidden>
+            <div class="skeleton-toolbar"><i></i><i></i></div>
+            <div class="slot-lines"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <i class="skeleton-note"></i>
           </div>
           <section class="proposal" aria-labelledby="proposal-heading" hidden>
             <header>
@@ -516,6 +528,9 @@ Aliases: v, val, item, it, itm</pre>
               </ul>
             </header>
             <p id="availability-week-status" role="status">The schedule requires JavaScript.</p>
+            <div id="week-placeholder" class="skeleton week-skeleton" aria-hidden="true" hidden>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
             <div id="availability-week-grid" hidden>
               <p class="schedule-hint">Select a date to see the full day in New York time.</p>
               <div class="availability-week-plot">

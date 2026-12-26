@@ -291,6 +291,12 @@
 
       function showOrder(open) {
         document.body.classList.toggle('order-open', open);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.querySelector(open ? '.overlay' : 'main').animate?.(
+            [{ opacity: .55, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 205, easing: 'ease-out' },
+          );
+        }
         window.scrollTo({ top: 0, behavior: 'instant' });
         (open ? order.elements.fullName : start).focus({ preventScroll: true });
       }

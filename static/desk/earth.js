@@ -21,7 +21,7 @@ function points(rows) {
 export async function createEarth(canvas, reset, home, away) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('No canvas');
-  const data = await fetch(new URL('./land.json', import.meta.url));
+  const data = await fetch(new URL('./land.json', import.meta.url), { signal: AbortSignal.timeout?.(15000) });
   if (!data.ok) throw new Error('Map unavailable');
   const land = points(await data.json());
   const weight = matchMedia('(prefers-reduced-motion: reduce)');

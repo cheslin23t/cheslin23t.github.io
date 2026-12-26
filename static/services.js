@@ -3,6 +3,7 @@ import { serviceState, compareServices, categoryTitle, setTime } from "./service
   const section = document.querySelector("#services");
   if (!section) return;
   const list = section.querySelector("#services-list");
+  const placeholder = section.querySelector("#service-placeholder");
   const message = section.querySelector("#services-status");
   const updated = section.querySelector("#services-updated");
   const detail = section.querySelector("#service-detail");
@@ -63,6 +64,7 @@ import { serviceState, compareServices, categoryTitle, setTime } from "./service
     return { services, stale: data.stale, generatedAt: data.generatedAt };
   }
   function render(outdated = false, failed = false) {
+    placeholder.hidden = true;
     if (!snapshot) {
       setMessage("Status unavailable. We’ll check again automatically.");
       section.dataset.stale = "true";
@@ -169,6 +171,9 @@ import { serviceState, compareServices, categoryTitle, setTime } from "./service
     if (snapshot && Date.now() - Date.parse(snapshot.generatedAt) > 60000) render(true);
     schedule();
   }
+  // Reserve the first four rows while the section approaches the viewport.
+  // Keep the last confirmed checks onscreen during subsequent refreshes.
+  placeholder.hidden = false;
   setMessage("Service checks load here as you scroll.");
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(

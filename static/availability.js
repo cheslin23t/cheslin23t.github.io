@@ -368,7 +368,10 @@
     }));
     weekGrid.hidden = weekZone.hidden = weekKey.hidden = !ready;
     weekStatus.hidden = ready;
-    weekStatus.setAttribute("aria-busy", String(!snapshot && !failed));
+    const loading = !snapshot && !failed;
+    weekStatus.setAttribute("aria-busy", String(loading));
+    panel.querySelector("#times-placeholder").hidden = !loading;
+    panel.querySelector("#week-placeholder").hidden = !loading;
     if (!ready) {
       hourMode.hidden=true;
       weekDays.replaceChildren();

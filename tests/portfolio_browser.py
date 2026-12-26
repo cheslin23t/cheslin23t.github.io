@@ -87,6 +87,31 @@ def check_public(page, base):
     page.unroute("**/v1/services")
 
 
+def check_navigation(page, base):
+    """Use real history, including fragments, without cancelling navigation."""
+    page.goto(base + "/")
+    page.locator(".photo-info").click()
+    credit = page.locator(".photo-credit")
+    expect(credit).to_contain_text("By Colin Heslin")
+    original = credit.inner_text()
+    page.get_by_role("button", name="Next photo").click()
+    expect(credit).not_to_have_text(original)
+    page.keyboard.press("Escape")
+    expect(page.locator(".photo-info")).to_be_focused()
+    page.locator("#project-printed h3 a").click()
+    expect(page).to_have_url(base + "/projects/printed/")
+    page.go_back()
+    expect(page).to_have_url(base + "/")
+    if page.evaluate("!!window.navigation?.activation"):
+        expect(page.locator("html")).to_have_attribute("data-travel", "back")
+    page.go_forward()
+    expect(page).to_have_url(base + "/projects/printed/")
+    expect(page.locator("html")).to_have_attribute("data-travel", "forward")
+    page.locator(".return-work").click()
+    expect(page).to_have_url(base + "/#project-printed")
+    expect(page.locator("#project-printed")).to_be_in_viewport()
+
+
 def check_cpu_chapters(page, base):
     # The renderer can take longer on software-only Chromium.
     page.set_default_timeout(20000)
@@ -101,6 +126,10 @@ def check_cpu_chapters(page, base):
         expect(page.locator('#ches-keys-dialog [role="option"]').first).to_contain_text(term)
         page.keyboard.press("Enter")
         expect(page).to_have_url(base + "/cpu/#" + anchor)
+    page.go_back()
+    expect(page.locator("#rom")).to_be_visible()
+    page.go_forward()
+    expect(page.locator("#run")).to_be_visible()
 
 
 def check_printed(page, base, touch):
@@ -209,6 +238,7 @@ def run(browser, base, touch):
     page.set_default_timeout(6000)
     page.on("pageerror", lambda error: errors.append(str(error)))
     check_public(page, base)
+    check_navigation(page, base)
     check_access(page, base)
     check_printed(page, base, touch)
     check_cpu_chapters(page, base)

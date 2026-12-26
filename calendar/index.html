@@ -9,11 +9,13 @@
     <title>Calendar — ches.dev</title>
     <link rel="icon" href="/static/assets/calendar.svg" />
     <script src="/static/appearance.js"></script>
+    <link rel="stylesheet" href="/static/navigation.css?v=1" />
+    <script src="/static/navigation.js?v=1"></script>
     <link rel="stylesheet" href="/static/index.css?v=folio2" />
     <link rel="stylesheet" href="/static/account.css?v=tools" />
     <link rel="stylesheet" href="/calendar/calendar.css" />
-    <script src="/static/account.js?v=folio2" defer></script>
-    <script type="module" src="/calendar/calendar.js?v=folio1"></script>
+    <script src="/static/account.js?v=loading1" defer></script>
+    <script type="module" src="/calendar/calendar.js?v=loading1"></script>
     <link rel="stylesheet" href="/static/keyboard.css?v=studio" />
     <script src="/static/keyboard.js?v=folio2" defer></script>
     <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
@@ -21,6 +23,8 @@
     <link rel="stylesheet" href="/static/portfolio.css?v=folio1" />
     <link rel="stylesheet" href="/static/workspaces.css?v=studio" />
     <link rel="stylesheet" href="/calendar/planner.css">
+    <link rel="stylesheet" href="/static/loading.css?v=1" />
+    <script src="/static/loading.js?v=1" defer></script>
   </head>
   <body data-ches-keyboard="calendar" class="calendar-page portfolio-theme workspace">
     <a class="skip-link" href="#main">Skip to calendar</a>
@@ -73,6 +77,17 @@
         <p id="access-description"></p>
         <button id="retry-access" disabled>Try again</button>
       </section>
+      <div id="calendar-placeholder" class="skeleton calendar-layout" aria-hidden="true" hidden>
+        <div class="calendar-sidebar">
+          <i class="skeleton-note"></i><div class="skeleton-dots"></div>
+          <div class="service-skeleton"><i></i><i></i><i></i></div>
+        </div>
+        <div class="calendar-content">
+          <div class="skeleton-toolbar"><i></i><i></i></div>
+          <i class="skeleton-note"></i>
+          <div class="week-skeleton"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
       <section id="calendar-app" hidden>
         <div class="calendar-layout">
           <aside class="calendar-sidebar" aria-label="Calendar options">
@@ -146,6 +161,9 @@
               <input type="search" id="agenda-search" placeholder="Search titles, places and calendars" aria-label="Find events in this agenda" autocomplete="off">
             </label>
             <p id="view-message" class="calendar-note" role="status"></p>
+            <div class="skeleton week-skeleton" id="events-placeholder" aria-hidden="true" hidden>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
             <div id="event-list" class="event-list" aria-busy="false"></div>
             <p class="calendar-note calendar-footnote">
               Select an event to see the details. Manage invitations in your calendar app.

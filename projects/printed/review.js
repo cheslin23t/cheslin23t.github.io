@@ -76,8 +76,7 @@ reset.addEventListener('click', () => {
   heading.focus();
 });
 byId('add-sample').addEventListener('click', () => {
-  frame.src = frame.dataset.embed + '#order';
-  demo.showModal();
+  demo.dispatchEvent(new CustomEvent('ches:open-store', { detail: 'order' }));
 });
 
 // Only accept an explicit review from our open, sandboxed archive. The

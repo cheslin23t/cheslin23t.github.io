@@ -1,0 +1,41 @@
+/* Browser-managed transitions preserve full documents and native history. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --travel-in: clamp(12px, 2.4vw, 34px);
+    --travel-out: clamp(-20px, -1.4vw, -8px);
+    --travel-ease: cubic-bezier(.2,.72,.18,1);
+  }
+  :root[data-travel='back'] {
+    --travel-in: clamp(-34px, -2.4vw, -12px);
+    --travel-out: clamp(8px, 1.4vw, 20px);
+  }
+  [data-portfolio-masthead] {
+    view-transition-name: site-navigation;
+  }
+  ::view-transition-group(site-navigation) {
+    animation-duration: 260ms;
+    animation-timing-function: var(--travel-ease);
+  }
+  ::view-transition-old(root) {
+    animation: ches-out 205ms ease-in both;
+  }
+  ::view-transition-new(root) {
+    animation: ches-in 300ms var(--travel-ease) both;
+  }
+  @keyframes ches-out {
+    to { transform: translateX(var(--travel-out)); opacity: 0; }
+  }
+  @keyframes ches-in {
+    from { transform: translateX(var(--travel-in)); opacity: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

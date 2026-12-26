@@ -23,8 +23,10 @@
     <link rel="stylesheet" href="/static/theme.css" />
     <link rel="stylesheet" href="/static/portfolio-theme.css" />
     <script src="/static/appearance.js"></script>
-    <script type="module" src="./cpu.js?v=timing"></script>
-    <script type="module" src="./build-viewer.js?v=adaptive"></script>
+    <link rel="stylesheet" href="/static/navigation.css?v=1" />
+    <script src="/static/navigation.js?v=1"></script>
+    <script type="module" src="./cpu.js?v=loading1"></script>
+    <script type="module" src="./build-viewer.js?v=loading1"></script>
     <noscript
       ><style>
         .model-fallback[hidden] {
@@ -42,10 +44,12 @@
       </style></noscript
     >
     <link rel="stylesheet" href="/static/account.css?v=tools" />
-    <script src="/static/account.js?v=folio2" defer></script>
+    <script src="/static/account.js?v=loading1" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css" />
     <script src="/static/keyboard.js?v=folio2" defer></script>
     <link rel="stylesheet" href="./workbench.css?v=folio2" />
+    <link rel="stylesheet" href="/static/loading.css?v=1" />
+    <script src="/static/loading.js?v=1" defer></script>
   </head>
   <body class="portfolio-theme" data-ches-keyboard="cpu">
     <a class="skip" href="#whole">Skip to walkthrough</a>
@@ -105,7 +109,12 @@
             ></canvas>
             <div id="landmark-labels" aria-hidden="true"></div>
             <span id="view-badge">Complete build</span>
-            <p class="viewer-loading">Loading schematic…</p>
+            <div class="viewer-loading" role="status">
+              <span class="skeleton schematic-skeleton" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i>
+              </span>
+              Loading schematic…
+            </div>
           </div>
           <div class="replay-transport" hidden>
             <div class="transport-controls">

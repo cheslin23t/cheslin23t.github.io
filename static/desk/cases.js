@@ -51,10 +51,15 @@ function setupGallery(gallery) {
   function select(index, updateUrl = true) {
     current = (index + views.length) % views.length;
     const view = views[current];
+    const changed = view.hidden;
     views.forEach((figure, i) => {
       figure.hidden = figure !== view;
       controls[i].setAttribute('aria-pressed', String(i === current));
     });
+    if (changed && updateUrl && !viewer.open && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      view.animate?.([{ opacity: .52, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 195, easing: 'ease-out' });
+    }
     if (launch) {
       launch.textContent = view.id === 'order-screen' ? 'Try the order form' : 'Try the storefront';
     }
@@ -152,14 +157,37 @@ for (const dialog of document.querySelectorAll('.study #main dialog')) {
 const demo = document.getElementById('store-demo');
 if (demo?.showModal) {
   const frame = demo.querySelector('iframe');
+  const loading = document.getElementById('store-loading');
+  let timeout;
+  function ready() {
+    clearTimeout(timeout);
+    demo.removeAttribute('aria-busy');
+    frame.removeAttribute('aria-busy');
+    loading.hidden = true;
+  }
+  frame.addEventListener('load', () => {
+    if (frame.hasAttribute('src')) ready();
+  });
+  demo.addEventListener('ches:open-store', event => {
+    demo.setAttribute('aria-busy', 'true');
+    loading.hidden = false;
+    frame.setAttribute('aria-busy', 'true');
+    frame.src = frame.dataset.embed + (event.detail === 'order' ? '#order' : '');
+    demo.showModal();
+    // A failed navigation can leave an iframe without a load event. Always
+    // release its cover and leave the original-site and close controls available.
+    timeout = setTimeout(ready, 15000);
+  });
   document.getElementById('launch-store').addEventListener('click', event => {
     if (!primaryClick(event)) return;
     event.preventDefault();
-    frame.src = frame.dataset.embed + (location.hash === '#order-screen' ? '#order' : '');
-    demo.showModal();
+    demo.dispatchEvent(new CustomEvent('ches:open-store', { detail: location.hash === '#order-screen' ? 'order' : '' }));
   });
   window.addEventListener('message', event => {
     if (demo.open && event.source === frame.contentWindow && event.data === 'printed:close') demo.close();
   });
-  demo.addEventListener('close', () => frame.removeAttribute('src'));
+  demo.addEventListener('close', () => {
+    ready();
+    frame.removeAttribute('src');
+  });
 }

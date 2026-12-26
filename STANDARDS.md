@@ -9,6 +9,8 @@ This inventory covers the portfolio, its project pages, Calendar and Service sta
 | HTML and CSS `color-scheme` | The portfolio declares light and dark support before the first render. Native controls and scrollbars follow the active scheme. Printed’s original storefront has its own dark palette inside the viewer. |
 | `prefers-color-scheme`, media-specific `theme-color` and `picture` | Changing the OS appearance updates surfaces, browser chrome in supporting browsers, and the opening landscape without reloading. Project screenshots keep their native colors. |
 | `prefers-reduced-motion` | Reduces transitions, entrance effects and globe motion. Automatic background changes are off by default. |
+| Cross-document View Transitions, `pageswap`, `pagereveal`, Navigation API | Supporting browsers animate full pages and reverse the direction for Back. Links, Forward, native scroll restoration and browser gestures keep their normal behavior. Cross-origin sign-in and older engines use independent fades where possible. |
+| Page Lifecycle, `pageshow`, `pagehide` | Restoring a page from the back/forward cache clears outgoing effects and refreshes the account state. |
 | `srcset`, `picture`, image decoding, `Save-Data`, `prefers-reduced-data` | Responsive photos load one at a time. The first frame remains visible while the next decodes. Data saving disables automatic rotation by default where supported. |
 | `prefers-reduced-transparency`, `prefers-contrast`, `forced-colors` | Supports opaque panels, higher-contrast controls and system colors. The landscape and decorative globe are hidden in high-contrast mode. |
 | `@supports`, `backdrop-filter`, `corner-shape: superellipse()` | Enhances a solid, rounded base where supported. Blur is limited to selected surfaces and can turn off on slow devices. |
@@ -24,6 +26,7 @@ This inventory covers the portfolio, its project pages, Calendar and Service sta
 - Pointer Events, `touch-action` and horizontal swipes for project galleries. Buttons, arrow keys, Home and End provide alternatives. Native vertical scrolling and pinch zoom are preserved.
 - `aria-pressed`, `aria-controls`, `aria-expanded`, status regions and accessible names communicate selections, loading and results. The keyboard-operable globe includes a reset button. Text and select controls provide the time comparison independently.
 - Native form constraint validation, disabled hidden fields, clipboard support when available, and selectable email text as a fallback.
+- Content-sized placeholders reserve space while photos, service checks, schedules, project data, the storefront and the CPU load. Decorative shapes are hidden from assistive technology. Busy states and status messages follow real requests, including errors, with no minimum wait imposed on a fast load.
 
 ## Data and device capabilities
 

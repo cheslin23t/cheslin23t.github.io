@@ -1121,7 +1121,7 @@ import { wireBoxes, torchPoint } from "./block-geometry.mjs?v=20261030-review1";
     ready = false;
     showFallback("3D graphics paused. Reload to restore the interactive view.");
   });
-  fetch("./data/build.json")
+  fetch("./data/build.json", { signal: AbortSignal.timeout?.(24000) })
     .then((r) => {
       if (!r.ok) throw Error("Build data unavailable");
       return r.json();

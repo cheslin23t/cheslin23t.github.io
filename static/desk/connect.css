@@ -247,13 +247,14 @@
   background: currentColor;
   opacity: 0.84;
 }
-.services-list {
+.services-list,
+#service-placeholder {
   margin: 22px 0 12px;
   list-style: none;
   padding: 0;
 }
 .services-list:empty {
-  min-height: 132px;
+  margin: 0;
 }
 .service-row {
   display: grid;
@@ -732,9 +733,6 @@
 }
 #availability-week-grid[data-range='full'] {
   --schedule-track-height: 560px;
-}
-#availability-week-status[aria-busy='true'] {
-  min-height: 200px;
 }
 #availability-week-public,
 #availability-week-details {

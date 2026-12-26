@@ -654,6 +654,7 @@ import {bindDraft,renderAgenda,renderMiniMonth} from './controls.js';
       render();
     }
     $("event-list").setAttribute("aria-busy", "true");
+    $("events-placeholder").hidden = key === loadedRange;
     $("calendar-status").textContent = "Syncing calendars…";
     $("view-message").textContent = "Loading your events…";
     setNavigationLoading(true);
@@ -715,12 +716,15 @@ import {bindDraft,renderAgenda,renderMiniMonth} from './controls.js';
       if (generation === loadVersion) {
         loading = false;
         $("event-list").setAttribute("aria-busy", "false");
+        $("events-placeholder").hidden = true;
         setNavigationLoading(false);
       }
     }
   }
   async function start() {
     if (loading || busy) return;
+    const placeholder = $("calendar-placeholder");
+    placeholder.hidden = !$("calendar-app").hidden;
     try {
       const state = await request("/site-auth/session");
       if (!state.authenticated) {
@@ -777,12 +781,15 @@ import {bindDraft,renderAgenda,renderMiniMonth} from './controls.js';
       if (!activeDate) activeDate = localToday();
       $("month").value = activeDate.slice(0, 7);
       $("calendar-app").hidden = false;
+      placeholder.hidden = true;
       $("toggle-calendars").disabled = false;
       renderToggles();
       render();
       await load();
     } catch (e) {
       unavailable(e);
+    } finally {
+      placeholder.hidden = true;
     }
   }
   function changeView(next, date = activeDate) {
@@ -1235,6 +1242,7 @@ import {bindDraft,renderAgenda,renderMiniMonth} from './controls.js';
     loadVersion++;
     loading = false;
     $("event-list").setAttribute("aria-busy", "false");
+    $("events-placeholder").hidden = true;
     setNavigationLoading(false);
     $("view-message").textContent =
       "Calendar offline. Refresh to check your schedule.";

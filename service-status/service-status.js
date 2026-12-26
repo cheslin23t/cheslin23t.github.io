@@ -110,6 +110,7 @@ async function request(service, disabled, isUndo = false) {
   undo.hidden = true;
   undo.onclick = null;
   list.setAttribute('aria-busy', 'true');
+  byId('monitor-placeholder').hidden = !panel.hidden;
   for (const { button } of rows.values()) button.setAttribute('aria-disabled', 'true');
   message(service ? 'Saving…' : 'Loading services…');
   try {
@@ -174,6 +175,7 @@ async function request(service, disabled, isUndo = false) {
     busy = false;
     refresh.disabled = false;
     list.setAttribute('aria-busy', 'false');
+    byId('monitor-placeholder').hidden = true;
     for (const { button } of rows.values()) button.setAttribute('aria-disabled', String(needsRefresh));
   }
 }

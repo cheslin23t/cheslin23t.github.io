@@ -5,6 +5,7 @@
   const account = document.querySelector('.site-account');
   if (!account) return;
   const login = account.querySelector('[data-account-login]');
+  login.setAttribute('aria-busy', 'true');
   const dashboard = account.querySelector('[data-account-dashboard]');
   const tools = document.createElement('details');
   tools.className = 'account-tools';
@@ -79,6 +80,7 @@
   let available = null;
   let revision = 0;
   function offline() {
+    login.removeAttribute('aria-busy');
     revision++;
     available = false;
     dashboard.hidden = true;
@@ -108,6 +110,7 @@
       const state = await response.json();
       if (version !== revision) return;
       available = true;
+      login.removeAttribute('aria-busy');
       login.removeAttribute('aria-disabled');
       updateTools(state);
       login.hidden = state.authenticated === true;
@@ -161,7 +164,11 @@
       location.assign('https://api.ches.dev/auth/flows/-/cancel/');
     }
   });
-  addEventListener('pageshow', update);
+  // The initial session can resolve independently of lazy images and demos.
+  void update();
+  addEventListener('pageshow', event => {
+    if (event.persisted) void update();
+  });
   addEventListener('focus', update);
   addEventListener('online', update);
   addEventListener('offline', offline);

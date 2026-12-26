@@ -179,12 +179,16 @@ document.addEventListener('visibilitychange', updateClocks);
 setInterval(updateClocks, 30000);
 updateClocks();
 async function loadGlobe() {
+  const canvas = id('earth');
+  canvas.setAttribute('aria-busy', 'true');
   try {
-    const { createEarth } = await import('./earth.js');
-    globe = await createEarth(id('earth'), id('spin-reset'), cities.get(east), cities.get(city.value));
+    const { createEarth } = await import('./earth.js?v=loading1');
+    globe = await createEarth(canvas, id('spin-reset'), cities.get(east), cities.get(city.value));
   } catch {
     // Keep city times and the meeting controls usable without canvas or map data.
-    id('earth').hidden = true;
+    canvas.hidden = true;
+  } finally {
+    canvas.removeAttribute('aria-busy');
   }
 }
 if ('IntersectionObserver' in window) {

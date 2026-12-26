@@ -14,7 +14,7 @@ const create = (tag, value) => {
   return node;
 };
 async function setup() {
-  const response = await fetch(new URL('./hass.json', import.meta.url));
+  const response = await fetch(new URL('./hass.json', import.meta.url), { signal: AbortSignal.timeout?.(15000) });
   if (!response.ok) throw Error('Dataset unavailable');
   const samples = await response.json();
   let seed = 27,
@@ -116,7 +116,16 @@ async function setup() {
   document.querySelector('.partition-lab').hidden = false;
   get('dataset-status').hidden = true;
 }
-setup().catch(() => {
-  get('dataset-status').textContent =
-    'The dataset index couldn’t load. The original data is available below.';
-});
+const loading = get('dataset-placeholder');
+const status = get('dataset-status');
+loading.hidden = false;
+status.textContent = 'Loading the photo index…';
+status.setAttribute('aria-busy', 'true');
+setup()
+  .catch(() => {
+    status.textContent = 'The dataset index couldn’t load. The original data is available below.';
+  })
+  .finally(() => {
+    loading.hidden = true;
+    status.removeAttribute('aria-busy');
+  });

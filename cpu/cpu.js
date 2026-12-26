@@ -45,6 +45,8 @@ let recording = null,
 let tick = 0,
   position = 0,
   lastTime = 0;
+const readout = $(".state-strip");
+readout.setAttribute("aria-busy", "true");
 window.cpuRecording = Promise.all(
   [
     "recording.json",
@@ -52,7 +54,7 @@ window.cpuRecording = Promise.all(
     "line-recording.json",
     "line-signals.json",
   ].map(async (name) => {
-    const r = await fetch(`./data/${name}`);
+    const r = await fetch(`./data/${name}`, { signal: AbortSignal.timeout?.(24000) });
     if (!r.ok) throw Error("Recording unavailable");
     return r.json();
   }),
@@ -132,10 +134,18 @@ function applyScene(index, force = false) {
     stop();
     addition.hide();
   }
+  const previous = active;
   active = index;
   const scene = scenes[index],
     step = steps[index];
   steps.forEach((section, i) => (section.hidden = i !== index));
+  if (previous >= 0 && previous !== index && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const offset = index < previous ? -6 : 6;
+    step.animate?.(
+      [{ opacity: 0.52, transform: `translateY(${offset}px)` }, { opacity: 1, transform: "none" }],
+      { duration: 205, easing: "ease-out" },
+    );
+  }
   sceneSelect.value = step.id;
   previousScene.setAttribute("aria-disabled", String(index === 0));
   nextScene.setAttribute("aria-disabled", String(index === scenes.length - 1));
@@ -379,6 +389,8 @@ window.cpuRecording
       "The recording could not load. Reload to try again; the written walkthrough remains available.";
     $("#signal-caption").textContent =
       "Recording unavailable · no signal overlays";
-  });
+    for (const field of readout.querySelectorAll("b")) field.textContent = "—";
+  })
+  .finally(() => readout.removeAttribute("aria-busy"));
 applyScene(0);
 syncLocation();
