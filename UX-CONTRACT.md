@@ -31,11 +31,13 @@ The editor reads the existing case-insensitive `(public)` and `(private)` tags f
 
 ## Service status controls
 
-The shared account header groups Calendar, Service status, and Ches Booking under Tools. Ches Booking launches its Authentik app on api.ches.dev. Each link requires its own session capability. The Service status workspace reads and updates the monitored inventory through the portfolio session API. Every change requires the Authentik `services:manage` permission. The backend stores the override by service ID. Disabled takes precedence over live health for the public status label, and Use live checks removes the override. A failed save requires an explicit refresh before another edit, so a lost response cannot be mistaken for a failed change.
+The shared account header only attaches tools granted to the current authenticated session. This includes Calendar, Service status, Ches Booking, Ches Links, Ches Drop and Ches Convert. Ches Booking launches its Authentik app on api.ches.dev. Each link requires its own session capability. The Service status workspace reads and updates the monitored inventory through the portfolio session API. Every change requires the Authentik `services:manage` permission. The backend stores the override by service ID. Disabled takes precedence over live health for the public status label, and Use live checks removes the override. A failed save requires an explicit refresh before another edit, so a lost response cannot be mistaken for a failed change.
 
 ## Quick search and keyboard shortcuts
 
 `static/keyboard.js` and `static/keyboard.css` own the shared toolbar and Quick Search. The toolbar keeps the site name, Quick Search, and Menu on one row. Menu holds the existing navigation and account controls. Escape closes either surface and restores focus to its trigger. Arrow Up and Arrow Down navigate the results. Enter runs the selected command. Page shortcuts use Option+Shift on macOS or Alt+Shift elsewhere and yield to editable fields and open app dialogs. The project pages use Quick Search. The embedded Printed form and the CPU walkthrough keep their own controls.
+
+Login, log in, signin, SSO and Authentik resolve to the enabled Sign in link. A session refresh removes revoked commands, including stored favorites. On CPU V2, chapter results use the walkthrough’s own scene links.
 
 All starts with favorites, suggested work, and up to three other recent commands. It then lists the full catalog available to the current account. A single filter switches between the full catalog, current page, available apps, or a named section. Search gives direct command names priority over aliases and section names. Settings manages favorites, recent commands, and the open shortcut. The browser stores known command IDs and the shortcut choice per site. Search text, file names, invitation links, and private records stay out of history.
 
@@ -47,7 +49,7 @@ Calendar can check for a gap of 15, 30, 45, 60, 90 or 120 minutes in the selecte
 
 Printed and BadAvo have direct links to individual screenshots. A viewer can change the selection with buttons, Left and Right, Home and End or a horizontal swipe. The image link opens a modal at the current selection. If the original exceeds the available space, Actual size allows native panning, scrolling and keyboard inspection. Escape closes the modal and returns focus to the visible image. Without JavaScript each capture remains an ordinary image link.
 
-Printed loads the archived customer site on request. Closing the dialog discards the frame and its inputs. The browser can check the form and change field groups. No data is sent or saved. The public dashboard link goes to the separate sample site.
+Printed loads the archived customer site on request. Closing the dialog discards the frame and its inputs. The browser validates both the Thingiverse and custom paths. Choosing **Review this sample** transfers only model details or ID, size if applicable, budget and payment preference into the page’s in-memory sample queue. No customer details leave the sandbox. Approving a submission carries its ID into an active print. Denying creates no print and hiding a print preserves its record. Reloading or resetting clears all samples. The public dashboard link goes to the separate sample site.
 
 Keep private tools out of the project list, guest navigation and guest command results. The signed-in menu uses only destinations granted by the current session. Search can only offer authorized entries still connected to the page. Each tool’s server enforces its own permissions.
 

@@ -30,7 +30,7 @@ This inventory covers the portfolio, its project pages, Calendar and Service sta
 - `fetch`, `AbortController`, Page Visibility and Intersection Observer support bounded requests, foreground polling and lazy work. Expired availability cannot generate meeting suggestions.
 - Session credentials and the server’s tool list determine available private commands. Calendar writes use the existing permissions and conditional requests. Private calendar data stays outside the public site and portable edition.
 - Quick Search preferences use browser storage when available. Typed queries and form entries stay out of the saved preferences. Fragment URLs and the History API preserve direct links to screenshots.
-- The Printed frame has an opaque origin. Its sandbox and content security policy block outside connections and form navigation. The only frame message requests that the parent close the dialog. The parent checks the sending window.
+- The Printed frame has an opaque origin. Its sandbox and content security policy block outside connections and form navigation. The parent checks the sending window and open dialog. A request to review a sample must also come from the sandbox’s opaque origin. The message has a specific target origin and contains only model fields, budget and payment method. The customer’s contact details never enter the queue. The queue resets in memory.
 - Canvas, WebGL, `requestAnimationFrame`, device pixel ratio and optional device hints support the globe and adaptive CPU viewer. The CPU preserves its static fallback. The portfolio can turn off costly effects under sustained frame delays or data-saving settings.
 
 ## Verification
@@ -44,7 +44,7 @@ node cpu/tools/verify-line.mjs
 node cpu/tools/verify-viewer.mjs
 ```
 
-Chromium checks covered light and dark appearance at 320, 390, 768 and 1440 CSS pixels, widths through 2560 pixels, 150% text sizing, forced colors, reduced motion, keyboard operation, touch emulation and scripting disabled. The walkthroughs exercised session access, search, gallery sharing and focus, both Printed order paths, the JB-X alias collision, BadAvo data splitting, the CPU replay, calendar edits and status undo against local data.
+Chromium checks covered light and dark appearance at 320, 390, 768 and 1440 CSS pixels, widths through 2560 pixels, 150% text sizing, forced colors, reduced motion, keyboard operation, touch emulation and scripting disabled. The walkthroughs exercised session access, command aliases and CPU chapter jumps, online-first status ordering, gallery sharing and focus, both Printed order paths, approval, denial and hiding a print, the JB-X alias collision, BadAvo data splitting, the CPU replay, calendar edits and status undo against local data.
 
 The automated accessibility pass uses axe-core tags for WCAG 2.0 A and AA, 2.1 AA and 2.2 AA. Automated checks cover only a subset of accessibility requirements. Screen reader review, physical devices, Safari and Firefox require separate testing. No production services or real user accounts are needed for the local checks.
 

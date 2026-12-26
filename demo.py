@@ -17,8 +17,8 @@ BANNER = """
   <summary style="cursor:pointer">Local demo</summary>
   <div style="display:grid;gap:5px;padding-block:8px">
     <span>Sample data · resets on restart</span>
-    <a href="/">Portfolio</a><a href="/calendar/">Calendar</a>
-    <a href="/service-status/">Service status</a>
+    <a href="/">Portfolio</a>
+    <a href="/#availability">Availability</a>
   </div>
 </details>"""
 ROOT = Path(__file__).resolve().parent
@@ -233,7 +233,7 @@ class Preview(SimpleHTTPRequestHandler):
         data = json.loads(self.rfile.read(length)) if length else {}
         if path == "/site-auth/login":
             self.send_response(303)
-            self.send_header("Set-Cookie", "preview_out=; Max-Age=0; Path=/; SameSite=Strict")
+            self.send_header("Set-Cookie", "preview_out=0; Path=/; SameSite=Strict")
             self.send_header("Location", {"calendar": "/calendar/", "service-status": "/service-status/"}.get(params.get("returnTo", [""])[0], "/"))
             return self.end_headers()
         if path == "/site-auth/logout" and self.command == "POST":
@@ -242,14 +242,14 @@ class Preview(SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             return self.wfile.write(b'{"logoutUrl":"/"}')
-        signed_in = "preview_out=1" not in self.headers.get("Cookie", "")
+        signed_in = bool(re.search(r"(?:^|;\s*)preview_out=0(?:;|$)", self.headers.get("Cookie", "")))
         if path == "/site-auth/session":
             tools = [self.origin + p for p in ("/calendar/", "/service-status/")]
             return self.reply(dict(authenticated=True, calendarUrl=tools[0], toolUrls=tools)
                               if signed_in else dict(authenticated=False))
         if path == "/v1/availability":
             return self.reply(availability(now))
-        if not signed_in and path != "/v1/services":
+        if not signed_in and (path != "/v1/services" or self.command != "GET"):
             return self.reply({}, 401)
         if path in ("/v1/services", "/service-status/v1/services"):
             if path.startswith("/service-status") and self.command == "PATCH":

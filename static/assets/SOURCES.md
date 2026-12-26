@@ -6,6 +6,8 @@ The [original storefront artwork](https://github.com/cheslin23t/3D-Printing-Orde
 
 The interactive preview uses the customer markup and styles in [the published revision of Printed](https://github.com/cheslin23t/3D-Printing-Order-Management/tree/09d42915736150b60b7a4f19fe62447118f2c7fa). The files in `projects/printed/storefront/` omit login, back-office pages, analytics and remote calls. The original controls switch fields using local JavaScript. A sandbox, a content security policy and a submit handler keep the example within the page. Scrolling, focus, reduced motion and small screen handling are adapted for the viewer. The [original Flask route](https://github.com/cheslin23t/3D-Printing-Order-Management/blob/main/modules/orders/index.py) is linked for inspection.
 
+The local order review in `projects/printed/queue.mjs` follows [Printed’s administrative routes](https://github.com/cheslin23t/3D-Printing-Order-Management/blob/main/modules/admin/index.py#L106-L216). The original screenshots remain unchanged. The queue uses illustrative requests and implements the pending, approve, deny, active and hide operations in memory. Model ID 6749943 is the example in the original customer form. No staff or customer account is involved.
+
 The preview contains a local CSS subset of Bootstrap 5.3.3 and the original Hubot Sans Medium Wide and SemiBold Wide faces in `fonts.css`. See [Bootstrap’s license](../../projects/printed/storefront/bootstrap-LICENSE.txt) and the [Hubot Sans OFL](../../projects/printed/storefront/hubot-LICENSE.txt).
 
 ## BadAvo, CPU V2 and JB-X
@@ -20,7 +22,7 @@ The JB-X help lookup uses the seven command declarations and 21 aliases in [sys.
 
 Manrope and IBM Plex Mono are served locally. See [Manrope’s OFL](fonts/Manrope-OFL.txt) and [IBM Plex’s license](fonts/IBM-Plex-LICENSE.txt). The site uses the original c-and-dot favicon. Interface and Quick Search glyphs use a [Lucide 0.468.0](https://www.npmjs.com/package/lucide-static/v/0.468.0) subset under the [supplied license](Lucide-LICENSE.txt).
 
-The Dawn and Dusk panoramas are generated illustrations retained from the earlier design. They appear only behind the introduction. Project images come from the projects themselves.
+The Dawn and Dusk panoramas are generated illustrations retained from the earlier design. They appear behind the introduction and on the central sign-in screen. Project images come from the projects themselves.
 
 ## Public data
 

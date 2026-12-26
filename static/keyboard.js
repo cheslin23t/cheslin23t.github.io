@@ -2,8 +2,7 @@
   'use strict';
 
   const page = document.body.dataset.chesKeyboard;
-  const demo = ['cpu', 'printed', 'scouts'].includes(page);
-  if (!page || (demo && page !== 'cpu') ||
+  if (!page || ['printed', 'scouts'].includes(page) ||
       typeof HTMLDialogElement.prototype.showModal !== 'function') return;
 
   const platform = navigator.userAgentData?.platform || navigator.platform;
@@ -15,7 +14,7 @@
   const root = document.documentElement;
   root.classList.toggle('ches-no-key-hints', Boolean(handheld));
   if (getComputedStyle(root).colorScheme === 'dark') root.classList.add('ches-chrome-dark');
-  if (handheld && !demo) {
+  if (handheld) {
     function detectKeyboard(event) {
       if (!event.isTrusted || event.isComposing ||
           !(event.ctrlKey || event.metaKey || event.altKey ||
@@ -74,6 +73,7 @@
   const actionSets = {
     notes: [
       ['Explore the dataset split', '#data-lab', null, 'focus', 'Projects'],
+      ['Review sample orders', '#print-queue', null, 'focus', 'Projects'],
       ['Open Printed storefront', '#launch-store', null, null, 'Projects'],
       ['View the order form', '[aria-controls="order-screen"]', null, 'run-and-focus', 'Projects'],
       ['View the print dashboard', '[aria-controls="dashboard-screen"]', null, 'run-and-focus', 'Projects'],
@@ -83,13 +83,13 @@
     ],
     portfolio: [
       ['View live services', '#services', 'L', 'focus', 'Public resources'],
-      ['Check calendar availability', '#availability', null, 'focus', 'Public resources'],
+      ['Check availability', '#availability', null, 'focus', 'Public resources'],
       ['Suggest a meeting', '#proposal-day', null, 'focus', 'Public resources'],
       ['Filter projects', '#archive-filter', null, 'focus', 'Portfolio pages'],
       ['Compare time zones', '#city-zone', null, 'focus', 'Public resources'],
       ['Selected work', '#work', null, 'focus', 'Portfolio pages'],
       ['Project archive', '#other-projects', null, 'focus', 'Portfolio pages'],
-      ['Contact Colin', '#contact', null, 'focus', 'Portfolio pages'],
+      ['About & contact', '#contact', null, 'focus', 'Portfolio pages'],
       ['BadAvo', '#project-badavo', null, 'focus', 'Projects'],
       ['Printed', '#project-printed', null, 'focus', 'Projects'],
       ['JB-X', '#project-jbx', null, 'focus', 'Projects'],
@@ -152,8 +152,9 @@
   };
   const actionKeywords = {
     '#other-projects': 'other projects earlier work', '#work': 'featured projects portfolio', '#services': 'status uptime health',
-    '#availability': 'schedule free busy',
-    '#proposal-day': 'request time calendar email', '#contact': 'about email colin@ches.dev github',
+    '#availability': 'schedule free busy meeting times',
+    '#proposal-day': 'request time schedule email', '#contact': 'about me bio email colin@ches.dev github',
+    '#print-queue': 'printed submissions approve deny active prints dashboard',
     '#project-badavo': 'project app iOS swift avocado core ml vision ripeness',
     '#project-printed': 'project printing 3D storefront dashboard flask mysql orders',
     '#project-jbx': 'project terminal python cli jailbreak',
@@ -163,6 +164,17 @@
     '#booking-label': 'new create booking', '#open-week-picker': 'schedule week time slot',
     '#find-free-time': 'schedule availability gap',
   };
+  // These describe links already granted by the session. Never add an
+  // account destination to the command list just because it has an alias.
+  const linkKeywords = new Map([
+    ['Ches Drop', 'files library upload share download images'],
+    ['Ches Convert', 'converter file format'],
+    ['Ches Links', 'shorten url redirect'],
+    ['Calendar', 'agenda events appointments'],
+    ['Availability', actionKeywords['#availability']],
+    ['About', actionKeywords['#contact'] + ' contact'],
+  ]);
+  const loginAliases = ['login', 'log in', 'logon', 'log on', 'signin', 'sign on', 'sso', 'authentik'];
   const sectionOrder = [
     'Your tools', 'Scheduling', 'Calendar navigation', 'File actions', 'File conversion',
     'Short links', 'Booking links', 'Reservations', 'Projects', 'Project archive', 'Portfolio pages', 'Public resources', 'Ches sites',
@@ -271,7 +283,15 @@
       result.push({id: 'page:drop:files', label: 'Find a file', keywords: 'search files name library',
         operation: 'files', group: 'File actions', local: true});
     }
-    if(page==='notes'){
+    if (page === 'cpu') {
+      // Use the walkthrough's own links so search and chapter navigation
+      // select the same scene, camera and recorded tick.
+      for (const link of document.querySelectorAll('.chapter-nav a[href^="#"]')) {
+        result.push({id: 'cpu:' + link.hash, label: link.textContent.trim(), target: link,
+          keywords: 'CPU V2 walkthrough ' + link.hash, group: 'CPU chapters', local: true});
+      }
+    }
+    if (page === 'notes' || page === 'cpu') {
       for(const [name,path] of [['CPU V2','cpu/'],['BadAvo','projects/badavo/'],['Printed','projects/printed/'],['JB-X','projects/jb-x/']]){
         if(location.pathname!=='/'+path)result.push({id:'project:'+path,label:name,href:home+path,group:'Projects'});
       }
@@ -294,8 +314,10 @@
       const restricted = Boolean(accountLink || /\/auth\/if\/(admin|user)\//.test(href));
       const consoleLink = page === 'cockpit' && link.hasAttribute('data-ches-command-link');
       const linkLabel = navigationLabels.get(label) || label;
+      const login = link.hasAttribute('data-account-login');
       result.push({id: app ? `app:${href}` : null, label: linkLabel, target: link, href, app,
-        accessTarget: restricted ? link : null, local: consoleLink,
+        keywords: login ? loginAliases.join(' ') : linkKeywords.get(label),
+        accessTarget: restricted || login ? link : null, local: consoleLink,
         group: accountLink ? 'Your tools' : consoleLink ? 'Operations' : 'Navigation', restricted});
       if (accountLink && href === 'https://dash.ches.dev/') {
         result.push({label: 'Open server logs', href: 'https://dash.ches.dev/system/logs',
@@ -318,9 +340,10 @@
   const triggerHint = element('kbd', {'aria-hidden': 'true'}, openKeys);
   trigger.append(icon('search'), element('span', {class: 'ches-keys-trigger-label'}, 'Quick search'), triggerHint);
 
-  const enhanced=page!=='cpu' && document.body.matches('.portfolio-theme, [data-surface]');
+  const enhanced = document.body.matches('.portfolio-theme, [data-surface]');
   function symbolFor(entry, fallback) {
     if(!enhanced)return fallback;
+    if (entry.id?.startsWith('cpu:')) return 'cpu';
     if(entry.operation==='archive')return 'archive';
     const label=entry.label.toLowerCase();
     const shapes=[
@@ -426,7 +449,7 @@
     if (!shown(toolbar)) return false;
     toolbar.classList.add('ches-command-bar');
     trigger.classList.remove('ches-keys-docked');
-    if (!demo) toolbar.append(trigger);
+    toolbar.append(trigger);
     if (page === 'portfolio' || page === 'notes') {
       const signIn = toolbar.querySelector('[data-account-login]');
       if (signIn) {
@@ -442,11 +465,6 @@
     const navigation = toolbar.querySelector('nav');
     if (navigation) mountMenu(toolbar, navigation);
     return true;
-  }
-
-  if (demo) {
-    mountTrigger();
-    return;
   }
 
   if (!mountTrigger()) {
@@ -577,6 +595,9 @@
   function matchRank(entry, query, words) {
     const name = normalize(entry.label);
     if (name === query) return 0;
+    // A complete login alias is a command. Do not turn "sso" into a
+    // substring search for unrelated words such as "processor".
+    if (loginAliases.includes(query)) return entry.target?.hasAttribute('data-account-login') ? 0 : Infinity;
     if (name.startsWith(query)) return 1;
     if (words.every(word => name.split(' ').some(part => part.startsWith(word)))) return 2;
     if (words.every(word => name.includes(word))) return 3;

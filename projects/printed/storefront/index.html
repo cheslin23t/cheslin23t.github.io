@@ -73,6 +73,7 @@
         <div class="card text-center" style="margin-left: 3%; margin-right: 3%">
           <div class="card-header">
             <h4 class="card-title">Order Menu</h4>
+            <button type="button" class="btn btn-secondary" id="sample-fill">Fill sample details</button>
           </div>
           <div class="card-body --bs-secondary-color">
             <div style="margin-left: 3%; margin-right: 3%">
@@ -150,7 +151,10 @@
                           <span>https://thingiverse.com/thing:</span>
                         </span>
                         <input
-                          type="number"
+                          type="text"
+                          inputmode="numeric"
+                          pattern="[0-9]{1,12}"
+                          maxlength="12"
                           class="form-control"
                           id="basic-url"
                           required
@@ -170,6 +174,7 @@
                         <textarea
                           class="form-control"
                           id="modelDetails"
+                          maxlength="240"
                           rows="1"
                           placeholder="Enter your model description"
                           name="modelDetails"></textarea>
@@ -180,6 +185,8 @@
                           type="text"
                           class="form-control"
                           id="modelSize"
+                          maxlength="64"
+                          pattern=".*\S.*"
                           name="modelSize"
                           placeholder="3in Wide 4in Length 6in Tall" />
                       </div>
@@ -222,6 +229,7 @@
                     id="expectedAmount"
                     inputmode="numeric"
                     pattern="[0-9]+"
+                    maxlength="6"
                     aria-label="Amount (to the nearest dollar)"
                     placeholder="25"
                     name="budget"
@@ -256,7 +264,8 @@
             <button type="button" class="btn btn-secondary" id="cancel-order">Cancel</button>
             <button type="submit" class="btn btn-primary">Submit Order</button>
             <p id="order-status" tabindex="-1" class="mt-3" role="status" hidden>
-              This archived site does not send orders or take payments. Your entries remain in this page.
+              Sample ready. Only the model, size, budget and payment method go to the demo queue.
+              <button type="button" class="btn btn-primary" id="review-order" hidden>Review this sample</button>
             </p>
           </div>
         </div>
@@ -268,6 +277,8 @@
       const start = byId('open-order-form');
       const custom = byId('customModelAddon');
       const status = byId('order-status');
+      const review = byId('review-order');
+      const fields = order.elements;
       document.documentElement.style.setProperty(
         '--navbar-height',
         document.querySelector('nav').offsetHeight + 'px',
@@ -303,13 +314,43 @@
       }
       custom.addEventListener('change', updateModelQuestions);
       updateModelQuestions();
+      byId('sample-fill').addEventListener('click', () => {
+        fields.modelDetails.setCustomValidity('');
+        fields.fullName.value = 'Sample Customer';
+        fields.email.value = 'example';
+        fields.thingiverseUrl.value = '6749943';
+        fields.modelDetails.value = 'Stand for a phone';
+        fields.modelSize.value = '80 mm wide';
+        fields.modelImage.value = 'https://example.org/stand.jpg';
+        fields.budget.value = '18';
+        status.hidden = true;
+        custom.focus();
+      });
+      fields.modelDetails.addEventListener('input', () => fields.modelDetails.setCustomValidity(''));
       order.addEventListener('input', () => {
         status.hidden = true;
       });
       order.addEventListener('submit', event => {
         event.preventDefault();
+        if (custom.value === 'yes' && !fields.modelDetails.value.trim()) {
+          fields.modelDetails.setCustomValidity('Enter a description of the model.');
+          fields.modelDetails.reportValidity();
+          return;
+        }
+        review.hidden = parent === window;
         status.hidden = false;
         status.focus();
+      });
+      review.addEventListener('click', () => {
+        if (status.hidden || !order.reportValidity()) return;
+        const request = { budget: Number(fields.budget.value), payment: fields.Payment.value };
+        if (custom.value === 'yes') {
+          request.modelDetails = fields.modelDetails.value.trim();
+          request.modelSize = fields.modelSize.value.trim();
+        } else {
+          request.thingiverseUrl = fields.thingiverseUrl.value;
+        }
+        parent.postMessage({ type: 'printed:review', request }, new URL(location.href).origin);
       });
       if (location.hash === '#order') showOrder(true);
       document.addEventListener('keydown', event => {

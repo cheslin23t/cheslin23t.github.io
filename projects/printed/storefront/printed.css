@@ -913,6 +913,20 @@ html.portfolio-embed::-webkit-scrollbar-track {
 .portfolio-embed .overlay textarea {
   min-height: 80px;
 }
+.portfolio-embed .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.portfolio-embed .card-header h4 {
+  margin: 0;
+}
+.portfolio-embed #review-order:not([hidden]) {
+  display: block;
+  margin-top: 12px;
+}
 .portfolio-embed :focus-visible {
   outline: 3px solid #ff9b50;
   outline-offset: 3px;

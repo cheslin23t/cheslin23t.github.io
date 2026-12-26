@@ -8,20 +8,22 @@
     <meta name="theme-color" content="#090f18" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
-      content="Printed, a 3D printing storefront and order management system built with Flask and MySQL. Browse the storefront, order form, and dashboard." />
+      content="Printed is the Flask and MySQL software Colin built for a 3D printing business with friends. Follow a sample request from the original order form to a print record." />
     <title>Printed — Colin Heslin</title>
     <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/static/assets/favicon.png?v=2" />
     <script src="/static/appearance.js"></script>
-    <link rel="stylesheet" href="/static/index.css?v=folio1" />
+    <link rel="stylesheet" href="/static/index.css?v=folio2" />
     <link rel="stylesheet" href="/static/account.css?v=public-features" />
-    <script src="/static/account.js?v=folio1" defer></script>
+    <script src="/static/account.js?v=folio2" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css?v=studio" />
-    <script src="/static/keyboard.js?v=folio1" defer></script>
+    <script src="/static/keyboard.js?v=folio2" defer></script>
     <link rel="stylesheet" href="/static/portfolio.css?v=folio1" />
     <link rel="stylesheet" href="/static/project-demos.css?v=folio1" />
     <link rel="stylesheet" href="/static/desk/cases.css?v=folio1" />
+    <link rel="stylesheet" href="./review.css?v=1" />
     <script type="module" src="/static/desk/cases.js?v=folio1"></script>
+    <script type="module" src="./review.js?v=1"></script>
   </head>
   <body class="portfolio-theme study" data-ches-keyboard="notes">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -30,8 +32,8 @@
       <nav aria-label="Main navigation">
         <a href="/#work">Work</a>
         <a href="/#other-projects">Archive</a>
-        <a href="/#availability">Calendar</a>
-        <a href="/#contact">Contact</a>
+        <a href="/#availability">Availability</a>
+        <a href="/#contact">About</a>
         <div class="site-account" aria-label="Account">
           <a data-account-login href="https://api.ches.dev/site-auth/login">Sign in</a>
           <a data-account-dashboard href="https://api.ches.dev/auth/if/admin/" hidden>Dashboard</a>
@@ -47,13 +49,18 @@
           <div class="study-intro">
             <h1>Printed</h1>
             <p class="case-deck">
-              A storefront and order dashboard for a 3D printing business built with friends.
+              I built Printed for a 3D printing business I started with friends. We used it to review
+              requests for existing models and custom parts, then track the prints we accepted.
             </p>
             <div class="project-actions">
-              <a class="primary-link" id="launch-store" href="https://ches.dev/3D-Printing-Order-Management/"
+              <a class="primary-link" href="#print-queue" id="review-link" hidden>Review orders</a>
+              <a id="launch-store" href="https://ches.dev/3D-Printing-Order-Management/"
                 >Try the storefront</a
               >
-              <a href="https://github.com/cheslin23t/3D-Printing-Order-Management"
+            </div>
+            <div class="printed-source">
+              Flask · MySQL
+              <a class="source-link" href="https://github.com/cheslin23t/3D-Printing-Order-Management"
                 >GitHub <span data-symbol="upRight"></span
               ></a>
             </div>
@@ -78,7 +85,7 @@
                   fetchpriority="high" />
               </a>
               <figcaption>
-                <strong>Storefront</strong> Select Create Order to try either path with sample details.
+                <strong>Storefront</strong> The original Printed homepage.
               </figcaption>
             </figure>
             <figure id="order-screen">
@@ -113,7 +120,7 @@
                   loading="lazy" />
               </a>
               <figcaption>
-                <strong>Dashboard</strong> The team can update delivery and payment separately.
+                <strong>Dashboard</strong> A print record has separate fields for payment and delivery.
                 <a href="https://ches.dev/3D-Printing-Order-Management/prints.html"
                   >Open the sample dashboard</a
                 >.
@@ -155,7 +162,7 @@
           <header>
             <div>
               <h2 id="store-title">Printed</h2>
-              <p>Sample order. Nothing is sent.</p>
+              <p>Use sample details. Orders stay in this tab.</p>
             </div>
             <a href="https://ches.dev/3D-Printing-Order-Management/" target="_blank" rel="noopener"
               >Open site <span data-symbol="upRight"></span
@@ -173,6 +180,35 @@
             referrerpolicy="no-referrer"
             data-embed="/projects/printed/storefront/"></iframe>
         </dialog>
+        <section id="print-queue" class="order-review" aria-labelledby="queue-title" hidden>
+          <div class="review-heading">
+            <h2 id="queue-title" tabindex="-1">Order review</h2>
+            <button type="button" id="reset-samples" disabled>Reset samples</button>
+          </div>
+          <p>
+            Approve or deny a sample request. Changes stay in this tab.
+            <button type="button" id="add-sample">Try the original order form</button>
+          </p>
+          <div class="queue-board">
+            <section aria-labelledby="pending-title">
+              <h3 id="pending-title">Submissions <span id="pending-count"></span></h3>
+              <ul id="pending-list"></ul>
+              <p id="pending-empty" hidden>All requests reviewed.</p>
+            </section>
+            <section aria-labelledby="active-title">
+              <h3 id="active-title">Active prints <span id="active-count"></span></h3>
+              <ul id="active-list"></ul>
+              <p id="active-empty">Approve a submission to create a print with the same ID.</p>
+            </section>
+            <div class="queue-foot">
+              <p id="review-status" role="status">Two sample submissions are waiting for review.</p>
+              <a class="source-link"
+                href="https://github.com/cheslin23t/3D-Printing-Order-Management/blob/main/modules/admin/index.py#L125-L172"
+                >View the Flask route <span data-symbol="upRight"></span
+              ></a>
+            </div>
+          </div>
+        </section>
         <section class="explain" id="request">
           <h2>Taking an order</h2>
           <div>
@@ -195,23 +231,26 @@
           </div>
         </section>
         <section class="explain">
-          <h2>Tracking a print</h2>
+          <h2>From request to print</h2>
           <div>
             <p>
-              The route checks the budget and payment method, then inserts one row into
-              <code>Submissions</code>. The budget column accepts decimals, but the route calls
-              <code>isdigit()</code> and converts the input to an integer. That limits the form to whole
-              dollars.
+              The order form writes to <code>Submissions</code>. The review page shows rows where
+              <code>Approved</code> and <code>Denied</code> are both zero. Either decision removes the
+              request from that list.
             </p>
             <p>
-              A customer can choose cash before the print is ready. The team records the payment in the
-              <a href="#dashboard-screen">dashboard</a> when the money changes hands. Delivery has its own
-              status.
+              Approval also creates a row in <code>Prints</code>. It keeps the submission ID and copies
+              the budget into <code>PrintCost</code>. The customer’s preferred payment method carries over,
+              while <code>Paid</code> starts at zero.
+            </p>
+            <p>
+              The <a href="#dashboard-screen">dashboard</a> lists prints where <code>Accepted = 1</code>.
+              Hiding a print sets that flag to zero and keeps the record in MySQL.
             </p>
             <a
               class="source-link"
-              href="https://github.com/cheslin23t/3D-Printing-Order-Management/blob/main/modules/orders/index.py#L98-L117"
-              >View the schema and insert <span data-symbol="upRight"></span
+              href="https://github.com/cheslin23t/3D-Printing-Order-Management/blob/main/modules/admin/index.py#L106-L172"
+              >View the review queries <span data-symbol="upRight"></span
             ></a>
           </div>
         </section>

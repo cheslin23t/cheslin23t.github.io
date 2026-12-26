@@ -26,6 +26,24 @@ body.portfolio-theme {
   justify-content: flex-end;
 }
 
+.cpu-masthead .brand {
+  margin-inline-end: auto;
+}
+.cpu-masthead .ches-keys-trigger-label {
+  display: none;
+}
+.cpu-masthead > .ches-keys-trigger {
+  border-radius: 11px;
+  background: var(--surface);
+  margin-inline-start: 12px;
+  min-width: 44px;
+}
+@media (max-width: 40rem) {
+  .cpu-masthead > .ches-keys-trigger kbd {
+    display: none;
+  }
+}
+
 .cpu-masthead > nav > a {
   min-height: 44px;
   display: flex;

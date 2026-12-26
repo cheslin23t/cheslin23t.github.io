@@ -2,6 +2,7 @@
 import os
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -15,9 +16,10 @@ def check_access(page, base):
     allowed = base + "/go/"
     for signed_in, permitted in [(False, True), (True, False), (True, True)]:
         def session(route):
-            tools = [base + "/calendar/"]
+            tools = []
             if permitted:
-                tools.append(allowed)
+                tools.extend([allowed, base + "/calendar/", "https://images.ches.dev/admin",
+                              "https://convert.ches.dev/"])
             route.fulfill(json={"authenticated": signed_in, "toolUrls": tools})
 
         page.route("**/site-auth/session", session)
@@ -29,11 +31,76 @@ def check_access(page, base):
         count = int(signed_in and permitted)
         expect(page.locator(f'a[href="{allowed}"]')).to_have_count(count)
         page.get_by_role("button", name="Quick search").click()
-        page.locator('[aria-label="Search commands"]').fill("Ches Links")
+        field = page.locator('[aria-label="Search commands"]')
         results = page.locator('#ches-keys-dialog [role="option"]')
-        expect(results).to_have_count(count)
+        for query in ["Ches Links", "Ches Drop", "Ches Convert", "Calendar", "file library"]:
+            field.fill(query)
+            expect(results).to_have_count(count)
+        for query in ["login", "log in", "Log-in", "signin", "SSO"]:
+            field.fill(query)
+            if signed_in:
+                expect(results).to_have_count(0)
+            else:
+                expect(results.first).to_contain_text("Sign in")
         page.keyboard.press("Escape")
         page.unroute("**/site-auth/session", session)
+
+
+def check_public(page, base):
+    now = datetime.now(timezone.utc).isoformat()
+    inventory = [
+        dict(id="a", name="A", active=True, state="disabled", category="web"),
+        dict(id="b", name="B", active=True, state="running", category="minecraft"),
+        dict(id="c", name="C", active=False, state="running", category="minecraft"),
+        dict(id="d", name="D", active=True, state="running", category="web",
+             publicUrl="https://images.ches.dev/"),
+    ]
+    page.route("**/v1/services", lambda route: route.fulfill(json=dict(
+        generatedAt=now, stale=False,
+        services=[dict(item, checkedAt=now) for item in inventory])))
+    page.goto(base + "/")
+    expect(page.locator("[data-account-login]")).to_be_visible()
+    expect(page.locator('.account-tools')).to_be_hidden()
+    assert page.evaluate("""() => !!(document.querySelector('#availability')
+      .compareDocumentPosition(document.querySelector('#about')) & Node.DOCUMENT_POSITION_FOLLOWING)""")
+    page.locator("#services").scroll_into_view_if_needed()
+    expect(page.locator(".service-name")).to_have_text(["B", "D", "C", "A"])
+    expect(page.locator("#services-list a")).to_have_count(0)
+    expect(page.locator("#services-list time").first).to_be_hidden()
+    page.locator("#service-detail").click()
+    expect(page.locator("#services-list time").first).to_be_visible()
+    expect(page.locator("#services-status")).to_contain_text("2 of 4")
+    page.locator("#availability").scroll_into_view_if_needed()
+    expect(page.locator("#availability-week-grid")).to_be_visible()
+    page.keyboard.press("Control+k")
+    page.locator('[aria-label="Search commands"]').fill("login")
+    page.keyboard.press("Enter")
+    expect(page.locator(".account-tools")).to_have_js_property("hidden", False)
+    menu = page.locator(".ches-nav-menu > summary")
+    if menu.is_visible():
+        menu.click()
+    expect(page.locator(".account-tools")).to_be_visible()
+    page.locator(".account-tools summary").click()
+    expect(page.locator('.account-tools a[href$="/calendar/"]')).to_be_visible()
+    page.locator('[data-account-logout]').click()
+    expect(page.locator("[data-account-login]")).to_be_visible()
+    page.unroute("**/v1/services")
+
+
+def check_cpu_chapters(page, base):
+    # The renderer can take longer on software-only Chromium.
+    page.set_default_timeout(20000)
+    page.goto(base + "/cpu/")
+    page.keyboard.press("Control+k")
+    page.locator('[aria-label="Search commands"]').fill("login")
+    expect(page.locator('#ches-keys-dialog [role="option"]').first).to_contain_text("Sign in", timeout=10000)
+    page.keyboard.press("Escape")
+    for term, anchor in [("ROM", "rom"), ("Recorded replay", "run")]:
+        page.locator(".ches-keys-trigger").click()
+        page.locator('[aria-label="Search commands"]').fill(term)
+        expect(page.locator('#ches-keys-dialog [role="option"]').first).to_contain_text(term)
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(base + "/cpu/#" + anchor)
 
 
 def check_printed(page, base, touch):
@@ -96,6 +163,25 @@ def check_printed(page, base, touch):
     expect(frame.locator('[name="fullName"]')).to_have_value("")
     activate(page.locator("#store-demo [data-close]"))
     expect(page.locator("#store-demo")).to_be_hidden()
+    activate(page.locator("#add-sample"))
+    activate(frame.locator("#sample-fill"))
+    frame.locator("#customModelAddon").select_option("yes")
+    frame.locator("#payment").select_option("Cash")
+    activate(submit)
+    activate(frame.locator("#review-order"))
+    expect(page.locator("#pending-count")).to_have_text("3")
+    expect(page.locator("#request-1045")).to_contain_text("Stand for a phone")
+    expect(page.locator("#print-queue")).not_to_contain_text("Sample Customer")
+    activate(page.get_by_role("button", name="Approve submission #1045"))
+    expect(page.locator("#print-1045")).to_contain_text("$18 · Cash · Unpaid")
+    expect(page.locator("#print-1045")).to_be_focused()
+    activate(page.get_by_role("button", name="Deny submission #1043"))
+    expect(page.locator("#pending-count")).to_have_text("1")
+    expect(page.locator("#active-count")).to_have_text("1")
+    activate(page.get_by_role("button", name="Hide print #1045"))
+    expect(page.locator("#active-empty")).to_be_visible()
+    activate(page.locator("#reset-samples"))
+    expect(page.locator("#pending-count")).to_have_text("2")
     page.remove_listener("request", record)
     resources = {root + file for file in ("", "bootstrap.min.css", "fonts.css", "printed.css")}
     assert requests and all(verb == "GET" and url in resources for verb, url in requests), requests
@@ -122,8 +208,10 @@ def run(browser, base, touch):
     page = context.new_page()
     page.set_default_timeout(6000)
     page.on("pageerror", lambda error: errors.append(str(error)))
+    check_public(page, base)
     check_access(page, base)
     check_printed(page, base, touch)
+    check_cpu_chapters(page, base)
     assert not errors and not blocked, (errors, blocked)
     context.close()
     print("Passed", "touch" if touch else "desktop")

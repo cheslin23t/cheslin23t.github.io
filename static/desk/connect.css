@@ -190,8 +190,7 @@
 }
 .minor-detail p,
 .services-status,
-.services-source,
-.service-group ul {
+.services-source {
   margin: 0;
 }
 .minor-detail a,
@@ -205,7 +204,6 @@
 }
 .minor-detail a:hover,
 .services-source a:hover,
-a.service-name:hover,
 .profile-address:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -251,22 +249,11 @@ a.service-name:hover,
 }
 .services-list {
   margin: 22px 0 12px;
+  list-style: none;
+  padding: 0;
 }
 .services-list:empty {
   min-height: 132px;
-}
-.service-group + .service-group {
-  margin-top: 16px;
-}
-.service-group h3 {
-  color: var(--muted);
-  font: 560 0.855rem var(--sans);
-  padding: 0 0 7px;
-  border-bottom: 1px solid var(--line);
-}
-.service-group ul {
-  list-style: none;
-  padding: 0;
 }
 .service-row {
   display: grid;
@@ -285,12 +272,9 @@ a.service-name:hover,
   overflow-wrap: anywhere;
   letter-spacing: -0.015em;
 }
-a.service-name::after {
-  content: ' ↗';
-  color: var(--muted);
-}
 .service-state {
   display: inline-flex;
+  justify-self: end;
   align-items: center;
   gap: 6px;
   font-weight: 600;
@@ -315,10 +299,13 @@ a.service-name::after {
 .records [data-tone='neutral'] {
   color: var(--muted);
 }
-.service-row time {
-  grid-column: 1/-1;
+.service-category, .service-row time {
   color: var(--muted);
   font-size: 0.79rem;
+}
+.service-row time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .services-list:not(.with-times) time {
   display: none;
@@ -342,9 +329,25 @@ a.service-name::after {
   grid-template-columns: 1fr 1fr;
   gap: clamp(40px, 6vw, 105px);
   align-items: center;
-  /* Keep the globe controls above the sticky masthead after a calendar jump. */
-  padding-block: var(--connect-gap) max(72px, var(--connect-gap));
+  padding-block: var(--connect-gap);
   border-top: 1px solid var(--line);
+}
+.bio {
+  font-size: clamp(1rem, 1.28vw, 1.16rem);
+  line-height: 1.68;
+  color: var(--muted);
+  max-width: 45ch;
+  margin: 18px 0 0;
+  text-wrap: pretty;
+}
+.bio a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: .2em;
+}
+.bio a:hover {
+  text-decoration-color: var(--accent);
 }
 .profile-address {
   display: inline-flex;
@@ -829,14 +832,6 @@ a.service-name::after {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
-  .services-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px 30px;
-  }
-  .service-group + .service-group {
-    margin-top: 0;
-  }
   .records h2 {
     font-size: 2rem;
   }
@@ -923,12 +918,6 @@ a.service-name::after {
   .minor-detail {
     font-size: 0.9rem;
     padding: 0 16px 13px;
-  }
-  .services-list {
-    display: block;
-  }
-  .service-group + .service-group {
-    margin-top: 19px;
   }
   .service-name {
     font-size: 0.97rem;

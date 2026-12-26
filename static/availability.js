@@ -1,9 +1,8 @@
 "use strict";
 (() => {
   const panel = document.querySelector("#availability");
-  const link = document.querySelector(".availability-link");
-  if (!panel || !link) return;
-  const labels = document.querySelectorAll("[data-availability-label]");
+  if (!panel) return;
+  const status = panel.querySelector("[data-availability-label]");
   const detail = panel.querySelector("#availability-detail");
   const checked = panel.querySelector("#availability-checked");
   const weekStatus = panel.querySelector("#availability-week-status");
@@ -23,7 +22,7 @@
     minute: "2-digit",
     timeZoneName: "short",
   });
-  const visible = new Set();
+  let visible = false;
   let snapshot;
   let receivedAt = -Infinity;
   let lastStarted = -Infinity;
@@ -49,7 +48,7 @@
   let clockLabel;
   let paused = false;
   let failed = false;
-  const eligible = () => visible.size > 0 && !document.hidden && !paused;
+  const eligible = () => visible && !document.hidden && !paused;
   const date = (value) =>
     typeof value === "string" && Number.isFinite(Date.parse(value))
       ? Date.parse(value)
@@ -421,16 +420,14 @@
         : snapshot.availability;
     const label =
       state === "free"
-        ? "Calendar free"
+        ? "No events right now"
         : state === "busy"
-          ? "Calendar busy"
+          ? "Busy right now"
           : outdated
-            ? "Calendar may be outdated"
-            : "Calendar unavailable";
-    labels.forEach((element) => setText(element, label));
-    [panel, link].forEach((element) => {
-      element.dataset.availability = state;
-    });
+            ? "Schedule may be outdated"
+            : "Schedule unavailable";
+    setText(status, label);
+    panel.dataset.availability = state;
     let text = note;
     if (state === "busy") {
       const event = snapshot.event;
@@ -438,7 +435,7 @@
         event && event.start <= Date.now() && event.end > Date.now();
       text = activeEvent
         ? `${event.title}${event.allDay ? " · All day" : ""}. Ends ${format.format(event.end)}.`
-        : "Busy.";
+        : "";
       text += ` ${note}`;
     } else if (state === "free" && snapshot.nextChange) {
       text = `Free until ${format.format(snapshot.nextChange)}. ${note}`;
@@ -449,7 +446,7 @@
     setText(
       checked,
       snapshot?.checkedAt
-        ? `Calendar synced ${format.format(snapshot.checkedAt)}`
+        ? `Last checked ${format.format(snapshot.checkedAt)}`
         : "",
     );
     if (eligible() && snapshot && !failed && !outdated) {
@@ -521,21 +518,16 @@
     if (snapshot) render();
     schedule();
   }
-  labels.forEach((element) => setText(element, "Checking calendar…"));
+  setText(status, "Checking availability…");
   renderWeek();
   if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) =>
-        entry.isIntersecting
-          ? visible.add(entry.target)
-          : visible.delete(entry.target),
-      );
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
       updateActivity();
-    });
-    observer.observe(link);
+    }, { rootMargin: "360px 0px" });
     observer.observe(panel);
   } else {
-    visible.add(panel);
+    visible = true;
     updateActivity();
   }
   document.addEventListener("visibilitychange", updateActivity);

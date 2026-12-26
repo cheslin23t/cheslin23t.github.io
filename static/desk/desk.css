@@ -170,33 +170,6 @@ body.home::before {
   background: #d2fff6;
   color: #07101e;
 }
-.identity .availability-link {
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--mist);
-  margin-top: 14px;
-  gap: 9px;
-}
-.identity .availability-link .symbol {
-  width: 14px;
-}
-.identity .availability-link:hover {
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.identity .availability-dot {
-  width: 8px;
-  height: 8px;
-  flex-basis: 8px;
-  box-shadow: 0 0 0 4px #ffffff1a;
-}
-.identity .availability-link[data-availability='free'] .availability-dot {
-  box-shadow:
-    0 0 0 4px #60f0ba18,
-    0 0 14px #60f0ba66;
-}
-
 .identity :focus-visible {
   outline: 3px solid #8fffea;
   outline-offset: 4px;

@@ -13,18 +13,18 @@
     <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/static/assets/favicon.png?v=2" />
     <script src="/static/appearance.js"></script>
-    <link rel="stylesheet" href="/static/index.css?v=folio1" />
+    <link rel="stylesheet" href="/static/index.css?v=folio2" />
     <script src="/static/index.js?v=folio1" defer></script>
-    <script type="module" src="/static/services.js?v=studio"></script>
-    <script src="/static/availability.js?v=folio1" defer></script>
+    <script type="module" src="/static/services.js?v=folio2"></script>
+    <script src="/static/availability.js?v=folio2" defer></script>
     <link rel="stylesheet" href="/static/account.css?v=public-features" />
-    <script src="/static/account.js?v=folio1" defer></script>
+    <script src="/static/account.js?v=folio2" defer></script>
     <link rel="stylesheet" href="/static/keyboard.css?v=studio" />
-    <script src="/static/keyboard.js?v=folio1" defer></script>
+    <script src="/static/keyboard.js?v=folio2" defer></script>
     <link rel="stylesheet" href="/static/portfolio.css?v=folio1" />
     <link rel="stylesheet" href="/static/project-demos.css?v=folio1" />
-    <link rel="stylesheet" href="/static/desk/desk.css?v=folio1" />
-    <link rel="stylesheet" href="/static/desk/connect.css?v=folio1" />
+    <link rel="stylesheet" href="/static/desk/desk.css?v=folio2" />
+    <link rel="stylesheet" href="/static/desk/connect.css?v=folio2" />
     <script type="module" src="/static/desk/clock.js?v=folio1"></script>
     <script type="module" src="/static/desk/icons.js?v=folio1"></script>
     <script type="module" src="/static/desk/commands.js?v=folio1"></script>
@@ -36,8 +36,8 @@
       <nav aria-label="Main navigation">
         <a href="/#work">Work</a>
         <a href="/#other-projects">Archive</a>
-        <a href="/#availability">Calendar</a>
-        <a href="/#contact">Contact</a>
+        <a href="/#availability">Availability</a>
+        <a href="/#contact">About</a>
         <div class="site-account" aria-label="Account">
           <a data-account-login href="https://api.ches.dev/site-auth/login">Sign in</a>
           <a data-account-dashboard href="https://api.ches.dev/auth/if/admin/" hidden>Dashboard</a>
@@ -67,10 +67,6 @@
                 >GitHub <span data-symbol="upRight"></span
               ></a>
             </div>
-            <a class="availability-link" href="#availability">
-              <span class="availability-dot" aria-hidden="true"></span
-              ><span data-availability-label>Calendar availability</span><span data-symbol="right"></span>
-            </a>
           </div>
         </div>
       </section>
@@ -96,7 +92,7 @@
                 <a href="/projects/printed/">Printed <span data-symbol="arrow"></span></a>
               </h3>
               <span>Flask · MySQL</span>
-              <p>A storefront and order dashboard for a 3D printing business built with friends.</p>
+              <p>Review 3D printing requests and see how an approved order becomes a print record.</p>
             </div>
           </article>
           <article id="project-badavo" class="work-item" aria-labelledby="badavo-title">
@@ -433,7 +429,7 @@ Aliases: v, val, item, it, itm</pre>
               </p>
               <div id="service-meter" aria-hidden="true"></div>
             </div>
-            <div id="services-list" class="services-list" aria-busy="false"></div>
+            <ul id="services-list" class="services-list" aria-busy="false"></ul>
             <p class="services-source">
               <a href="https://api.ches.dev/v1/services">Public API <span data-symbol="upRight"></span></a>
               <span id="services-updated"></span>
@@ -441,56 +437,10 @@ Aliases: v, val, item, it, itm</pre>
           </div>
         </section>
       </div>
-      <section class="about" id="contact" aria-labelledby="contact-title">
-        <div class="contact-info" id="about">
-          <h2 id="contact-title">Contact</h2>
-          <div class="reach">
-            <a class="email" href="mailto:colin@ches.dev">colin@ches.dev</a>
-            <button
-              type="button"
-              id="copy-email"
-              aria-label="Copy email address"
-              title="Copy email address"
-              disabled
-              data-symbol="copy"></button>
-            <span id="copy-status" role="status"></span>
-          </div>
-          <a class="profile-address" href="https://github.com/cheslin23t"
-            >github.com/cheslin23t <span data-symbol="upRight"></span
-          ></a>
-        </div>
-        <section id="time-card" class="time-card" aria-labelledby="time-title">
-          <div class="earth-frame">
-            <canvas id="earth" aria-hidden="true" width="640" height="640"></canvas>
-          </div>
-          <div class="city-time">
-            <h3 id="time-title">New York</h3>
-            <time id="ny-time">Eastern time</time>
-            <span id="ny-today"></span>
-          </div>
-          <div class="compare" hidden>
-            <label class="time-label"
-              ><span data-symbol="globe"></span
-              ><select aria-label="Compare time in another city" id="city-zone"></select
-              ><span data-symbol="chevron"></span
-            ></label>
-            <time id="city-time"></time>
-            <span id="city-today"></span>
-          </div>
-          <a class="find-time" href="#availability">Find a time <span data-symbol="down"></span></a>
-          <button
-            type="button"
-            id="spin-reset"
-            aria-label="Recenter globe"
-            title="Recenter globe"
-            data-symbol="restore"
-            hidden></button>
-        </section>
-      </section>
       <section class="contact" aria-label="Schedule">
         <div class="availability" id="availability" aria-labelledby="availability-heading">
           <div>
-            <h2 id="availability-heading" class="micro">Calendar availability</h2>
+            <h2 id="availability-heading" class="micro">Availability</h2>
             <p class="availability-state" role="status">
               <span class="availability-dot" aria-hidden="true"></span
               ><span data-availability-label>Live status requires JavaScript</span>
@@ -576,6 +526,58 @@ Aliases: v, val, item, it, itm</pre>
             </div>
           </section>
         </div>
+      </section>
+      <section class="about" id="contact" aria-labelledby="contact-title">
+        <div class="contact-info" id="about">
+          <h2 id="contact-title">About me</h2>
+          <p class="bio">
+            I’m Colin Heslin, a developer in New York. I wrote the software for
+            <a href="/projects/printed/">Printed</a>, a 3D printing business I started with friends.
+            I also built <a href="/projects/badavo/">BadAvo</a> for iPhone and an
+            <a href="/cpu/">8-bit computer</a> in Minecraft.
+          </p>
+          <div class="reach">
+            <a class="email" href="mailto:colin@ches.dev">colin@ches.dev</a>
+            <button
+              type="button"
+              id="copy-email"
+              aria-label="Copy email address"
+              title="Copy email address"
+              disabled
+              data-symbol="copy"></button>
+            <span id="copy-status" role="status"></span>
+          </div>
+          <a class="profile-address" href="https://github.com/cheslin23t"
+            >github.com/cheslin23t <span data-symbol="upRight"></span
+          ></a>
+        </div>
+        <section id="time-card" class="time-card" aria-labelledby="time-title">
+          <div class="earth-frame">
+            <canvas id="earth" aria-hidden="true" width="640" height="640"></canvas>
+          </div>
+          <div class="city-time">
+            <h3 id="time-title">New York</h3>
+            <time id="ny-time">Eastern time</time>
+            <span id="ny-today"></span>
+          </div>
+          <div class="compare" hidden>
+            <label class="time-label"
+              ><span data-symbol="globe"></span
+              ><select aria-label="Compare time in another city" id="city-zone"></select
+              ><span data-symbol="chevron"></span
+            ></label>
+            <time id="city-time"></time>
+            <span id="city-today"></span>
+          </div>
+          <a class="find-time" href="#availability">Find a time <span data-symbol="up"></span></a>
+          <button
+            type="button"
+            id="spin-reset"
+            aria-label="Recenter globe"
+            title="Recenter globe"
+            data-symbol="restore"
+            hidden></button>
+        </section>
       </section>
       <noscript
         ><p class="no-js">

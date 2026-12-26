@@ -26,6 +26,13 @@ export function serviceState(service) {
     filter: disabled ? 'disabled' : online ? 'online' : 'attention',
   };
 }
+function servicePriority(service) {
+  const { online, disabled } = serviceState(service);
+  return online ? 0 : disabled ? 2 : 1;
+}
+export function compareServices(a, b) {
+  return servicePriority(a) - servicePriority(b) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
+}
 export function categoryTitle(category) {
   return category === 'web' ? 'Web' : category === 'minecraft' ? 'Minecraft' : category || 'Other';
 }

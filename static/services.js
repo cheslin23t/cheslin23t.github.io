@@ -1,5 +1,4 @@
-import { serviceState, categoryTitle, setTime } from "./service-state.js";
-("use strict");
+import { serviceState, compareServices, categoryTitle, setTime } from "./service-state.js?v=folio2";
 (() => {
   const section = document.querySelector("#services");
   if (!section) return;
@@ -13,7 +12,6 @@ import { serviceState, categoryTitle, setTime } from "./service-state.js";
     detail.setAttribute("aria-pressed", String(show));
     list.classList.toggle("with-times", show);
   });
-  const groups = new Map();
   const rows = new Map();
   const clock = new Intl.DateTimeFormat(undefined, {
     hour: "numeric",
@@ -29,14 +27,6 @@ import { serviceState, categoryTitle, setTime } from "./service-state.js";
   const setMessage = text => {
     if (message.textContent !== text) message.textContent = text;
   };
-  function safeUrl(value) {
-    try {
-      const url = new URL(value);
-      return ["https:", "http:"].includes(url.protocol) ? url.href : null;
-    } catch {
-      return null;
-    }
-  }
   function reconcile(parent, children) {
     const keep = new Set(children);
     for (const child of [...parent.children]) if (!keep.has(child)) child.remove();
@@ -80,61 +70,36 @@ import { serviceState, categoryTitle, setTime } from "./service-state.js";
     }
     const stale = outdated || snapshot.stale;
     section.dataset.stale = String(stale);
-    const services = [...snapshot.services].sort(
-      (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
-    );
-    const categories = [...new Set(services.map(service => service.category))].sort((a, b) => {
-      const rank = name => (name === "web" ? 0 : name === "minecraft" ? 1 : 2);
-      return rank(a) - rank(b) || a.localeCompare(b);
-    });
+    const services = [...snapshot.services].sort(compareServices);
     const currentIds = new Set(services.map(service => service.id));
     for (const id of rows.keys()) if (!currentIds.has(id)) rows.delete(id);
-    const groupElements = categories.map(category => {
-      if (!groups.has(category)) {
-        const group = document.createElement("div");
-        group.className = "service-group";
-        const heading = document.createElement("h3");
-        heading.textContent = categoryTitle(category);
-        const entries = document.createElement("ul");
-        group.append(heading, entries);
-        groups.set(category, { group, entries });
+    const entries = services.map(service => {
+      if (!rows.has(service.id)) {
+        const row = document.createElement("li");
+        row.className = "service-row";
+        row.dataset.serviceId = service.id;
+        // A published health check is independent of permission to open the app.
+        const name = document.createElement("span");
+        name.className = "service-name";
+        const state = document.createElement("span");
+        state.className = "service-state";
+        const category = document.createElement("span");
+        category.className = "service-category";
+        const time = document.createElement("time");
+        row.append(name, state, category, time);
+        rows.set(service.id, { row, name, state, category, time });
       }
-      const { group, entries } = groups.get(category);
-      const children = services
-        .filter(service => service.category === category)
-        .map(service => {
-          if (!rows.has(service.id)) {
-            const row = document.createElement("li");
-            row.className = "service-row";
-            row.dataset.serviceId = service.id;
-            const state = document.createElement("span");
-            state.className = "service-state";
-            const time = document.createElement("time");
-            row.append(document.createElement("span"), state, time);
-            rows.set(service.id, { row, state, time });
-          }
-          const { row, state, time } = rows.get(service.id);
-          const url = safeUrl(service.publicUrl);
-          let name = row.firstElementChild;
-          if ((name.tagName === "A") !== Boolean(url)) {
-            const replacement = document.createElement(url ? "a" : "span");
-            name.replaceWith(replacement);
-            name = replacement;
-          }
-          name.className = "service-name";
-          name.textContent = service.name;
-          if (url) name.href = url;
-          const view = serviceState(service);
-          state.textContent = stale ? "Last known " + view.label.toLowerCase() : view.label;
-          state.dataset.tone = stale && !view.disabled ? "neutral" : view.tone;
-          setTime(time, service.checkedAt);
-          return row;
-        });
-      reconcile(entries, children);
-      return group;
+      const { row, name, state, category, time } = rows.get(service.id);
+      name.textContent = service.name;
+      category.textContent = categoryTitle(service.category);
+      const view = serviceState(service);
+      const label = view.online ? "Online" : view.label;
+      state.textContent = stale ? "Last known " + label.toLowerCase() : label;
+      state.dataset.tone = stale && !view.disabled ? "neutral" : view.tone;
+      setTime(time, service.checkedAt);
+      return row;
     });
-    reconcile(list, groupElements);
-    for (const category of groups.keys()) if (!categories.includes(category)) groups.delete(category);
+    reconcile(list, entries);
     const online = services.filter(service => serviceState(service).online).length;
     detail.hidden = !services.length;
     meter.replaceChildren(
@@ -204,7 +169,7 @@ import { serviceState, categoryTitle, setTime } from "./service-state.js";
     if (snapshot && Date.now() - Date.parse(snapshot.generatedAt) > 60000) render(true);
     schedule();
   }
-  setMessage("Availability updates when this section is in view.");
+  setMessage("Service checks load here as you scroll.");
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(
       ([entry]) => {
