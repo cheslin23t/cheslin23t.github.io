@@ -14,7 +14,7 @@
     <link rel="icon" type="image/png" sizes="64x64" href="/static/assets/favicon.png?v=2" />
     <script src="/static/appearance.js"></script>
     <link rel="stylesheet" href="/static/navigation.css?v=1" />
-    <script src="/static/navigation.js?v=1"></script>
+    <script src="/static/navigation.js?v=2"></script>
     <link rel="stylesheet" href="/static/index.css?v=folio2" />
     <link rel="stylesheet" href="/static/account.css?v=public-features" />
     <script src="/static/account.js?v=loading1" defer></script>
@@ -24,9 +24,9 @@
     <link rel="stylesheet" href="/static/project-demos.css?v=folio1" />
     <link rel="stylesheet" href="/static/desk/cases.css?v=folio1" />
     <link rel="stylesheet" href="./review.css?v=1" />
-    <script type="module" src="/static/desk/cases.js?v=loading1"></script>
-    <script type="module" src="./review.js?v=loading1"></script>
-    <link rel="stylesheet" href="/static/loading.css?v=1" />
+    <script type="module" src="/static/desk/cases.js?v=loading2"></script>
+    <script type="module" src="./review.js?v=loading2"></script>
+    <link rel="stylesheet" href="/static/loading.css?v=2" />
     <script src="/static/loading.js?v=1" defer></script>
   </head>
   <body class="portfolio-theme study" data-ches-keyboard="notes">
@@ -181,11 +181,13 @@
           <div id="store-loading" class="skeleton store-skeleton" aria-hidden="true" hidden>
             <i></i><i></i><i></i><i></i>
           </div>
-          <iframe
-            title="Printed storefront and customer order form"
-            sandbox="allow-scripts allow-forms"
-            referrerpolicy="no-referrer"
-            data-embed="/projects/printed/storefront/"></iframe>
+          <template id="store-template">
+            <iframe
+              title="Printed storefront and customer order form"
+              sandbox="allow-scripts allow-forms"
+              referrerpolicy="no-referrer"
+              data-embed="/projects/printed/storefront/"></iframe>
+          </template>
         </dialog>
         <section id="print-queue" class="order-review" aria-labelledby="queue-title" hidden>
           <div class="review-heading">

@@ -208,8 +208,21 @@ img[data-loading-image] {
   background-size: calc(100% / 32) calc(100% / 15);
   margin-block: 34px;
 }
+/* Lay out the archive at its real size before revealing it. */
+#store-demo[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+#store-demo :is(iframe, .store-skeleton) {
+  grid-area: 2 / 1;
+}
+@media (any-pointer: coarse) {
+  #store-demo[open] { grid-template-rows: minmax(0, 1fr) auto; }
+  #store-demo :is(iframe, .store-skeleton) { grid-area: 1 / 1; }
+  #store-demo header { grid-row: 2; }
+}
 .store-skeleton {
-  flex: 1;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -228,8 +241,6 @@ img[data-loading-image] {
 .store-skeleton > i:nth-child(3) { width: 32%; }
 .store-skeleton > i:last-child { width: 10rem; height: 48px; }
 #store-demo iframe[aria-busy='true'] {
-  height: 0;
-  flex: none;
   visibility: hidden;
 }
 /* A small stack of translucent boards fits the real viewer's reserved frame. */
@@ -308,6 +319,13 @@ img[data-loading-image] {
   .times-skeleton { min-height: 410px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  #store-demo[open]::backdrop,
+  #store-demo iframe:not([aria-busy]) {
+    animation: archive-ready 210ms ease-out;
+  }
+  @keyframes archive-ready {
+    from { opacity: .45; }
+  }
   .skeleton:not([hidden]) :is(i, .skeleton-dots),
   [data-account-login][aria-busy='true']:not(:focus, :hover),
   .state-strip[aria-busy='true'] b {

@@ -12,6 +12,8 @@ The preview opens in the public view. Choose **Sign in** to start a local sample
 
 ## Things to try
 
+Open a project and use the browser’s Back and Forward buttons. Check the project scroll position and the direction of travel. Enable Reduce Motion in the system settings and repeat. The same history and links should work without animation. To see pending layouts, throttle the network in browser developer tools, disable cache and reload. The layouts follow individual requests, so a quick response may skip the effect entirely.
+
 Open the small **i** on the photograph for the location, capture date and credit. Browse with the arrows, arrow keys or a swipe. Picking a photo keeps it in place until you switch **Auto-rotate** back on or reload. Rotation pauses while the viewer is open, the tab is hidden or the introduction is off screen.
 
 1. Open [Printed](http://127.0.0.1:3015/projects/printed/). Choose **Review orders** to approve or deny an example, inspect its print ID and hide a print. The archived order form lets you fill sample details and select **Review this sample** to add the request to the same local queue. Customer fields stay in the sandbox. Closing the form discards those fields and reloading resets the queue. You can also enlarge the original screenshots and navigate with the arrow keys or a swipe.

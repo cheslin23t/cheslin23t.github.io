@@ -4,7 +4,10 @@
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const nav = window.navigation;
-  const transitions = 'onpagereveal' in window && 'onpageswap' in window;
+  // An older server can mount the workspace after the document was painted.
+  // In that case animate the actual workspace as soon as it is ready.
+  const mounted = root.dataset.chesTransition === 'mount';
+  const transitions = !mounted && 'onpagereveal' in window && 'onpageswap' in window;
   const easing = 'cubic-bezier(.2,.7,.2,1)';
   let fade;
   let entered = false;
@@ -22,12 +25,27 @@
     fade = null;
   }
 
+  // A deferred app bootstrap may run between the first paint and pageshow.
+  // Set the travel direction before the browser samples any new keyframes.
+  direction(nav?.activation);
+
   function enter(event) {
     if (entered) return;
     entered = true;
     restore();
     const sign = direction(nav?.activation);
-    if (reduced.matches || event?.viewTransition || event?.hasUAVisualTransition) return;
+    const transition = event?.viewTransition || document.activeViewTransition;
+    if (transition) {
+      // A browser may decline a snapshot after pagereveal, e.g. if another
+      // page was requested before painting or the viewport changed.
+      transition.ready.catch(() => {
+        if (entered && !document.hidden && !event?.hasUAVisualTransition) appear(sign);
+      });
+    } else if (!event?.hasUAVisualTransition) appear(sign);
+  }
+
+  function appear(sign) {
+    if (reduced.matches) return;
     // Used on cross-origin entries, older browsers and history restores that
     // don't have a previous frame. Leave persistent toolbars in place.
     const content = document.querySelector('body > main') || document.body;
@@ -56,12 +74,16 @@
 
   addEventListener('pageswap', event => {
     if (!event.viewTransition) return;
+    // A new navigation can interrupt the outgoing snapshot. Its rejection
+    // is expected and there is nothing to repaint on the outgoing page.
+    event.viewTransition.ready.catch(() => {});
     restore();
     direction(event.activation);
   });
   addEventListener('pagereveal', enter);
   addEventListener('pageshow', event => {
     // On restored pages a supported pagereveal can follow pageshow.
+    if (event.persisted) direction(nav?.activation);
     if (!transitions) enter(event);
     else requestAnimationFrame(() => enter(event));
   });
@@ -78,7 +100,7 @@
     target.animate?.([{ opacity: .66 }, { opacity: 1 }], { duration: 240, easing });
   });
   if (!transitions) {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enter, { once: true });
+    if (!mounted && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enter, { once: true });
     else enter();
   } else if (document.readyState === 'complete') {
     // Some app shells attach the module after their first paint.

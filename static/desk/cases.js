@@ -156,27 +156,35 @@ for (const dialog of document.querySelectorAll('.study #main dialog')) {
 // same-origin access and its CSP blocks submissions and remote requests.
 const demo = document.getElementById('store-demo');
 if (demo?.showModal) {
-  const frame = demo.querySelector('iframe');
+  const template = document.getElementById('store-template');
   const loading = document.getElementById('store-loading');
+  let frame;
   let timeout;
-  function ready() {
+  function ready(current) {
+    if (current !== frame) return;
     clearTimeout(timeout);
     demo.removeAttribute('aria-busy');
     frame.removeAttribute('aria-busy');
     loading.hidden = true;
   }
-  frame.addEventListener('load', () => {
-    if (frame.hasAttribute('src')) ready();
-  });
   demo.addEventListener('ches:open-store', event => {
+    if (demo.open) return;
+    // Use a fresh browsing context so a previous about:blank load cannot
+    // reveal the old order form or consume input during a quick reopen.
+    clearTimeout(timeout);
+    frame?.remove();
+    frame = template.content.querySelector('iframe').cloneNode(false);
+    const current = frame;
     demo.setAttribute('aria-busy', 'true');
     loading.hidden = false;
     frame.setAttribute('aria-busy', 'true');
+    frame.addEventListener('load', () => ready(current), { once: true });
     frame.src = frame.dataset.embed + (event.detail === 'order' ? '#order' : '');
+    demo.append(frame);
     demo.showModal();
     // A failed navigation can leave an iframe without a load event. Always
     // release its cover and leave the original-site and close controls available.
-    timeout = setTimeout(ready, 15000);
+    timeout = setTimeout(() => ready(current), 15000);
   });
   document.getElementById('launch-store').addEventListener('click', event => {
     if (!primaryClick(event)) return;
@@ -184,10 +192,12 @@ if (demo?.showModal) {
     demo.dispatchEvent(new CustomEvent('ches:open-store', { detail: location.hash === '#order-screen' ? 'order' : '' }));
   });
   window.addEventListener('message', event => {
-    if (demo.open && event.source === frame.contentWindow && event.data === 'printed:close') demo.close();
+    if (demo.open && frame && event.source === frame.contentWindow && event.data === 'printed:close') demo.close();
   });
   demo.addEventListener('close', () => {
-    ready();
-    frame.removeAttribute('src');
+    if (demo.open || !frame) return;
+    ready(frame);
+    frame.remove();
+    frame = null;
   });
 }
