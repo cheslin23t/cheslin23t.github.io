@@ -8,7 +8,8 @@ This inventory covers the portfolio, its project pages, Calendar and Service sta
 | --- | --- |
 | HTML and CSS `color-scheme` | The portfolio declares light and dark support before the first render. Native controls and scrollbars follow the active scheme. Printed’s original storefront has its own dark palette inside the viewer. |
 | `prefers-color-scheme`, media-specific `theme-color` and `picture` | Changing the OS appearance updates surfaces, browser chrome in supporting browsers, and the opening landscape without reloading. Project screenshots keep their native colors. |
-| `prefers-reduced-motion` | Reduces transitions, entrance effects and globe motion while preserving interactive controls. |
+| `prefers-reduced-motion` | Reduces transitions, entrance effects and globe motion. Automatic background changes are off by default. |
+| `srcset`, `picture`, image decoding, `Save-Data`, `prefers-reduced-data` | Responsive photos load one at a time. The first frame remains visible while the next decodes. Data saving disables automatic rotation by default where supported. |
 | `prefers-reduced-transparency`, `prefers-contrast`, `forced-colors` | Supports opaque panels, higher-contrast controls and system colors. The landscape and decorative globe are hidden in high-contrast mode. |
 | `@supports`, `backdrop-filter`, `corner-shape: superellipse()` | Enhances a solid, rounded base where supported. Blur is limited to selected surfaces and can turn off on slow devices. |
 | Viewport metadata, safe area insets, `dvh`, `svh` | Keeps zoom available and leaves room for browser chrome and device insets. On touch devices the embedded storefront fills the screen above a bottom toolbar. |

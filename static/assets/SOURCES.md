@@ -22,7 +22,7 @@ The JB-X help lookup uses the seven command declarations and 21 aliases in [sys.
 
 Manrope and IBM Plex Mono are served locally. See [Manrope’s OFL](fonts/Manrope-OFL.txt) and [IBM Plex’s license](fonts/IBM-Plex-LICENSE.txt). The site uses the original c-and-dot favicon. Interface and Quick Search glyphs use a [Lucide 0.468.0](https://www.npmjs.com/package/lucide-static/v/0.468.0) subset under the [supplied license](Lucide-LICENSE.txt).
 
-The Dawn and Dusk panoramas are generated illustrations retained from the earlier design. They appear behind the introduction and on the central sign-in screen. Project images come from the projects themselves.
+The four opening photographs are by Colin Heslin. The Adirondack High Peaks and Gothics views were taken on August 9, 2026, and the Catskills view on February 21, 2025. Colin supplied the season and location for the sunset at Baha Mar in Nassau in summer 2023. The sunset uses the panoramic edit of his photograph. Public WebP copies omit camera metadata and coordinates. The photo viewer uses local capture times when known.
 
 ## Public data
 

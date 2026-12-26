@@ -12,6 +12,8 @@ The preview opens in the public view. Choose **Sign in** to start a local sample
 
 ## Things to try
 
+Open the small **i** on the photograph for the location, capture date and credit. Browse with the arrows, arrow keys or a swipe. Picking a photo keeps it in place until you switch **Auto-rotate** back on or reload. Rotation pauses while the viewer is open, the tab is hidden or the introduction is off screen.
+
 1. Open [Printed](http://127.0.0.1:3015/projects/printed/). Choose **Review orders** to approve or deny an example, inspect its print ID and hide a print. The archived order form lets you fill sample details and select **Review this sample** to add the request to the same local queue. Customer fields stay in the sandbox. Closing the form discards those fields and reloading resets the queue. You can also enlarge the original screenshots and navigate with the arrow keys or a swipe.
 2. Open any of the three BadAvo screens from the homepage. In [the dataset explorer](http://127.0.0.1:3015/projects/badavo/#data-lab-title), compare random photo splits with splits by avocado. The experiment measures overlap between sets.
 3. In [JB-X](http://127.0.0.1:3015/projects/jb-x/), try `help val`, `help value` and `help calc`. Change the import order to inspect the two functions registered for `calc`. The preview reads the Python command definitions locally. The original CLI handles item requests.

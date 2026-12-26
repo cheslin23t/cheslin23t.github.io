@@ -1,4 +1,4 @@
-/* The sky belongs to the opening only. The work below uses system surfaces. */
+/* The photograph belongs to the opening only. The work below uses system surfaces. */
 :root:has(body.home) {
   scrollbar-gutter: auto;
   scroll-padding-top: 86px;
@@ -39,40 +39,20 @@ body.home::before {
   background: #0a243e;
   color: var(--sky);
 }
-.wallpaper,
-.wallpaper picture,
-.wallpaper img,
-.wallpaper::after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.wallpaper {
-  z-index: -1;
-  overflow: hidden;
+.landscape .photo-backdrop {
   top: -6px;
-  height: calc(100% + 6px);
 }
-.wallpaper::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  pointer-events: none;
-  height: 145px;
-  background: linear-gradient(180deg, #0513276b, transparent);
-}
-.wallpaper img {
-  object-fit: cover;
-  object-position: left center;
-}
-.wallpaper::after {
+.landscape .photo-backdrop::after {
   content: '';
   background:
-    linear-gradient(transparent 81%, var(--bg)),
-    linear-gradient(90deg, #051225bc 0%, #0513269e 29%, transparent 63%),
-    linear-gradient(#05132340 0%, transparent 20%, transparent 65%, #0714214f 82%, var(--bg) 100%);
+    linear-gradient(transparent 76%, var(--bg)),
+    linear-gradient(180deg, #04142bc9, transparent 31%),
+    linear-gradient(94deg, #06152bd9, #0718319c 32%, #05162a14 74%),
+    linear-gradient(transparent 55%, #0714213d);
+}
+.landscape .photo-info {
+  right: max(var(--gutter), (100% - var(--portfolio-width)) / 2);
+  bottom: max(4rem, 13%);
 }
 .scene {
   width: min(calc(100% - var(--gutter) * 2), var(--portfolio-width));
@@ -188,23 +168,15 @@ body.home::before {
     corner-shape: superellipse(1.46);
   }
 }
-@media (min-width: 841px) and (prefers-color-scheme: dark) {
-  /* Keep the crescent in the open sky beside the wordmark. */
-  .wallpaper img {
-    width: max(123%, calc(140vw - 14rem));
-    max-width: none;
-    object-position: left 57%;
-  }
-}
 @media (max-width: 840px) {
   .identity > p {
     max-width: 28ch;
   }
-  .wallpaper img {
-    object-position: 12% center;
-  }
-  .wallpaper::after {
-    background: linear-gradient(transparent 78%, var(--bg)), linear-gradient(90deg, #031227ac, #05122126 90%);
+  .landscape .photo-backdrop::after {
+    background:
+      linear-gradient(transparent 80%, var(--bg)),
+      linear-gradient(180deg, #05142ec2, transparent 37%),
+      linear-gradient(95deg, #04142bd9 3%, #0718308f 50%, #08162b1f);
   }
 }
 @media (max-width: 560px) {
@@ -238,12 +210,9 @@ body.home::before {
     min-height: 46px;
     font-size: 0.89rem;
   }
-  .wallpaper::after {
-    background:
-      linear-gradient(transparent 83%, var(--bg)), linear-gradient(95deg, #041326b3 8%, #02173351 100%);
-  }
-  .wallpaper img {
-    object-position: 14% center;
+  .landscape .photo-info {
+    bottom: 2.3rem;
+    right: max(calc(var(--gutter) - 5px), env(safe-area-inset-right));
   }
 }
 @media (max-width: 355px) {
@@ -253,9 +222,6 @@ body.home::before {
   }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
-  .wallpaper {
-    display: none;
-  }
   .landscape {
     background: #0b1a2c;
   }

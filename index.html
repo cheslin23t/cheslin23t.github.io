@@ -23,7 +23,12 @@
     <script src="/static/keyboard.js?v=folio2" defer></script>
     <link rel="stylesheet" href="/static/portfolio.css?v=folio1" />
     <link rel="stylesheet" href="/static/project-demos.css?v=folio1" />
-    <link rel="stylesheet" href="/static/desk/desk.css?v=folio2" />
+    <link rel="stylesheet" href="/static/desk/desk.css?v=photos1" />
+    <link rel="stylesheet" href="/static/desk/photographs.css?v=photos1" />
+    <script type="module">
+      import { mountPhotographs } from '/static/desk/photographs.mjs?v=photos1';
+      mountPhotographs(document.getElementById('desk'), '/static/desk/art/');
+    </script>
     <link rel="stylesheet" href="/static/desk/connect.css?v=folio2" />
     <script type="module" src="/static/desk/clock.js?v=folio1"></script>
     <script type="module" src="/static/desk/icons.js?v=folio1"></script>
@@ -48,10 +53,15 @@
     </header>
     <main id="main">
       <section id="desk" class="landscape" aria-labelledby="portfolio-name">
-        <div class="wallpaper" aria-hidden="true">
+        <div class="photo-backdrop" aria-hidden="true">
           <picture>
-            <source srcset="/static/desk/art/dusk.webp" media="(prefers-color-scheme: dark)" />
-            <img src="/static/desk/art/dawn.webp" alt="" width="1983" height="793" fetchpriority="high" />
+            <source media="(prefers-color-scheme: dark) and (max-width: 760px) and (orientation: portrait)"
+              srcset="/static/desk/art/catskills-tall.webp" />
+            <source media="(prefers-color-scheme: dark)"
+              srcset="/static/desk/art/catskills.webp 1200w, /static/desk/art/catskills-wide.webp 2160w" />
+            <source media="(max-width: 760px) and (orientation: portrait)" srcset="/static/desk/art/high-peaks-tall.webp" />
+            <img src="/static/desk/art/high-peaks.webp" alt="" width="1200" height="700" fetchpriority="high"
+              srcset="/static/desk/art/high-peaks.webp 1200w, /static/desk/art/high-peaks-wide.webp 2160w" />
           </picture>
         </div>
         <div class="scene">
