@@ -42,13 +42,63 @@ body.home::before {
 .landscape .photo-backdrop {
   top: -6px;
 }
-.landscape .photo-backdrop::after {
+/* Each exposure carries its own gradient into the crossfade. The sky and
+   edges behind the controls can be shaded without flattening the horizon. */
+.landscape .photo-backdrop picture {
+  isolation: isolate;
+  --shade: 6 22 42;
+  --sky-tint: .89;
+  --type-tint: .65;
+  --fade: 73%;
+  --edge: 9px;
+  --focus: 50% 46%;
+}
+.landscape .photo-backdrop [data-photo='catskills'] {
+  --shade: 7 20 39;
+  --sky-tint: .85;
+  --type-tint: .58;
+  --fade: 70%;
+  --edge: 8px;
+  --focus: 58% 53%;
+}
+.landscape .photo-backdrop [data-photo='gothics'] {
+  --shade: 6 21 38;
+  --sky-tint: .93;
+  --type-tint: .68;
+  --fade: 71%;
+  --edge: 13px;
+  --focus: 59% 48%;
+}
+.landscape .photo-backdrop [data-photo='baha-mar'] {
+  --shade: 26 18 39;
+  --sky-tint: .80;
+  --type-tint: .55;
+  --fade: 81%;
+  --edge: 5px;
+  --focus: 28% 94%;
+}
+.landscape .photo-backdrop picture img {
+  object-position: var(--focus);
+}
+.landscape .photo-backdrop picture::after {
   content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   background:
-    linear-gradient(transparent 76%, var(--bg)),
-    linear-gradient(180deg, #04142bc9, transparent 31%),
-    linear-gradient(94deg, #06152bd9, #0718319c 32%, #05162a14 74%),
-    linear-gradient(transparent 55%, #0714213d);
+    linear-gradient(transparent var(--fade), var(--bg) 100%),
+    linear-gradient(180deg, rgb(var(--shade) / var(--sky-tint)), transparent max(30%, 158px)),
+    linear-gradient(94deg, rgb(var(--shade) / .87), rgb(var(--shade) / var(--type-tint)) 34%, transparent 75%);
+}
+:root[data-effects='glass'] .landscape .photo-backdrop picture::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: calc(var(--fade) - 4%) 0 0;
+  -webkit-mask-image: linear-gradient(transparent, black 95%);
+  mask-image: linear-gradient(transparent, black 95%);
+  -webkit-backdrop-filter: blur(var(--edge));
+  backdrop-filter: blur(var(--edge));
 }
 .landscape .photo-info {
   right: max(var(--gutter), (100% - var(--portfolio-width)) / 2);
@@ -172,11 +222,12 @@ body.home::before {
   .identity > p {
     max-width: 28ch;
   }
-  .landscape .photo-backdrop::after {
+  .landscape .photo-backdrop picture::after {
     background:
-      linear-gradient(transparent 80%, var(--bg)),
-      linear-gradient(180deg, #05142ec2, transparent 37%),
-      linear-gradient(95deg, #04142bd9 3%, #0718308f 50%, #08162b1f);
+      linear-gradient(transparent calc(var(--fade) + 5%), var(--bg)),
+      linear-gradient(180deg, rgb(var(--shade) / var(--sky-tint)), transparent 40%),
+      radial-gradient(ellipse 112% 53% at 8% 51%, rgb(var(--shade) / .78) 2%,
+        rgb(var(--shade) / var(--type-tint)) 52%, rgb(var(--shade) / .09));
   }
 }
 @media (max-width: 560px) {
